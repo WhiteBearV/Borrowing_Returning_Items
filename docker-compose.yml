@@ -32,6 +32,16 @@ services:
       db:
         condition: service_healthy
 
+  # ค้นหาด้วยรูป — dev รัน backend ด้วย uvicorn บนเครื่อง จึงเปิด port ให้ localhost:8001 เท่านั้น (VISION_URL ใน backend/.env)
+  # build ครั้งแรกโหลดโมเดล ~3.5 GB · กิน RAM ~3.5 GB ตอนรัน
+  vision:
+    build: ./vision
+    environment:
+      VISION_THREADS: "2"
+    ports:
+      - "127.0.0.1:8001:8001"
+    restart: unless-stopped
+
   frontend:
     build: ./frontend
     ports:

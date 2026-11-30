@@ -109,8 +109,13 @@ async def fill_missing() -> dict:
     if _fill_lock.locked():
         return {"skipped": True}
     async with _fill_lock, AsyncSessionLocal() as db:
-        model = (await _vision("GET", "/health", timeout=10))["model"]
-        need = _needed(await _gallery(db))
+        try:
+            model = (await _vision("GET", "/health", timeout=10))["model"]
+        except HTTPException:
+            # vision ยังไม่ขึ้น/ปิดฟีเจอร์ — บรรทัดเดียวพอ ไม่ต้อง traceback (รอบถัดไป/การค้นครั้งหน้าเติมให้เอง)
+            print(f"[image_search] ต่อ vision ไม่ได้ ({settings.VISION_URL or 'ปิดฟีเจอร์'}) — ข้ามการเติมเวกเตอร์รอบนี้")
+            return {"skipped": True}
+        need =_needed(await _gallery(db))
         have = set(await _load_vectors(db, model, list(need)))
         missing = [k for k in need if k not in have]
         texts = [k for k in missing if k[0] == "text"]

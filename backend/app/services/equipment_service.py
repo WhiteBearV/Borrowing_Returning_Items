@@ -1,3 +1,4 @@
+import asyncio
 import io
 import os
 import re
@@ -9,7 +10,7 @@ from typing import TypeVar
 from PIL import Image
 from fastapi import HTTPException, UploadFile, status
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -888,6 +889,21 @@ def _build_group_response(
     return hide_quality_for_viewer(resp, viewer)
 
 
+# ponytail: แคชใน process (prod รัน worker เดียว) · หลาย worker ก็ยังถูก เพราะแต่ละตัวเช็ค version จาก DB เอง
+_GROUPED_CACHE: dict = {}
+
+
+async def _equipment_version(db: AsyncSession) -> tuple:
+    """ตัวบอกว่าตาราง equipment เปลี่ยนไหม — ทุก insert/update ได้ xmin ใหม่ (เลข transaction ที่มากขึ้นเสมอ) ลบแถว = count ลด
+
+    ใช้แทนการไล่ล้างแคชทุกจุดที่เขียนอุปกรณ์ (อนุมัติ/คืน/แก้/นำเข้า/สคริปต์ ฯลฯ ซึ่งลืมได้ง่าย) · scan ~1,600 แถว ~1 ms
+    ไม่ใช้ max(updated_at) เพราะ now() คือเวลาเริ่ม transaction — คำขอที่เริ่มก่อนแต่ commit ทีหลังจะไม่ขยับค่า max
+    """
+    return tuple((await db.execute(text(
+        "SELECT count(*), coalesce(sum(xmin::text::bigint), 0) FROM equipment"
+    ))).one())
+
+
 async def list_equipment_grouped(
     db: AsyncSession,
     page: int,
@@ -905,57 +921,66 @@ async def list_equipment_grouped(
     (2) โหลด ORM เต็ม + ประกอบการ์ดเฉพาะรุ่นของ "หน้านี้" — เดิมโหลด ORM ทั้งคลัง (1,550 แถว + หมวดหมู่) แล้วสร้าง
     การ์ดทุกรุ่นก่อนตัดเหลือ 24 ใบ ใช้ CPU ~85 ms ต่อคำขอ บน worker เดียวคน 60 คนเปิดพร้อมกันรอ 6 วินาที
     """
-    light = select(
-        Equipment.id, Equipment.name, Equipment.item_type, Equipment.quantity_total, Equipment.quantity_available,
-        Equipment.is_borrowable, Equipment.status, Equipment.unit_value, Equipment.acquired_at,
-    )
-    if category_id:
-        light = light.where(Equipment.categories.any(EquipmentCategory.id == category_id))
-    # กรองระดับหน่วย — การ์ดรุ่นนับเฉพาะหน่วยที่อยู่ห้องนี้ (ดูว่าห้องมีอะไรกี่ชิ้น ไม่ใช่ยอดทั้งรุ่น)
-    if location:
-        light = light.where(Equipment.location == location)
-    if item_type:
-        light = light.where(Equipment.item_type == item_type)
-    # "borrowed"/"no_price"/"no_acquired_at" ต้องตัดสินที่ระดับ "กลุ่ม" ไม่ใช่ระดับแถว — ถ้ากรองที่แถว จะเหลือแค่หน่วย
-    # ที่เข้าเงื่อนไขไปรวมยอดเป็นของทั้งกลุ่ม (Arduino-UNO-R3 42 หน่วย ยืมอยู่ 1 → เห็น "0/1" แทน "41/42")
-    group_level = filter_status in ("borrowed", "no_price", "no_acquired_at")
-    light = await _apply_status_filter(db, light, None if group_level else filter_status)
-    if search:
-        light = light.where(_search_clause(search))
-    light_rows = (await db.execute(light.order_by(Equipment.code))).all()
-
-    groups: dict[tuple, list] = {}
-    for r in light_rows:
-        groups.setdefault((r.id,) if r.item_type == "consumable" else (r.name, r.item_type), []).append(r)
-
     holders_map = await get_holders_map(db, viewer=viewer)
-    if group_level:
-        keep = {
-            "borrowed": lambda m: m.id in holders_map,
-            "no_price": lambda m: m.unit_value is None,
-            "no_acquired_at": lambda m: m.acquired_at is None,
-        }[filter_status]
-        groups = {key: members for key, members in groups.items() if any(keep(m) for m in members)}
+    # หน้ารายการแบบไม่กรอง (ทุกคนเปิด) แคชผลจัดกลุ่มไว้จนกว่าคลังจะเปลี่ยน — คำนวณใหม่ทุกคำขอใช้ CPU ~100 ms
+    # คนเปิดพร้อมกันจึงต่อคิวกัน (วัด Prod 30 พ.ย. 69: 60 คน รอ ~12 วิ) · ผลกรองยังคำนวณสดเหมือนเดิม
+    cacheable = not (category_id or location or item_type or filter_status or search)
+    version = await _equipment_version(db) if cacheable else None
+    if cacheable and _GROUPED_CACHE.get("version") == version:
+        ordered, summary = _GROUPED_CACHE["ordered"], _GROUPED_CACHE["summary"]
+    else:
+        light = select(
+            Equipment.id, Equipment.name, Equipment.item_type, Equipment.quantity_total, Equipment.quantity_available,
+            Equipment.is_borrowable, Equipment.status, Equipment.unit_value, Equipment.acquired_at,
+        )
+        if category_id:
+            light = light.where(Equipment.categories.any(EquipmentCategory.id == category_id))
+        # กรองระดับหน่วย — การ์ดรุ่นนับเฉพาะหน่วยที่อยู่ห้องนี้ (ดูว่าห้องมีอะไรกี่ชิ้น ไม่ใช่ยอดทั้งรุ่น)
+        if location:
+            light = light.where(Equipment.location == location)
+        if item_type:
+            light = light.where(Equipment.item_type == item_type)
+        # "borrowed"/"no_price"/"no_acquired_at" ต้องตัดสินที่ระดับ "กลุ่ม" ไม่ใช่ระดับแถว — ถ้ากรองที่แถว จะเหลือแค่หน่วย
+        # ที่เข้าเงื่อนไขไปรวมยอดเป็นของทั้งกลุ่ม (Arduino-UNO-R3 42 หน่วย ยืมอยู่ 1 → เห็น "0/1" แทน "41/42")
+        group_level = filter_status in ("borrowed", "no_price", "no_acquired_at")
+        light = await _apply_status_filter(db, light, None if group_level else filter_status)
+        if search:
+            light = light.where(_search_clause(search))
+        light_rows = (await db.execute(light.order_by(Equipment.code))).all()
 
-    # ตัวเลขชุดเดียวกับที่ _build_group_response คำนวณ — พร้อมยืม = มีหน่วยที่ยืมได้และยังมีของเหลือ
-    def avail(members: list) -> int:
-        return sum(m.quantity_available for m in members if m.is_borrowable and m.status == "available")
+        groups: dict[tuple, list] = {}
+        for r in light_rows:
+            groups.setdefault((r.id,) if r.item_type == "consumable" else (r.name, r.item_type), []).append(r)
 
-    ordered = sorted(groups.values(), key=lambda ms: (avail(ms) <= 0, ms[0].name))
-    by_type: dict[str, dict[str, int]] = {}
-    for ms in ordered:
-        acc = by_type.setdefault(ms[0].item_type, {"groups": 0, "pieces": 0, "available": 0})
-        acc["groups"] += 1
-        acc["pieces"] += sum(m.quantity_total for m in ms)
-        acc["available"] += avail(ms)
-    type_order = {"durable": 0, "material": 1, "consumable": 2}
-    summary = EquipmentListSummary(
-        groups=len(ordered),
-        pieces=sum(a["pieces"] for a in by_type.values()),
-        available=sum(a["available"] for a in by_type.values()),
-        by_type=[EquipmentTypeSummary(item_type=t, **a)
-                 for t, a in sorted(by_type.items(), key=lambda kv: type_order.get(kv[0], 9))],
-    )
+        if group_level:
+            keep = {
+                "borrowed": lambda m: m.id in holders_map,
+                "no_price": lambda m: m.unit_value is None,
+                "no_acquired_at": lambda m: m.acquired_at is None,
+            }[filter_status]
+            groups = {key: members for key, members in groups.items() if any(keep(m) for m in members)}
+
+        # ตัวเลขชุดเดียวกับที่ _build_group_response คำนวณ — พร้อมยืม = มีหน่วยที่ยืมได้และยังมีของเหลือ
+        def avail(members: list) -> int:
+            return sum(m.quantity_available for m in members if m.is_borrowable and m.status == "available")
+
+        ordered = sorted(groups.values(), key=lambda ms: (avail(ms) <= 0, ms[0].name))
+        by_type: dict[str, dict[str, int]] = {}
+        for ms in ordered:
+            acc = by_type.setdefault(ms[0].item_type, {"groups": 0, "pieces": 0, "available": 0})
+            acc["groups"] += 1
+            acc["pieces"] += sum(m.quantity_total for m in ms)
+            acc["available"] += avail(ms)
+        type_order = {"durable": 0, "material": 1, "consumable": 2}
+        summary = EquipmentListSummary(
+            groups=len(ordered),
+            pieces=sum(a["pieces"] for a in by_type.values()),
+            available=sum(a["available"] for a in by_type.values()),
+            by_type=[EquipmentTypeSummary(item_type=t, **a)
+                     for t, a in sorted(by_type.items(), key=lambda kv: type_order.get(kv[0], 9))],
+        )
+        if cacheable:
+            _GROUPED_CACHE.update(version=version, ordered=ordered, summary=summary)
 
     start = (page - 1) * page_size
     page_groups = ordered[start:start + page_size]
@@ -2273,7 +2298,7 @@ async def build_repair_document(db: AsyncSession, admin: User) -> bytes:
          "note": "ส่งซ่อมแล้ว" if eq.status == "under_repair" else ""}
         for eq in equipment
     ]
-    return pdf.generate_repair_pdf(rows, admin.full_name)
+    return await asyncio.to_thread(pdf.generate_repair_pdf, rows, admin.full_name)  # ไม่บล็อก event loop
 
 
 async def build_stock_document(
@@ -2317,8 +2342,8 @@ async def build_stock_document(
         }
         for log in logs
     ]
-    return pdf.generate_stock_document_pdf(
-        kind, date_from.strftime("%d/%m/%Y"), date_to.strftime("%d/%m/%Y"),
+    return await asyncio.to_thread(  # ไม่บล็อก event loop
+        pdf.generate_stock_document_pdf, kind, date_from.strftime("%d/%m/%Y"), date_to.strftime("%d/%m/%Y"),
         admin.full_name, rows,
     )
 

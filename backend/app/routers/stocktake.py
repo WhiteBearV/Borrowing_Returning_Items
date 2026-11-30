@@ -49,10 +49,11 @@ async def room_qr_pdf(
     """QR ประจำห้องสำหรับพิมพ์ติดหน้าห้อง — ไม่ระบุ location = ทุกห้อง · QR = ลิงก์หน้าตรวจของห้องนั้น"""
     origin = _forwarded_frontend_origin(request) or settings.FRONTEND_URL
     rooms = [r for r in await stocktake_service.list_locations(db) if not location or r.location in location]
-    pdf = generate_room_qr_pdf([
+    # สร้าง PDF/Excel นอก event loop ทุกตัว — ใช้ CPU 0.5–1.5 วิ ถ้ารันบน loop ผู้ใช้ทุกคนค้างรอ (วัด Prod 30 พ.ย. 69)
+    pdf = await asyncio.to_thread(lambda: generate_room_qr_pdf([
         (r.location, r.count, generate_qr_png(f"{origin}/admin/stocktake?location={quote(r.location)}"))
         for r in rooms
-    ])
+    ]))
     return Response(content=pdf, media_type="application/pdf", headers={"Cache-Control": "no-store"})
 
 
@@ -124,7 +125,7 @@ async def summary_preview(_admin: User = Depends(require_admin), db: AsyncSessio
 @router.get("/summary.xlsx")
 async def summary_xlsx(_admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db)) -> Response:
     return Response(
-        content=xlsx_rows(summary_head(_today()), await stocktake_service.summary_rows(db)),
+        content=await asyncio.to_thread(xlsx_rows, summary_head(_today()), await stocktake_service.summary_rows(db)),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": "attachment; filename=stocktake-summary.xlsx"},
     )
@@ -158,7 +159,7 @@ async def report_xlsx(
     """ใบตรวจแบบ Excel คอลัมน์เดียวกับไฟล์รายงานทะเบียนคุมทรัพย์สิน — คัดลอกไปวางต่อในทะเบียนหลักได้"""
     rnd = await stocktake_service.get_round(db, round_id)
     return Response(
-        content=generate_stocktake_xlsx(rnd),
+        content=await asyncio.to_thread(generate_stocktake_xlsx, rnd),
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": "attachment; filename=stocktake.xlsx"},
     )
@@ -170,4 +171,4 @@ async def report_pdf(
     _admin: User = Depends(require_admin), db: AsyncSession = Depends(get_db),
 ) -> Response:
     rnd = await stocktake_service.get_round(db, round_id)
-    return Response(content=generate_stocktake_pdf(rnd), media_type="application/pdf")
+    return Response(content=await asyncio.to_thread(generate_stocktake_pdf, rnd), media_type="application/pdf")
