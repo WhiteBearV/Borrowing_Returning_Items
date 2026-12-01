@@ -68,6 +68,7 @@ class EquipmentResponse(BaseModel):
     code: str
     asset_number: str | None = None  # เลขครุภัณฑ์ (ทะเบียนราชการ) — แยกจาก code ตั้งแต่ migration 0048
     asset_name: str | None = None  # ชื่อตามบัญชีทะเบียน (0059) — แยกจาก name
+    search_keywords: str | None = None  # คำค้นภาษาอังกฤษระดับรุ่น (0061)
     serial_number: str | None = None
     name: str
     manufacturer: str | None = None
@@ -291,6 +292,7 @@ class EquipmentCreate(BaseModel):
     code: str | None = None
     asset_number: str | None = Field(None, max_length=50)  # เลขครุภัณฑ์ 15 หลัก (ไม่บังคับ)
     asset_name: str | None = Field(None, max_length=255)  # ชื่อตามบัญชี — ครุภัณฑ์ไม่ส่งมา = ใช้ name
+    search_keywords: str | None = Field(None, max_length=255)  # ไม่ส่งมา = ใช้คำค้นของรุ่นเดิม
     serial_number: str | None = None
     name: NonBlank
     # ผู้ผลิต/รุ่น (เฟส 8) — ไม่บังคับ แต่ฟอร์มมี helper แนะนำให้แยกชื่อรุ่นออกจากชื่ออุปกรณ์
@@ -320,6 +322,7 @@ class EquipmentCreate(BaseModel):
     _normalize_code = field_validator("code", mode="before")(_blank_sn_to_none)
     _normalize_asset_number = field_validator("asset_number", mode="before")(_blank_sn_to_none)  # ชื่อ generic ใช้กับ code ได้เหมือนกัน
     _normalize_asset_name = field_validator("asset_name", mode="before")(_blank_sn_to_none)
+    _normalize_search_keywords = field_validator("search_keywords", mode="before")(_blank_sn_to_none)
 
 
 class RestockRequest(BaseModel):
@@ -337,6 +340,7 @@ class EquipmentUpdate(BaseModel):
     code: str | None = None
     asset_number: str | None = Field(None, max_length=50)  # superadmin เท่านั้น (FINANCE_FIELDS)
     asset_name: str | None = Field(None, max_length=255)  # เจ้าหน้าที่ทุกคนแก้ได้ (ไม่อยู่ใน FINANCE_FIELDS)
+    search_keywords: str | None = Field(None, max_length=255)  # คำค้นภาษาอังกฤษ — มีผลทั้งรุ่น
     item_type: ItemType | None = None
     serial_number: str | None = None
     name: NonBlank | None = None
@@ -375,6 +379,7 @@ class EquipmentUpdate(BaseModel):
     _normalize_code = field_validator("code", mode="before")(_blank_sn_to_none)
     _normalize_asset_number = field_validator("asset_number", mode="before")(_blank_sn_to_none)
     _normalize_asset_name = field_validator("asset_name", mode="before")(_blank_sn_to_none)
+    _normalize_search_keywords = field_validator("search_keywords", mode="before")(_blank_sn_to_none)
 
     # quality_tracked ลง Equipment.quality_tracked ซึ่งเป็นคอลัมน์ NOT NULL — ส่ง `null` มาตรง ๆ จะหลุด
     # exclude_unset (นับว่า "ส่งมา") แล้วไปตั้งค่า None ทับคอลัมน์นี้ตอน setattr กลายเป็น 500 IntegrityError
@@ -420,6 +425,13 @@ class ImportRowIn(BaseModel):
 class ImportCommitRequest(BaseModel):
     filename: str | None = None
     rows: list[ImportRowIn]
+
+
+class SearchSuggestion(BaseModel):
+    """ชื่อรุ่นที่แนะนำตอนพิมพ์ค้นหา — matched = ข้อความที่ทำให้เจอเมื่อไม่ใช่ชื่อ (คำค้นอังกฤษ/รุ่น) ไว้โชว์ใต้ชื่อ"""
+    name: str
+    item_type: str
+    matched: str | None = None
 
 
 class ImageSearchResult(BaseModel):
@@ -480,6 +492,7 @@ class EquipmentBulkUpdate(BaseModel):
     location: Place = None  # ห้องเท่านั้น
     location_detail: Place = None  # ตำแหน่งในห้อง (ตู้/ชั้น)
     fine_rate_id: uuid.UUID | None = None  # ป้ายอัตราค่าปรับ — มีผลทั้งรุ่น (equipment_service._apply_fine_rate_to_group)
+    search_keywords: str | None = Field(None, max_length=255)  # คำค้นภาษาอังกฤษ — มีผลทั้งรุ่น · ส่ง "" = ล้าง
     description: str | None = None
     image_urls: list[str] | None = None
     unit: Unit = None

@@ -600,6 +600,7 @@ async def commit_import(
             # False ไม่ใช่เงียบ ๆ ไม่แตะอะไรเลย) แก้ตามรีวิวรอบ 4, M-d
             # ป้ายค่าปรับ: ตามรุ่นเดิม หรือป้ายค่าเริ่มต้นถ้าเป็นรุ่นใหม่ (23 พ.ย. 69)
             eq.fine_rate = await equipment_service._initial_fine_rate(db, eq.name, eq.item_type, exclude_id=eq.id)
+            eq.search_keywords = await equipment_service._group_keywords(db, eq.name, eq.item_type, exclude_id=eq.id)
             inherited = await equipment_service._inherit_quality_from_group(
                 db, eq.name, eq.item_type, exclude_id=eq.id,
             )

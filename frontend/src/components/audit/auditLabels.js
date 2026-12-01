@@ -91,6 +91,8 @@ export const FIELD_LABEL = {
   manufacturer: 'ผู้ผลิต',
   model_number: 'รุ่น',
   asset_name: 'ชื่อครุภัณฑ์ (ตามทะเบียน)',
+  search_keywords: 'คำค้นเพิ่มเติม',
+  keywords_affected_codes: 'หน่วยอื่นในรุ่นที่ได้คำค้นตาม',
   serial_number: 'หมายเลขเครื่อง (SN)',
   item_type: 'ประเภท',
   location: 'ห้อง',

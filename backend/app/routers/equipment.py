@@ -29,6 +29,7 @@ from app.schemas.equipment import (
     EquipmentResponse,
     EquipmentUpdate,
     ImageSearchResult,
+    SearchSuggestion,
     ImportCommitRequest,
     PaginatedEquipment,
     PaginatedEquipmentGroup,
@@ -65,6 +66,16 @@ async def list_locations(
 ) -> list[LocationCount]:
     """ห้อง/สถานที่เก็บทั้งหมด — ตัวเลือก dropdown กรองตามห้อง (เจ้าหน้าที่)"""
     return await equipment_service.list_locations(db)
+
+
+@router.get("/equipment/search-suggest", response_model=list[SearchSuggestion])
+async def search_suggest(
+    q: str = Query(..., max_length=100),
+    _user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[SearchSuggestion]:
+    """ชื่อรุ่นที่แนะนำตอนพิมพ์ค้นหา/ตอนค้นไม่เจอ — ไทยหรืออังกฤษ สะกดผิดเล็กน้อยก็ได้"""
+    return await equipment_service.suggest(db, q)
 
 
 @router.get("/equipment/grouped", response_model=PaginatedEquipmentGroup)

@@ -8,6 +8,8 @@ import { STATUS_LABEL } from '../../components/equipment/StatusBadge.jsx'
 import EmptyState from '../../components/common/EmptyState.jsx'
 import QrScanModal from '../../components/common/QrScanModal.jsx'
 import ImageSearchModal from '../../components/equipment/ImageSearchModal.jsx'
+import SearchSuggestInput from '../../components/common/SearchSuggestInput.jsx'
+import DidYouMean from '../../components/equipment/DidYouMean.jsx'
 
 const TYPE_LABEL = { durable: 'ครุภัณฑ์', material: 'วัสดุใช้ซ้ำ', consumable: 'วัสดุสิ้นเปลือง' }
 
@@ -75,7 +77,7 @@ export default function EquipmentListPage() {
   }
 
   useEffect(() => {
-    // ยิงทุกครั้งที่พิมพ์ — คำตอบของคำค้นเก่าที่มาถึงช้าต้องไม่ทับผลล่าสุด
+    // ช่องค้นหา debounce แล้ว — แต่คำตอบของคำค้นเก่าที่มาถึงช้าก็ยังต้องไม่ทับผลล่าสุด
     let stale = false
     setLoading(true)
     equipmentApi
@@ -121,13 +123,8 @@ export default function EquipmentListPage() {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <input
-          type="text"
-          placeholder="ค้นหาชื่อหรือรหัสอุปกรณ์…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-        />
+        <SearchSuggestInput value={search} onChange={setSearch} placeholder="ค้นหาชื่ออุปกรณ์ ไทยหรืออังกฤษ…"
+          className="flex-1 min-w-0" />
         <button type="button" onClick={() => setScanning(true)}
           className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
           สแกน QR
@@ -151,7 +148,7 @@ export default function EquipmentListPage() {
       {loading ? (
         <EmptyState>กำลังโหลด…</EmptyState>
       ) : data.items.length === 0 ? (
-        <EmptyState>ไม่พบอุปกรณ์</EmptyState>
+        search ? <DidYouMean query={search} onPick={setSearch} /> : <EmptyState>ไม่พบอุปกรณ์</EmptyState>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.items.map((eq) => {

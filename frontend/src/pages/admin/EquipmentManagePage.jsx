@@ -22,6 +22,8 @@ import { openPdf } from '../../utils/openPdf.js'
 import { daysSinceTH, formatAge, formatDate, formatMoney, todayTH } from '../../utils/formatDate.js'
 import DateInput from '../../components/common/DateInput.jsx'
 import { downloadBlob, downloadCsv, fetchAllPages } from '../../utils/csv.js'
+import SearchSuggestInput from '../../components/common/SearchSuggestInput.jsx'
+import DidYouMean from '../../components/equipment/DidYouMean.jsx'
 
 const today = () => todayTH()
 
@@ -38,7 +40,7 @@ function ImportCode({ row }) {
   )
 }
 
-const EMPTY_FORM = { code: '', asset_number: '', asset_name: '', serial_number: '', name: '', manufacturer: '', model_number: '', category_ids: [], item_type: 'durable', description: '', location: '', location_detail: '', fine_rate_id: '', unit: '', unit_value: '', acquired_at: '', useful_life_years: '', book_value_override: '', quantity_total: 1, image_urls: [], is_borrowable: true, low_stock_threshold: '' }
+const EMPTY_FORM = { code: '', asset_number: '', asset_name: '', search_keywords: '', serial_number: '', name: '', manufacturer: '', model_number: '', category_ids: [], item_type: 'durable', description: '', location: '', location_detail: '', fine_rate_id: '', unit: '', unit_value: '', acquired_at: '', useful_life_years: '', book_value_override: '', quantity_total: 1, image_urls: [], is_borrowable: true, low_stock_threshold: '' }
 
 // แบ่งฟอร์มตาม "ความเสี่ยง/วงจรชีวิต" ไม่ใช่ "รายละเอียด vs อื่นๆ" (เฟส 8, feedback ข้อ 15)
 // ข้อมูลประจำตัว = แก้ได้อิสระ · สถานะ = เป็น action ที่ต้องมีเหตุผล · ทะเบียน/การเงิน = กระทบตัวเลขย้อนหลัง
@@ -233,6 +235,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
         code: form.code?.trim() || (isEdit ? form.code : null),
         asset_number: (isEdit || form.item_type === 'durable') ? (form.asset_number?.trim() || null) : null,
         asset_name: form.item_type === 'durable' ? (form.asset_name?.trim() || null) : null,
+        search_keywords: form.search_keywords?.trim() || null,
         location: form.location?.trim() || null,
         location_detail: form.location_detail?.trim() || null,
         fine_rate_id: form.fine_rate_id || undefined,   // undefined = ไม่ส่ง (ทุกรุ่นต้องมีป้าย ล้างไม่ได้)
@@ -302,6 +305,8 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             { label: 'ผู้ผลิต', key: 'manufacturer', placeholder: 'เช่น Aosong, Dell (ไม่บังคับ)' },
             { label: 'รุ่น (Model)', key: 'model_number', placeholder: 'เช่น DHT11, Latitude 5400 (ไม่บังคับ)',
               tip: 'ชื่อรุ่นที่เหมือนกันทุกชิ้นของรุ่นนี้ — คนละอย่างกับ SN (ไม่ซ้ำรายชิ้น) และรหัสอุปกรณ์ (ระบบออกให้)\nกรอกไว้แล้วค้นด้วยชื่อรุ่นก็เจอ แม้ชื่ออุปกรณ์จะเป็นภาษาไทย' },
+            { label: 'คำค้นเพิ่มเติม (ไทย/อังกฤษ)', key: 'search_keywords', placeholder: 'เช่น digital multimeter มิเตอร์วัดไฟ (ไม่บังคับ)',
+              tip: 'ชื่ออื่นที่คนอาจใช้เรียกของชิ้นนี้ ทั้งไทยและอังกฤษ ใช้กับช่องค้นหา (คำอังกฤษใช้กับปุ่มค้นด้วยรูปด้วย)\nชื่อไทยล้วนให้เติมคำอังกฤษ ชื่ออังกฤษล้วนให้เติมคำทับศัพท์ · มีผลทั้งรุ่น (กรอกที่หน่วยไหนก็ได้)' },
             { label: 'SN (Serial Number ผู้ผลิต)', key: 'serial_number', placeholder: 'เลขที่ผู้ผลิตติดมากับเครื่อง (ไม่บังคับ)',
               tip: 'เลขประจำเครื่องจากผู้ผลิต ไม่ซ้ำกันรายชิ้น — คนละอย่างกับรหัสอุปกรณ์ (ระบบออกให้) เลขครุภัณฑ์ (ทะเบียนราชการ) และรุ่น (เหมือนกันทุกชิ้น)' },
             { label: 'ห้อง', key: 'location', placeholder: 'เช่น 15312 (ไม่บังคับ)', list: 'room-options',
@@ -635,6 +640,7 @@ const BULK_FIELDS = [
   { key: 'name', tab: 'identity', label: 'ชื่ออุปกรณ์', type: 'text' },
   { key: 'manufacturer', tab: 'identity', label: 'ผู้ผลิต', type: 'text', placeholder: 'เช่น Aosong, Dell' },
   { key: 'model_number', tab: 'identity', label: 'รุ่น (Model)', type: 'text', placeholder: 'เช่น DHT11' },
+  { key: 'search_keywords', tab: 'identity', label: 'คำค้นเพิ่มเติม ไทย/อังกฤษ (มีผลทั้งรุ่น · เว้นว่าง = ล้าง)', type: 'text', placeholder: 'เช่น digital multimeter' },
   { key: 'location', tab: 'identity', label: 'ห้อง', type: 'text', placeholder: 'เช่น 15312 (ไม่เลือกแก้ตำแหน่ง = แถวที่ย้ายห้องจะล้างตำแหน่งเดิม)' },
   { key: 'location_detail', tab: 'identity', label: 'ตำแหน่งในห้อง', type: 'text', placeholder: 'เช่น ตู้A ชั้น3' },
   { key: 'category_ids', tab: 'identity', label: 'หมวดหมู่ (แทนที่ของเดิมทั้งหมด)', type: 'categories', full: true },
@@ -1363,9 +1369,8 @@ export default function EquipmentManagePage() {
       )}
 
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
-        <input type="text" placeholder="ค้นหาชื่อ รหัส เลขครุภัณฑ์ หรือห้อง…" value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-          className="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+        <SearchSuggestInput value={search} onChange={(v) => { setSearch(v); setPage(1) }}
+          placeholder="ค้นหาชื่อ (ไทย/อังกฤษ) รหัส เลขครุภัณฑ์ หรือห้อง…" className="flex-1 min-w-0" />
         <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
           className="w-full sm:w-44 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกหมวดหมู่</option>
@@ -1601,7 +1606,9 @@ export default function EquipmentManagePage() {
               })}
             </tbody>
           </table>
-          {data.items.length === 0 && <EmptyState className="py-10">ไม่พบอุปกรณ์</EmptyState>}
+          {data.items.length === 0 && (search
+            ? <DidYouMean query={search} onPick={(v) => { setSearch(v); setPage(1) }} className="py-10" />
+            : <EmptyState className="py-10">ไม่พบอุปกรณ์</EmptyState>)}
         </div>
       )}
 

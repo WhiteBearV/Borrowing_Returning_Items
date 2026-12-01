@@ -3,6 +3,7 @@ import io
 import os
 import re
 import uuid
+from difflib import SequenceMatcher
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import TypeVar
@@ -10,9 +11,9 @@ from typing import TypeVar
 from PIL import Image
 from fastapi import HTTPException, UploadFile, status
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, func, or_, select, text
+from sqlalchemy import ColumnElement, and_, func, or_, select, text, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import aliased, selectinload
 
 from app.models.audit_log import AuditLog
 from app.models.borrow_item import BorrowItem
@@ -24,6 +25,7 @@ from app.models.equipment_category import EquipmentCategory
 from app.models.setting import Setting
 from app.models.user import User
 from app.schemas.equipment import (
+    SearchSuggestion,
     BulkAdjustStockResult,
     EquipmentListSummary,
     EquipmentTypeSummary,
@@ -1235,6 +1237,11 @@ async def create_equipment(db: AsyncSession, admin: User, body: EquipmentCreate)
         await _apply_fine_rate_to_group(db, eq, await _load_fine_rate(db, body.fine_rate_id))
     else:
         eq.fine_rate = await _initial_fine_rate(db, eq.name, eq.item_type, exclude_id=eq.id)
+    # คำค้นภาษาอังกฤษ: กรอกมา = ตั้งทั้งรุ่น · ไม่กรอก = ตามรุ่นเดิม
+    if eq.search_keywords:
+        await _apply_keywords_to_group(db, eq, eq.search_keywords)
+    else:
+        eq.search_keywords = await _group_keywords(db, eq.name, eq.item_type, exclude_id=eq.id)
     await db.flush()  # เขียนค่าคุณภาพที่ inherit มาให้เป็น pending ก่อนบันทึก audit ต่อ (id มีอยู่แล้วจากข้างบน)
     # เก็บ quantity/item_type ลง detail ด้วย เพื่อให้ใบรับเข้า (ร่างเข้า) ดึงจำนวนมาโชว์ได้
     await audit_service.log_action(db, admin, "create_equipment", "equipment", eq.id,
@@ -1296,6 +1303,36 @@ async def _apply_fine_rate_to_group(db: AsyncSession, eq: Equipment, rate: FineR
     return affected
 
 
+def _clean_keywords(v: str | None) -> str | None:
+    return (v or "").strip() or None
+
+
+async def _apply_keywords_to_group(db: AsyncSession, eq: Equipment, keywords: str | None) -> list[str]:
+    """ตั้งคำค้นภาษาอังกฤษ (0061) ให้ทั้งรุ่นของ eq จุดเดียว — คืนรหัสหน่วยอื่นที่เปลี่ยนตาม
+
+    ระดับรุ่นแบบเดียวกับป้ายค่าปรับ · วัสดุสิ้นเปลืองชื่อซ้ำได้โดยตั้งใจ (คนละล็อต) จึงตั้งเฉพาะแถวนั้น
+    """
+    eq.search_keywords = keywords
+    if eq.item_type == "consumable":
+        return []
+    affected = []
+    for m in await find_group_members(db, eq.name, eq.item_type):
+        if m.id != eq.id and m.search_keywords != keywords:
+            m.search_keywords = keywords
+            affected.append(m.code)
+    return affected
+
+
+async def _group_keywords(db: AsyncSession, name: str, item_type: str, exclude_id: uuid.UUID | None) -> str | None:
+    """คำค้นของรุ่นสำหรับหน่วยใหม่ (สร้างเอง/นำเข้า) — ไม่มีหน่วยอื่นหรือไม่มีใครตั้ง = None"""
+    if item_type == "consumable":
+        return None
+    for m in await find_group_members(db, name, item_type):
+        if m.id != exclude_id and m.search_keywords:
+            return m.search_keywords
+    return None
+
+
 def set_room(eq: Equipment, room: str | None) -> None:
     """ย้ายห้อง — ห้องเปลี่ยนจริง = ล้างตำแหน่งในห้องเดิมทิ้ง (ตู้A ของห้องเก่าไม่มีความหมายในห้องใหม่)
 
@@ -1317,6 +1354,64 @@ async def list_locations(db: AsyncSession) -> list[LocationCount]:
     return [LocationCount(location=loc, count=n) for loc, n in rows]
 
 
+_kw = aliased(Equipment)
+
+
+def _suggest_score(q: str, field: str) -> float:
+    """คะแนนว่าคำที่พิมพ์ใกล้กับข้อความนี้แค่ไหน — 0 = ไม่เกี่ยว
+
+    3 = ขึ้นต้นตรง · 2 = มีอยู่ข้างใน หรือทุกคำ (แยกด้วยช่องว่าง) อยู่ครบ · 0.7–1 = สะกดใกล้เคียง (พิมพ์ผิด/สะกดต่าง
+    เช่น ดิจิทัล↔ดิจิตอล) นับเฉพาะช่วงที่ตรงกันติดกัน ≥ 2 ตัว ไม่งั้นคำสั้น ๆ ไปตรงกับทุกชื่อที่มีตัวอักษรเรียงกันพอดี
+    """
+    f = field.casefold()
+    i = f.find(q)
+    if i >= 0:
+        return 3.0 if i == 0 else 2.0
+    if len(q.split()) > 1 and all(t in f for t in q.split()):
+        return 2.0
+    if len(q) < 4:
+        return 0.0
+    blocks = SequenceMatcher(None, q, f, autojunk=False).get_matching_blocks()
+    return sum(b.size for b in blocks if b.size >= 2) / len(q)
+
+
+SUGGEST_MIN_FUZZY = 0.7
+
+
+async def suggest(db: AsyncSession, q: str, limit: int = 6) -> list[SearchSuggestion]:
+    """ชื่อรุ่นที่น่าจะใช่จากคำที่พิมพ์ — ใช้ทั้งกล่องแนะนำใต้ช่องค้นหาและ "หมายถึง…" ตอนค้นไม่เจอ (30 พ.ย. 69)
+
+    ช่องค้นหาเดิมจับแค่ตัวอักษรตรงตัว พิมพ์ผิดนิดเดียวหรือพิมพ์อังกฤษหาของชื่อไทยก็ไม่เจอ ตัวนี้เทียบกับชื่อ · รุ่น ·
+    ผู้ผลิต · ชื่อตามทะเบียน · คำค้นอังกฤษ ของทุกรุ่นที่ไม่ปลดระวาง แล้วเรียงตามความใกล้
+    """
+    # ponytail: วนทุกรุ่นใน Python (~120 รุ่น <10 ms) ถ้าคลังโตเป็นหลายพันรุ่นค่อยย้ายไป pg_trgm
+    q = " ".join(q.casefold().split())
+    if len(q) < 2:
+        return []
+    rows = (await db.execute(select(
+        Equipment.id, Equipment.name, Equipment.item_type, Equipment.model_number, Equipment.manufacturer,
+        Equipment.asset_name, Equipment.search_keywords,
+    ).where(Equipment.status != "retired"))).all()
+    groups: dict[tuple, dict] = {}
+    for r in rows:
+        key = (r.id,) if r.item_type == "consumable" else (r.name, r.item_type)
+        g = groups.setdefault(key, {"name": r.name, "item_type": r.item_type, "extra": set()})
+        g["extra"].update(v for v in (r.model_number, r.manufacturer, r.asset_name, r.search_keywords) if v)
+    best: dict[tuple, tuple[float, str | None]] = {}
+    for g in groups.values():
+        score, matched = _suggest_score(q, g["name"]), None
+        for extra in g["extra"]:
+            sc = _suggest_score(q, extra)
+            if sc > score:
+                score, matched = sc, extra
+        key = (g["name"], g["item_type"])  # วัสดุสิ้นเปลืองชื่อซ้ำหลายล็อต แนะนำชื่อเดียวพอ
+        if score >= SUGGEST_MIN_FUZZY and score > best.get(key, (0, None))[0]:
+            best[key] = (score, matched)
+    # คะแนนเท่ากัน → ชื่อสั้นก่อน (พิมพ์ "ไฟ" ได้ "สายไฟ" ก่อนชื่อชุดยาว ๆ ที่มีคำว่าไฟอยู่กลางชื่อ)
+    ranked = sorted(best.items(), key=lambda kv: (-kv[1][0], len(kv[0][0]), kv[0][0]))[:limit]
+    return [SearchSuggestion(name=n, item_type=t, matched=m) for (n, t), (_, m) in ranked]
+
+
 def _search_clause(search: str):
     """เงื่อนไขค้นหาอุปกรณ์ — ที่เดียวสำหรับทั้งหน้ารายการและหน้ากลุ่ม ไม่งั้นสองหน้าค้นเจอคนละชุด
 
@@ -1332,6 +1427,10 @@ def _search_clause(search: str):
         Equipment.serial_number.ilike(kw),
         Equipment.asset_number.ilike(kw),
         Equipment.asset_name.ilike(kw),  # ชื่อตามบัญชี (0059) — ตั้งชื่อในระบบให้สั้นแล้วค้นด้วยชื่อยาวก็ยังเจอ
+        Equipment.search_keywords.ilike(kw),  # คำค้นภาษาอังกฤษ (0061)
+        # คำค้นเป็นค่าระดับรุ่น — หน่วยไหนในรุ่นมีคำนี้ ทั้งรุ่นติดผลค้นหา (ยอดบนการ์ดครบ แม้หน่วยที่ย้าย/นำเข้ามายังไม่มีค่า)
+        and_(Equipment.item_type != "consumable", tuple_(Equipment.name, Equipment.item_type).in_(
+            select(_kw.name, _kw.item_type).where(_kw.item_type != "consumable", _kw.search_keywords.ilike(kw)))),
         Equipment.location.ilike(kw),
         Equipment.location_detail.ilike(kw),
         # พิมพ์เลขครุภัณฑ์ไม่มีขีดก็เจอ (เก็บแบบมีขีด)
@@ -1413,6 +1512,9 @@ async def update_equipment(db: AsyncSession, admin: User, equipment_id: uuid.UUI
     )
     # ป้ายค่าปรับแยกออกจาก diff ปกติ — ต้องลง audit เป็นชื่อป้าย (ไม่ใช่ uuid) และมีผลทั้งรุ่น · null = ไม่แก้ (ทุกรุ่นต้องมีป้าย)
     new_fine_rate_id = changed.pop("fine_rate_id", None)
+    # คำค้นภาษาอังกฤษมีผลทั้งรุ่น — แยกจาก setattr ปกติ ตั้งผ่าน _apply_keywords_to_group หลังเปลี่ยนชื่อ (ถ้ามี) แล้ว
+    keywords_sent = "search_keywords" in changed
+    new_keywords = _clean_keywords(changed.pop("search_keywords", None))
     # ฟอร์มส่งป้ายเดิมมาทุกครั้ง — นับว่า "เลือกเอง" เฉพาะตอนค่าต่างจากเดิมจริง ไม่งั้นเปลี่ยนชื่อผ่านฟอร์มจะไม่เคยได้ป้ายรุ่นปลายทาง
     if new_fine_rate_id == eq.fine_rate_id:
         new_fine_rate_id = None
@@ -1570,6 +1672,12 @@ async def update_equipment(db: AsyncSession, admin: User, equipment_id: uuid.UUI
         field_diffs["fine_rate"] = [eq.fine_rate_name, dest_fine_rate.name]   # ผลข้างเคียงต้องโผล่ใน audit
         eq.fine_rate = dest_fine_rate
 
+    if keywords_sent and new_keywords != eq.search_keywords:
+        field_diffs["search_keywords"] = [eq.search_keywords, new_keywords]
+        keywords_affected = await _apply_keywords_to_group(db, eq, new_keywords)
+        if keywords_affected:
+            field_diffs["keywords_affected_codes"] = keywords_affected
+
     # field_diffs ว่าง = ส่งค่าเดิมมาซ้ำ (เช่น unit_value: null ที่ diff_fields กรองทิ้งไปแล้ว) ไม่ log entry
     # เปล่าๆ ที่ไม่มีอะไรอยู่ข้างใต้ ไม่งั้นเป็น noise ใน timeline รายอุปกรณ์ (เจอจาก QA จริง)
     if field_diffs:
@@ -1708,6 +1816,7 @@ async def split_equipment_into_units(
             code=code,
             name=eq.name,
             asset_name=eq.asset_name,
+            search_keywords=eq.search_keywords,
             item_type=eq.item_type,
             description=eq.description,
             image_url=eq.image_url,
@@ -1799,6 +1908,7 @@ async def restock_equipment(
     for code in new_codes:
         clone = Equipment(
             id=uuid.uuid4(), code=code, name=eq.name, item_type=eq.item_type,
+            search_keywords=eq.search_keywords,
             asset_name=eq.asset_name,  # ซื้อเพิ่มรุ่นเดียวกัน — เริ่มจากชื่อตามบัญชีของต้นแบบ แก้รายชิ้นได้
             description=eq.description, image_url=eq.image_url, image_urls=list(eq.image_urls),
             location=eq.location, location_detail=eq.location_detail, fine_rate_id=eq.fine_rate_id,
@@ -1982,7 +2092,10 @@ async def bulk_update_equipment(
     """
     changed = body.model_dump(exclude_none=True, exclude={"category_ids"})
     bulk_fine_rate_id = changed.pop("fine_rate_id", None)  # ตั้งทั้งรุ่นของทุกหน่วยที่เลือก (ดู _apply_fine_rate_to_group)
-    if not changed and body.category_ids is None and quality_baseline is None and not bulk_fine_rate_id:
+    # คำค้นภาษาอังกฤษ: ส่ง "" = ล้าง (exclude_none ตัด null ทิ้ง จึงใช้สตริงว่างแทน) · ตั้งทั้งรุ่นของทุกหน่วยที่เลือก
+    keywords_sent = "search_keywords" in changed
+    bulk_keywords = _clean_keywords(changed.pop("search_keywords", None))
+    if not changed and body.category_ids is None and quality_baseline is None and not bulk_fine_rate_id and not keywords_sent:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ไม่มีอะไรจะแก้ไข")
     if quality_baseline is not None and not (quality_reason or "").strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณาระบุเหตุผลที่ประเมินคุณภาพ")
@@ -2013,7 +2126,8 @@ async def bulk_update_equipment(
     # resolve ครั้งเดียวใช้ร่วมกันทุกแถว — ตั้งหมวดหมู่ชุดเดียวกันให้ทุกหน่วยที่เลือก ไม่ต้อง query ซ้ำ
     new_categories = await _resolve_categories(db, body.category_ids) if body.category_ids is not None else None
 
-    if changed or new_categories is not None:
+    # ป้ายค่าปรับ/คำค้นถูก pop ออกจาก changed — ส่งมาอย่างเดียวก็ต้องเข้าบล็อกนี้ (เดิมป้ายค่าปรับอย่างเดียวถูกข้ามเงียบ ๆ)
+    if changed or new_categories is not None or bulk_fine_rate_id or keywords_sent:
         old_quality = {eq.id: (eq.quality_tracked, eq.quality_life_years) for eq in rows}
         # เปลี่ยน name/item_type พร้อมกันหลายแถว — ถ้าไม่ได้ระบุ quality_tracked/quality_life_years มาตรง ๆ
         # ในคำขอนี้ด้วย แถวที่ย้ายเข้ารุ่นใหม่ (ตามชื่อ/ประเภทที่ตั้งใหม่) ที่เปิดติดตามคุณภาพอยู่แล้วต้องได้
@@ -2103,6 +2217,20 @@ async def bulk_update_equipment(
             others = sorted(set(fine_codes) - {e.code for e in rows})
             if others:
                 audit_set["fine_rate_affected_codes"] = others
+        if keywords_sent:
+            kw_codes: list[str] = []
+            kw_groups: set[tuple] = set()
+            for eq in rows:
+                key = (eq.id,) if eq.item_type == "consumable" else (eq.name, eq.item_type)
+                if key in kw_groups:
+                    eq.search_keywords = bulk_keywords
+                    continue
+                kw_groups.add(key)
+                kw_codes += await _apply_keywords_to_group(db, eq, bulk_keywords)
+            audit_set["search_keywords"] = bulk_keywords
+            others = sorted(set(kw_codes) - {e.code for e in rows})
+            if others:
+                audit_set["keywords_affected_codes"] = others
         if new_categories is not None:
             audit_set["category_ids"] = sorted(c.name for c in new_categories)
         if quality_inherited_changes:

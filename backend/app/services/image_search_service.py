@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import math
 import os
+import re
 import statistics
 
 import httpx
@@ -60,6 +61,9 @@ def _upload_path(url: str) -> str:
     return path if path.startswith(root + os.sep) else ""
 
 
+_THAI = re.compile("[\u0E00-\u0E7F]")
+
+
 async def _gallery(db: AsyncSession) -> list[dict]:
     """รุ่นที่ค้นเจอได้ = ยืมได้และไม่ปลดระวาง จับกลุ่มด้วย name+item_type (แบบ find_group_members)
 
@@ -79,6 +83,8 @@ async def _gallery(db: AsyncSession) -> list[dict]:
         asset = distinct("asset_name")
         if asset and asset != name:
             parts.append(asset)
+        # คำค้นเพิ่มเติม (0061) ส่งเฉพาะคำที่ไม่มีอักษรไทย — โมเดลเข้าใจอังกฤษเป็นหลัก คำทับศัพท์ไทยมีไว้ให้ช่องค้นหาข้อความ
+        parts.append(" ".join(w for w in distinct("search_keywords").split() if not _THAI.search(w)))
         imgs = sorted({u for m in ms for u in (m.image_urls or []) if (p := _upload_path(u)) and os.path.isfile(p)})
         out.append({
             "rep": ms[0], "members": ms, "text": " ".join(p for p in parts if p), "imgs": imgs,
