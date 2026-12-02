@@ -168,3 +168,25 @@ async def test_bulk_update_forbidden_for_student(client: AsyncClient, admin_toke
         assert r.status_code == 403
     finally:
         await _cleanup(eq_id)
+
+
+async def test_bulk_update_images_append_keeps_old_and_skips_duplicates(client: AsyncClient, admin_token: str):
+    """image_mode=append: แต่ละหน่วยคงรูปเดิม+ปกเดิม ต่อรูปใหม่ท้ายสุด ไม่ใส่รูปซ้ำ · ไม่ส่ง mode = แทนที่เหมือนเดิม"""
+    h = auth(admin_token)
+    a = await _make_equipment(client, h, image_urls=["/uploads/a.jpg"])
+    b = await _make_equipment(client, h, image_urls=["/uploads/b.jpg", "/uploads/new.jpg"])
+    try:
+        r = await client.patch("/equipment/bulk-update", json={
+            "equipment_ids": [a, b], "update": {"image_urls": ["/uploads/new.jpg"], "image_mode": "append"},
+        }, headers=h)
+        assert r.status_code == 200, r.text
+        got = {u["id"]: (u["image_urls"], u["image_url"]) for u in r.json()["updated"]}
+        assert got[a] == (["/uploads/a.jpg", "/uploads/new.jpg"], "/uploads/a.jpg")
+        assert got[b] == (["/uploads/b.jpg", "/uploads/new.jpg"], "/uploads/b.jpg")
+
+        r = await client.patch("/equipment/bulk-update", json={
+            "equipment_ids": [a], "update": {"image_urls": ["/uploads/x.jpg"]},
+        }, headers=h)
+        assert r.json()["updated"][0]["image_urls"] == ["/uploads/x.jpg"]
+    finally:
+        await _cleanup(a, b)

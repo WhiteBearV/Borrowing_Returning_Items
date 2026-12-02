@@ -115,6 +115,7 @@ export const FIELD_LABEL = {
   category_ids: 'หมวดหมู่',
   description: 'คำอธิบาย',
   image_urls: 'รูปภาพ',
+  image_mode: 'วิธีใส่รูป',
   // key แบบ flat ที่ action อื่นใช้
   quantity: 'จำนวน',
   reason: 'เหตุผล',

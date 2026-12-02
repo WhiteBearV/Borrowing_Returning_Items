@@ -2094,7 +2094,8 @@ async def bulk_update_equipment(
     เลือกมาในคำขอนี้) ผ่าน _propagate_quality_to_group() จุดเดียวกับ update_equipment() — sync หน่วยอื่นใน
     รุ่นเดียวกันที่แอดมินไม่ได้ติ๊กมาด้วย พร้อม audit "ผลกับทั้งรุ่น" แยกต่างหากต่อรุ่น (ดู M1 ใน CLAUDE.md)
     """
-    changed = body.model_dump(exclude_none=True, exclude={"category_ids"})
+    changed = body.model_dump(exclude_none=True, exclude={"category_ids", "image_mode"})
+    append_images = body.image_mode == "append" and "image_urls" in changed
     bulk_fine_rate_id = changed.pop("fine_rate_id", None)  # ตั้งทั้งรุ่นของทุกหน่วยที่เลือก (ดู _apply_fine_rate_to_group)
     # คำค้นภาษาอังกฤษ: ส่ง "" = ล้าง (exclude_none ตัด null ทิ้ง จึงใช้สตริงว่างแทน) · ตั้งทั้งรุ่นของทุกหน่วยที่เลือก
     keywords_sent = "search_keywords" in changed
@@ -2169,9 +2170,11 @@ async def bulk_update_equipment(
             for field, value in changed.items():
                 if field == "location" and "location_detail" not in changed:
                     continue
+                if field == "image_urls" and append_images:
+                    value = list(eq.image_urls or []) + [u for u in value if u not in (eq.image_urls or [])]
                 setattr(eq, field, value)
             if "image_urls" in changed:
-                eq.image_url = changed["image_urls"][0] if changed["image_urls"] else None  # sync cover
+                eq.image_url = eq.image_urls[0] if eq.image_urls else None  # sync cover (ต่อท้าย = ปกเดิมคงอยู่)
             if new_categories is not None:
                 eq.categories = list(new_categories)
             # แปลง item_type เป็น consumable เฉย ๆ (ไม่ได้แตะ quality_tracked ในคำขอนี้ — reject ด้านบนดักแค่
@@ -2204,6 +2207,8 @@ async def bulk_update_equipment(
 
         # ไม่ใช่ before/after จริง เพราะ 1 การแก้ไขกระทบหลายแถวที่ค่าเดิมต่างกัน — log ฝั่ง "ตั้งเป็นอะไร" พอ
         audit_set = dict(changed)
+        if append_images:
+            audit_set["image_mode"] = "เพิ่มต่อท้ายรูปเดิม"
         if fine_inherited_changes:
             audit_set["fine_rate_inherited"] = fine_inherited_changes
         if bulk_fine_rate_id:

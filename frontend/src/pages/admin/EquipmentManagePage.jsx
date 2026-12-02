@@ -645,7 +645,7 @@ const BULK_FIELDS = [
   { key: 'location_detail', tab: 'identity', label: 'ตำแหน่งในห้อง', type: 'text', placeholder: 'เช่น ตู้A ชั้น3' },
   { key: 'category_ids', tab: 'identity', label: 'หมวดหมู่ (แทนที่ของเดิมทั้งหมด)', type: 'categories', full: true },
   { key: 'description', tab: 'identity', label: 'คำอธิบาย', type: 'textarea', full: true },
-  { key: 'image_urls', tab: 'identity', label: 'รูปภาพ (แทนที่รูปเดิมของทุกรายการที่เลือก · รูปแรก = ปก)', type: 'images', full: true },
+  { key: 'image_urls', tab: 'identity', label: 'รูปภาพ', type: 'images', full: true },
   {
     key: 'item_type', tab: 'identity', label: 'ประเภท', type: 'select',
     options: [['durable', 'ครุภัณฑ์'], ['material', 'วัสดุใช้ซ้ำ'], ['consumable', 'วัสดุสิ้นเปลือง']],
@@ -726,6 +726,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
     if (turningOn && values[f.key] === undefined && f.type === 'images') setVal(f.key, [])
   }
   const [uploading, setUploading] = useState(false)
+  const [imageMode, setImageMode] = useState('append')  // ค่าเริ่มต้นปลอดภัยกว่า: ไม่ลบรูปเดิม
   const uploadBulkImages = async (e) => {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
@@ -764,6 +765,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
       const raw = values[f.key]
       update[f.key] = f.type === 'number' ? (raw === '' || raw == null ? null : Number(raw)) : raw
     }
+    if (update.image_urls) update.image_mode = imageMode
     if (Object.keys(update).length === 0 && !assessGroup) { setError('ติ๊ก "แก้ไข" อย่างน้อย 1 ช่อง'); return }
     if (enabled.status && !statusReason.trim()) { setTab('status'); setError('ระบุเหตุผลที่เปลี่ยนสถานะอุปกรณ์'); return }
     if (assessGroup && (qualityBaseline === '' || !qualityReason.trim())) {
@@ -803,6 +805,16 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
                   <button type="button" onClick={() => setVal('image_urls', value.filter((u) => u !== url))}
                     className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-5 h-5 text-xs leading-none flex items-center justify-center shadow hover:bg-red-600">×</button>
                 </div>
+              ))}
+            </div>
+          )}
+          {on && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mb-2 text-xs text-gray-700">
+              {[['append', 'เพิ่มต่อท้ายรูปเดิม (ปกเดิมคงอยู่)'], ['replace', 'แทนที่รูปเดิมทั้งหมด (รูปแรก = ปก)']].map(([v, l]) => (
+                <label key={v} className="inline-flex items-center gap-1.5">
+                  <input type="radio" name="bulk-image-mode" checked={imageMode === v} onChange={() => setImageMode(v)} />
+                  {l}
+                </label>
               ))}
             </div>
           )}

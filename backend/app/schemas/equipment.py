@@ -495,6 +495,8 @@ class EquipmentBulkUpdate(BaseModel):
     search_keywords: str | None = Field(None, max_length=255)  # คำค้นภาษาอังกฤษ — มีผลทั้งรุ่น · ส่ง "" = ล้าง
     description: str | None = None
     image_urls: list[str] | None = None
+    # append = ต่อท้ายรูปเดิมของแต่ละหน่วย (ข้ามรูปที่มีอยู่แล้ว) · replace = แทนที่ทั้งหมด
+    image_mode: Literal["replace", "append"] = "replace"
     unit: Unit = None
     # ทะเบียน/การเงิน — superadmin เท่านั้น (bulk_update_equipment เช็ค FINANCE_FIELDS) · validator เดียวกับ
     # EquipmentUpdate · 21 ก.ย. 69 เพิ่ม 3 ฟิลด์หลัง: หน้าเว็บส่งมาตลอดแต่ schema ไม่มี pydantic เลยทิ้งเงียบ ๆ
