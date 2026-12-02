@@ -645,6 +645,7 @@ const BULK_FIELDS = [
   { key: 'location_detail', tab: 'identity', label: 'ตำแหน่งในห้อง', type: 'text', placeholder: 'เช่น ตู้A ชั้น3' },
   { key: 'category_ids', tab: 'identity', label: 'หมวดหมู่ (แทนที่ของเดิมทั้งหมด)', type: 'categories', full: true },
   { key: 'description', tab: 'identity', label: 'คำอธิบาย', type: 'textarea', full: true },
+  { key: 'image_urls', tab: 'identity', label: 'รูปภาพ (แทนที่รูปเดิมของทุกรายการที่เลือก · รูปแรก = ปก)', type: 'images', full: true },
   {
     key: 'item_type', tab: 'identity', label: 'ประเภท', type: 'select',
     options: [['durable', 'ครุภัณฑ์'], ['material', 'วัสดุใช้ซ้ำ'], ['consumable', 'วัสดุสิ้นเปลือง']],
@@ -722,6 +723,23 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
     const turningOn = !enabled[f.key]
     setEnabled((e) => ({ ...e, [f.key]: turningOn }))
     if (turningOn && values[f.key] === undefined && f.options) setVal(f.key, f.options[0][0])
+    if (turningOn && values[f.key] === undefined && f.type === 'images') setVal(f.key, [])
+  }
+  const [uploading, setUploading] = useState(false)
+  const uploadBulkImages = async (e) => {
+    const files = Array.from(e.target.files ?? [])
+    if (!files.length) return
+    e.target.value = ''
+    setError('')
+    setUploading(true)
+    try {
+      const results = await Promise.all(files.map((file) => equipmentApi.uploadImage(file)))
+      setValues((s) => ({ ...s, image_urls: [...(s.image_urls ?? []), ...results.map((r) => r.image_url)] }))
+    } catch (err) {
+      setError(errMsg(err, 'อัปโหลดรูปไม่สำเร็จ'))
+    } finally {
+      setUploading(false)
+    }
   }
   const toggleCategory = (id) => setVal(
     'category_ids',
@@ -735,6 +753,11 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
     if (enabled.category_ids && (values.category_ids ?? []).length === 0) {
       setTab('identity'); setError('เลือกหมวดหมู่อย่างน้อย 1 หมวด หรือไม่ติ๊กช่องนี้ถ้าไม่ต้องการแก้'); return
     }
+    // กันเผลอติ๊กแล้วส่งรายการว่าง = ลบรูปทุกรายการที่เลือก
+    if (enabled.image_urls && (values.image_urls ?? []).length === 0) {
+      setTab('identity'); setError('อัปโหลดรูปอย่างน้อย 1 รูป หรือไม่ติ๊กช่องรูปภาพถ้าไม่ต้องการแก้'); return
+    }
+    if (uploading) { setError('รอรูปอัปโหลดให้เสร็จก่อน'); return }
     const update = {}
     for (const f of fields) {
       if (!enabled[f.key]) continue
@@ -768,6 +791,27 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
   // หลุดโฟกัสทุกครั้งที่พิมพ์
   const control = (f, on) => {
     const value = values[f.key]
+    if (f.type === 'images') {
+      return (
+        <div className={`rounded-lg border p-2 ${on ? 'border-primary-400 bg-primary-50/40' : 'border-gray-300 bg-gray-50 opacity-60'}`}>
+          {on && (value ?? []).length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {value.map((url, i) => (
+                <div key={url} className="relative">
+                  <img src={imageSrc(url)} alt="" className="w-16 h-16 rounded-lg object-cover border border-gray-200" />
+                  {i === 0 && <span className="absolute bottom-0 inset-x-0 bg-primary-600/80 text-white text-[10px] text-center rounded-b-lg">ปก</span>}
+                  <button type="button" onClick={() => setVal('image_urls', value.filter((u) => u !== url))}
+                    className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-5 h-5 text-xs leading-none flex items-center justify-center shadow hover:bg-red-600">×</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <input type="file" accept="image/*" multiple disabled={!on || uploading} onChange={uploadBulkImages}
+            className="block w-full text-xs text-gray-500 file:mr-2 file:rounded-lg file:border-0 file:bg-primary-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-primary-700 hover:file:bg-primary-100 disabled:cursor-not-allowed" />
+          {uploading && <p className="mt-1 text-xs text-gray-400">กำลังอัปโหลด…</p>}
+        </div>
+      )
+    }
     if (f.type === 'categories') {
       return (
         <div className={`flex flex-wrap gap-1.5 rounded-lg border p-2 max-h-32 overflow-y-auto

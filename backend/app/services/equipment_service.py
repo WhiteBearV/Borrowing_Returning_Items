@@ -883,6 +883,10 @@ def _build_group_response(
     base["is_currently_borrowed"] = rep.id in holders_map
     base["holder"] = rep_holders[0] if rep_holders else None
     base["holders"] = rep_holders
+    # ตัวแทนไม่มีรูป → ยืมรูปจากหน่วยแรกในรุ่นที่มี (อัปรูปไว้หน่วยไหนการ์ดก็ขึ้น)
+    if not base.get("image_urls"):
+        if pic := next((r for r in rows if r.image_urls), None):
+            base["image_urls"], base["image_url"] = list(pic.image_urls), pic.image_url
     # มีหน่วยว่างพร้อมยืมอย่างน้อย 1 ชิ้น = การ์ดนี้ "พร้อมให้ยืม" ไม่งั้น fallback ไปสถานะของตัวแทน
     if eligible:
         base["is_borrowable"] = True
