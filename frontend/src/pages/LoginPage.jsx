@@ -47,7 +47,7 @@ export default function LoginPage() {
       navigate(dest, { replace: true })
     } catch (err) {
       const detail = err.response?.data?.detail
-      if (err.response?.status === 403 && String(detail).startsWith('Email not verified')) {
+      if (err.response?.status === 403 && String(err.response?.data?.detail_en).startsWith('Email not verified')) {
         setUnverified(true)
         setError('ยังไม่ได้ยืนยันอีเมล — เปิดอีเมลที่ใช้สมัครแล้วกดลิงก์ยืนยัน')
       } else {

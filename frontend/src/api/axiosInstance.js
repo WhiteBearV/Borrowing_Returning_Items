@@ -1,4 +1,5 @@
 import axios from 'axios'
+import ERRORS_TH from '../data/errorMessagesTh.json'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
@@ -32,7 +33,29 @@ const VALIDATION_TH = {
   string_too_short: 'กรอกข้อมูลสั้นเกินไปหรือเว้นว่าง',
   string_too_long: 'กรอกข้อมูลยาวเกินไป',
   missing: 'กรอกข้อมูลไม่ครบ',
+  int_parsing: 'ต้องกรอกเป็นตัวเลข',
+  float_parsing: 'ต้องกรอกเป็นตัวเลข',
+  greater_than: 'ค่าน้อยเกินไป',
+  greater_than_equal: 'ค่าน้อยเกินไป',
+  less_than: 'ค่ามากเกินไป',
+  less_than_equal: 'ค่ามากเกินไป',
+  date_parsing: 'รูปแบบวันที่ไม่ถูกต้อง',
+  date_from_datetime_parsing: 'รูปแบบวันที่ไม่ถูกต้อง',
+  datetime_parsing: 'รูปแบบวันเวลาไม่ถูกต้อง',
+  datetime_from_date_parsing: 'รูปแบบวันเวลาไม่ถูกต้อง',
+  string_pattern_mismatch: 'รูปแบบข้อมูลไม่ถูกต้อง',
+  value_error: null, // ข้อความมาจาก validator ของเราเอง — แปลจากตาราง (ตัด "Value error, " ออก)
 }
+
+// backend ตอบ detail เป็นอังกฤษตามข้อตกลง (CLAUDE.md §4) → แปลเป็นไทยที่นี่จุดเดียว · ตารางอยู่ data/errorMessagesTh.json
+// (มีเทส backend tests/test_error_messages_th.py ตรวจว่าทุก detail อังกฤษในโค้ดมีคำแปล — เพิ่ม error ใหม่ต้องเพิ่มคำแปลคู่กัน)
+const ERROR_RULES = ERRORS_TH.map(([re, th]) => [new RegExp(re), th])
+export function translateError(msg) {
+  if (typeof msg !== 'string') return msg
+  for (const [re, th] of ERROR_RULES) if (re.test(msg)) return msg.replace(re, th)
+  return msg
+}
+const validationText = (d) => VALIDATION_TH[d?.type] ?? translateError(String(d?.msg ?? d).replace(/^Value error, /, ''))
 
 // Refresh token เมื่อได้ 401
 api.interceptors.response.use(
@@ -43,7 +66,10 @@ api.interceptors.response.use(
     // เจอจริง: ล็อกอินรหัสผ่านยาวเกิน 72 ตัว / บันทึกชื่อว่างในโปรไฟล์ (QA รอบ 5, R5-08) แปลงเป็นข้อความที่จุดเดียวตรงนี้
     const detail = error.response?.data?.detail
     if (Array.isArray(detail)) {
-      error.response.data.detail = detail.map((d) => VALIDATION_TH[d?.type] ?? d?.msg ?? String(d)).join(', ')
+      error.response.data.detail = [...new Set(detail.map(validationText))].join(', ')
+    } else if (typeof detail === 'string') {
+      error.response.data.detail_en = detail // ต้นฉบับ ไว้ให้โค้ดที่ต้องเช็คชนิด error (เช่น LoginPage)
+      error.response.data.detail = translateError(detail)
     }
     const original = error.config
     if (error.response?.status === 401 && !original._retry) {
