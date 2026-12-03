@@ -8,6 +8,7 @@ passlib[bcrypt]>=1.7.4
 bcrypt==4.0.1
 python-multipart>=0.0.20
 fastapi-mail>=1.4.1
+pywebpush>=2,<3  # Web Push (VAPID) — แจ้งเตือนบนมือถือ
 reportlab>=4.2.0
 qrcode[pil]>=8.0
 openpyxl>=3.1.0

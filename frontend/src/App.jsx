@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
+import GoNotificationPage from './pages/GoNotificationPage.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
 
 import LoginPage from './pages/LoginPage.jsx'
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/borrow" element={<BorrowRequestPage />} />
             <Route path="/my-borrows" element={<MyBorrowsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/go" element={<GoNotificationPage />} />
           </Route>
 
           {/* Admin routes */}

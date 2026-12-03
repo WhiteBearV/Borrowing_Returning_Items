@@ -16,7 +16,7 @@ from app.core.config import settings
 from app.dependencies import get_db
 from app.routers import (
     auth, audit, borrow, bundle, change_request, dashboard, eligible_students, equipment, feedback, fine_rates, stocktake,
-    notification, settings as settings_router, users,
+    notification, push, settings as settings_router, users,
 )
 from app.utils.email import email_configured
 from app.services import import_service
@@ -107,6 +107,7 @@ app.include_router(eligible_students.router)
 app.include_router(feedback.router)
 app.include_router(stocktake.router)
 app.include_router(fine_rates.router)
+app.include_router(push.router)
 
 
 @app.get("/health")

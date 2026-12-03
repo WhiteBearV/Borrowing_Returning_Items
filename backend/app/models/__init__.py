@@ -13,6 +13,7 @@ from app.models import (  # noqa: F401
     equipment_part,
     fine_rate,
     notification,
+    push_subscription,
     setting,
     stocktake,
     user,

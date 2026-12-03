@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     SIGNING_KEY_PATH: str = ""
     # container ค้นหาด้วยรูป (vision/) — ว่าง = ปิดฟีเจอร์ (ปุ่มค้นด้วยรูปตอบ 503) · prod ตั้งใน docker-compose.prod.yml
     VISION_URL: str = ""
+    # แจ้งเตือนบนมือถือ (Web Push) — สร้างด้วย `python scripts/gen_vapid_keys.py` · ว่าง = ปิดฟีเจอร์ (GET /push/public-key ตอบ 503)
+    # Dev กับ Prod ต้องคนละชุด · ห้าม commit private key
+    VAPID_PUBLIC_KEY: str = ""
+    VAPID_PRIVATE_KEY: str = ""
+    VAPID_SUBJECT: str = "mailto:fdtasset@cdti.ac.th"
 
     # Dev
     DEV_AUTO_VERIFY_EMAIL: bool = False  # ต้องตั้งชัดเจน ห้าม True ใน production

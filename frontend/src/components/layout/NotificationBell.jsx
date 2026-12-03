@@ -3,27 +3,8 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { notificationApi } from '../../api/notificationApi.js'
 import { useAuthContext } from '../../context/AuthContext.jsx'
-import { ADMIN, SUPERADMIN } from '../../utils/role.js'
-const STAFF_ROLES = [ADMIN, SUPERADMIN]
-
-// พาไปหน้าที่เกี่ยวข้องกับคำขอที่แจ้งเตือนถึง
-// new_request_admin / return_requested_admin ส่งให้แอดมินเท่านั้น (ดู borrow_service.py _notify)
-// จึงพาไปหน้าที่ต้อง "ทำอะไรสักอย่าง" ตรงจุด ไม่ใช่หน้ารายการของตัวเอง
-// overdue ส่งทั้งนักศึกษา (เรื่องคำขอตัวเอง) และแอดมิน (เรื่องคำขอของคนอื่น) ด้วย type เดียวกัน
-// จึงต้องแยกตาม role ของคนที่กำลังดูอยู่ ไม่ใช่แยกตาม type อย่างเดียว
-const notificationTarget = (n, role) => {
-  if (!n.borrow_request_id) return null
-  if (n.type === 'new_request_admin') return `/admin/borrow-requests?request=${n.borrow_request_id}`
-  // BorrowRequestsPage (หน้า "อนุมัติคำขอ") ตอนนี้โชว์ทั้ง pending + แจ้งขอคืน + คำขอต่อเวลาในหน้าเดียว
-  if (n.type === 'return_requested_admin') return `/admin/borrow-requests?request=${n.borrow_request_id}`
-  if (n.type === 'renew_requested_admin') return `/admin/borrow-requests?request=${n.borrow_request_id}`
-  // ใบยืมที่เซ็นแล้วแนบมากับคำขอที่อนุมัติไปแล้ว จึงอยู่หน้า "การยืมทั้งหมด" ไม่ใช่หน้ารออนุมัติ
-  if (n.type === 'signed_form_uploaded') return `/admin/borrows?request=${n.borrow_request_id}`
-  // ผู้ยืมได้รับแจ้งว่ารับของเรียบร้อย — พาไปหน้ารายการยืมของตัวเอง
-  if (n.type === 'handover_done') return '/my-borrows'
-  if (n.type === 'overdue' && STAFF_ROLES.includes(role)) return `/admin/borrows?request=${n.borrow_request_id}`
-  return `/my-borrows?request=${n.borrow_request_id}`
-}
+import { notificationTarget } from '../../utils/notificationLink.js'
+import { isStaff } from '../../utils/role.js'
 
 function timeAgo(iso) {
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
@@ -68,7 +49,7 @@ export default function NotificationBell() {
     // ponytail: poll แทน websocket — เดิม 10s รู้สึกหน่วงตอนรอแจ้งเตือนคืนของ/ขอคืน ลดเหลือ 4s
     // (backend เขียน notification ทันทีเมื่อ action เกิด ไม่มี lag ฝั่ง backend เลย เช็คแล้ว)
     // แท็บที่ไม่ได้เปิดดูอยู่: เจ้าหน้าที่ยัง poll ต่อ (ต้องได้ยินเสียงแจ้งเตือนแม้อยู่แท็บอื่น) ผู้ยืมไม่มีเสียง หยุดได้
-    const id = setInterval(() => { if (!document.hidden || STAFF_ROLES.includes(user?.role)) load() }, 4000)
+    const id = setInterval(() => { if (!document.hidden || isStaff(user)) load() }, 4000)
     return () => clearInterval(id)
   }, [user])
 

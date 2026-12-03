@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PushPromptBanner from '../../components/common/PushPromptBanner.jsx'
 import { Link } from 'react-router-dom'
 import { dashboardApi } from '../../api/dashboardApi.js'
 import Tooltip from '../../components/common/Tooltip.jsx'
@@ -38,6 +39,7 @@ export default function DashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-light text-gray-800 mb-8">Admin Dashboard</h1>
+      <PushPromptBanner />
 
       {/* Bento grid — ขนาด tile แปรตามความสำคัญ ไม่ใช่ตารางเท่ากันหมด */}
       <div className="grid grid-cols-2 sm:grid-cols-4 [grid-auto-flow:dense] auto-rows-[110px] gap-3 sm:gap-4 mb-3">

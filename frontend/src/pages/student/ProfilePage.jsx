@@ -3,6 +3,7 @@ import { api } from '../../api/axiosInstance.js'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import { fineMoney } from '../../utils/fine.js'
 import { roleLabel } from '../../utils/role.js'
+import PushSettingsCard from '../../components/common/PushSettingsCard.jsx'
 
 const MAJORS = [
   { value: 'comp_eng', label: 'วิศวกรรมคอมพิวเตอร์' },
@@ -129,6 +130,7 @@ export default function ProfilePage() {
           </button>
         </form>
       </div>
+      <PushSettingsCard />
     </div>
   )
 }

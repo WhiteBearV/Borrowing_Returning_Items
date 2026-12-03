@@ -33,6 +33,7 @@ fastar==0.11.0
 frozenlist==1.8.0
 greenlet==3.5.2
 h11==0.16.0
+http_ece==1.2.1
 httpcore==1.0.9
 httptools==0.8.0
 httpx==0.28.1
@@ -53,6 +54,7 @@ pdf2image==1.17.0
 pillow==12.2.0
 pluggy==1.6.0
 propcache==0.5.4
+py-vapid==1.9.6
 pyasn1==0.6.3
 pycparser==3.0
 pydantic-extra-types==2.11.1
@@ -69,10 +71,12 @@ pytest==9.1.1
 python-dotenv==1.2.2
 python-jose==3.5.0
 python-multipart==0.0.32
+pywebpush==2.5.0
 PyYAML==6.0.3
 qrcode==8.2
 regex==2026.5.9
 reportlab==5.0.0
+requests==2.34.2
 rich-toolkit==0.20.1
 rich==15.0.0
 rignore==0.7.6

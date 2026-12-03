@@ -22,6 +22,11 @@ from app.models.user import User
 # fixture ในไฟล์นี้ลบแถวตรง ๆ ผ่าน AsyncSessionLocal ตัวเดียวกับที่แอปใช้
 # ถ้าเผลอรัน pytest บนเครื่องที่ .env ชี้ DB ของจริง (เช่นใน container ตอน deploy)
 # ข้อมูลผู้ใช้/คำขอยืมจะหายทันทีโดยไม่มีอะไรถาม — กันไว้ตรงนี้เพราะกู้คืนแพงกว่ามาก
+# ปิดแจ้งเตือนบนมือถือ (Web Push) ตลอดการรันเทส — เทสใช้ DB dev ที่มีเครื่องจริงของเจ้าหน้าที่เปิดรับอยู่ ทุกคำขอที่เทสสร้าง
+# แจ้ง "คำขอใหม่" ถึงเจ้าหน้าที่ทุกคน = ยิงเข้ามือถือจริงเป็นร้อยครั้ง (เกิดจริง 3 ธ.ค. 69) · test_push.py เปิดเองด้วย fixture + ตัวส่งปลอม
+settings.VAPID_PUBLIC_KEY = ""
+settings.VAPID_PRIVATE_KEY = ""
+
 _DB_NAME = settings.DATABASE_URL.rsplit("/", 1)[-1].split("?")[0]
 if not _DB_NAME.endswith("_test") and not settings.PYTEST_ALLOW_DB:
     raise RuntimeError(
