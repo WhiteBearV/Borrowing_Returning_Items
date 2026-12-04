@@ -153,7 +153,7 @@ export default function BorrowRequestsPage() {
       setPickupTarget(null)
       load()
     } catch (err) {
-      if (/incorrect password/i.test(err.response?.data?.detail ?? '')) {
+      if (/incorrect password/i.test(err.response?.data?.detail_en ?? '')) {
         setSignErr('รหัสผ่านไม่ถูกต้อง')
         return
       }

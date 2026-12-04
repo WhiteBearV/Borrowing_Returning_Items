@@ -17,7 +17,7 @@ export default function SignPasswordModal({ title, children, confirmLabel = 'ล
       await onSign(password)
     } catch (err) {
       const detail = err.response?.data?.detail ?? ''
-      setError(/incorrect password/i.test(detail) ? 'รหัสผ่านไม่ถูกต้อง' : (detail || 'ลงชื่อไม่สำเร็จ'))
+      setError(/incorrect password/i.test(err.response?.data?.detail_en ?? '') ? 'รหัสผ่านไม่ถูกต้อง' : (detail || 'ลงชื่อไม่สำเร็จ'))
       setBusy(false)
     }
   }

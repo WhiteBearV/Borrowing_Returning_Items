@@ -110,7 +110,7 @@ export default function BorrowRequestPage() {
       navigate('/my-borrows', { state: { submitted: created?.request_code, pickupPlace: created?.pickup_place } })
     } catch (err) {
       // รหัสผิดให้กล่องลงชื่อแสดงเอง · error อื่น (สต็อกหมด/โควตา) ปิดกล่องแล้วแสดงที่หน้าตะกร้า
-      if (err.response?.status !== 400 || !/incorrect password/i.test(err.response?.data?.detail ?? '')) {
+      if (err.response?.status !== 400 || !/incorrect password/i.test(err.response?.data?.detail_en ?? '')) {
         setSigning(false)
         setError(err.response?.data?.detail ?? 'ยื่นคำขอไม่สำเร็จ')
         return
