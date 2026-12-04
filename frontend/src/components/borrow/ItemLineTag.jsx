@@ -15,9 +15,9 @@ export default function ItemLineTag({ item, items = [], className = '' }) {
   const asset = item.item_status !== 'pending' ? item.equipment_asset_number : null
   if (!code && !tag) return null
   return (
-    <span className={`inline-flex items-center gap-1.5 align-middle ${className}`}>
-      {code && <span className="font-mono text-xs text-gray-400">{code}</span>}
-      {asset && <span className="font-mono text-[10px] text-gray-400" title="เลขครุภัณฑ์">({asset})</span>}
+    <span className={`inline-flex flex-wrap items-center gap-x-1.5 align-middle ${className}`}>
+      {code && <span className="whitespace-nowrap font-mono text-xs text-gray-400">{code}</span>}
+      {asset && <span className="whitespace-nowrap font-mono text-[10px] text-gray-400" title="เลขครุภัณฑ์">({asset})</span>}
       {tag && <span title={tag.title || undefined} className={`text-[10px] px-1.5 py-0.5 rounded ${tag.cls}`}>{tag.text}</span>}
     </span>
   )

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../context/AuthContext.jsx'
 import { authApi } from '../api/authApi.js'
 import { isStaff } from '../utils/role.js'
+import PublicBrand from '../components/layout/PublicBrand.jsx'
 
 export default function LoginPage() {
   const { login } = useAuthContext()
@@ -59,10 +60,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8">
-        <h1 className="text-2xl font-light text-gray-800 mb-1">เข้าสู่ระบบ</h1>
-        <p className="text-sm text-gray-500 mb-5">ระบบยืม-คืนอุปกรณ์</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+      <PublicBrand />
+      <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-5">เข้าสู่ระบบ</h1>
 
         {error && (
           <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
@@ -85,7 +86,7 @@ export default function LoginPage() {
               type="button"
               onClick={handleResend}
               disabled={resending}
-              className="w-full rounded-full border border-amber-400 bg-white py-1.5 text-sm font-medium hover:bg-amber-100 disabled:opacity-50"
+              className="w-full rounded-lg border border-amber-400 bg-white py-1.5 text-sm font-medium hover:bg-amber-100 disabled:opacity-50"
             >
               {resending ? 'กำลังส่ง…' : 'ส่งลิงก์ยืนยันใหม่'}
             </button>
@@ -139,7 +140,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
+            className="w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
           >
             {loading ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
           </button>

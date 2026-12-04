@@ -125,7 +125,7 @@ export default function UsersPage() {
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">จัดการผู้ใช้</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">จัดการผู้ใช้</h1>
           <p className="text-xs text-gray-500 mt-0.5">
             ทั้งหมด {data.total.toLocaleString('th-TH')} บัญชี{roleFilter || yearFilter || search.trim() ? ' (ตามตัวกรองปัจจุบัน)' : ''}
           </p>
@@ -154,7 +154,7 @@ export default function UsersPage() {
             <option value="unknown">ไม่ทราบชั้นปี</option>
           </select>
           <button onClick={() => setShowAdd(true)}
-            className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             + เพิ่มผู้ใช้
           </button>
         </div>
@@ -350,7 +350,7 @@ function StudyEditModal({ user, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 z-50">
-      <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-2xl shadow-lg p-6 space-y-3">
+      <form onSubmit={submit} className="w-full max-w-sm bg-white rounded-xl shadow-lg p-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-800">แก้ไขชั้นปี</h2>
         <p className="text-sm text-gray-500">{user.full_name} ({user.student_id})</p>
         {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
@@ -375,11 +375,11 @@ function StudyEditModal({ user, onClose, onSaved }) {
 
         <div className="flex gap-2 pt-2">
           <button type="button" onClick={onClose}
-            className="flex-1 rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="flex-1 rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             ยกเลิก
           </button>
           <button type="submit" disabled={saving}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             {saving ? 'กำลังบันทึก…' : 'บันทึก'}
           </button>
         </div>
@@ -432,7 +432,7 @@ function AddUserModal({ onClose, onCreated }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 z-50">
-      <form onSubmit={submit} className="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 space-y-3">
+      <form onSubmit={submit} className="w-full max-w-md bg-white rounded-xl shadow-lg p-6 space-y-3">
         <h2 className="text-lg font-bold text-gray-800">เพิ่มผู้ใช้ใหม่</h2>
 
         {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
@@ -484,11 +484,11 @@ function AddUserModal({ onClose, onCreated }) {
 
         <div className="flex gap-2 pt-2">
           <button type="button" onClick={onClose}
-            className="flex-1 rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="flex-1 rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             ยกเลิก
           </button>
           <button type="submit" disabled={saving}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             {saving ? 'กำลังสร้าง…' : 'สร้างบัญชี'}
           </button>
         </div>

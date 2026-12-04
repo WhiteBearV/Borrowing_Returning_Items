@@ -48,7 +48,7 @@ function NewRequestModal({ onClose, onCreated }) {
   const inputClass = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500'
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={onClose}>
-      <form onSubmit={submit} className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl space-y-3"
+      <form onSubmit={submit} className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl space-y-3"
         onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold text-gray-800">ขอให้ผู้ดูแลระบบแก้ไขข้อมูล</h2>
         <p className="text-xs text-gray-500">
@@ -87,9 +87,9 @@ function NewRequestModal({ onClose, onCreated }) {
 
         <div className="flex gap-3 pt-1">
           <button type="button" onClick={onClose}
-            className="flex-1 rounded-full border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+            className="flex-1 rounded-lg border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
           <button type="submit" disabled={saving}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             {saving ? 'กำลังส่ง…' : 'ส่งคำขอ'}
           </button>
         </div>
@@ -119,7 +119,7 @@ function DecisionModal({ target, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl space-y-3" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-3" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold text-gray-800">{rejecting ? 'ไม่ดำเนินการตามคำขอ' : 'ปิดงาน: ทำให้แล้ว'}</h2>
         <p className="text-xs text-gray-500">
           {rejecting
@@ -131,9 +131,9 @@ function DecisionModal({ target, onClose, onDone }) {
           placeholder={rejecting ? 'เหตุผลที่ไม่ดำเนินการ (จำเป็น)' : 'บันทึกเพิ่มเติม (ไม่บังคับ)'}
           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-500" />
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 rounded-full border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+          <button onClick={onClose} className="flex-1 rounded-lg border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
           <button onClick={submit} disabled={saving}
-            className={`flex-1 rounded-full py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+            className={`flex-1 rounded-lg py-2 text-sm font-semibold text-white disabled:opacity-50 ${
               rejecting ? 'bg-red-600 hover:bg-red-700' : 'bg-primary-600 hover:bg-primary-700'}`}>
             {saving ? '…' : 'ยืนยัน'}
           </button>
@@ -164,7 +164,7 @@ export default function ChangeRequestsPage() {
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">คำขอแก้ไขข้อมูล</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">คำขอแก้ไขข้อมูล</h1>
           <p className="text-xs text-gray-500 mt-1">
             {canDecide
               ? 'คำขอจากผู้ดูแลคลังที่ต้องให้คุณแก้ให้ — แก้เสร็จแล้วกดปิดงานเพื่อเก็บเป็นหลักฐาน'
@@ -178,7 +178,7 @@ export default function ChangeRequestsPage() {
             {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
           <button onClick={() => setShowNew(true)}
-            className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             + ยื่นคำขอ
           </button>
         </div>
@@ -216,11 +216,11 @@ export default function ChangeRequestsPage() {
               {canDecide && cr.status === 'pending' && (
                 <div className="flex gap-2 mt-2">
                   <button onClick={() => setDecision({ id: cr.id, action: 'approve' })}
-                    className="rounded-full bg-primary-50 text-primary-700 px-3 py-1 text-xs font-medium hover:bg-primary-100">
+                    className="rounded-lg bg-primary-50 text-primary-700 px-3 py-1 text-xs font-medium hover:bg-primary-100">
                     ทำให้แล้ว
                   </button>
                   <button onClick={() => setDecision({ id: cr.id, action: 'reject' })}
-                    className="rounded-full border border-red-200 text-red-600 px-3 py-1 text-xs hover:bg-red-50">
+                    className="rounded-lg border border-red-200 text-red-600 px-3 py-1 text-xs hover:bg-red-50">
                     ไม่ดำเนินการ
                   </button>
                 </div>

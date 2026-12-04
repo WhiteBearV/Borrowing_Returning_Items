@@ -34,7 +34,7 @@ export function RenewModal({ item, requestId, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">ขอต่อเวลา</h2>
         <p className="text-sm text-gray-500">{item.equipment_name}</p>
 
@@ -54,9 +54,9 @@ export function RenewModal({ item, requestId, onClose, onDone }) {
 
         {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+          <button onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
           <button onClick={submit} disabled={loading || !requestedDate || !reason.trim()}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             {loading ? 'กำลังส่ง…' : 'ส่งคำขอ'}
           </button>
         </div>

@@ -76,7 +76,7 @@ export function SignatureModal({ requestId, requestCode, borrowerName, mode = 'h
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4 py-6 overflow-y-auto">
       <form onSubmit={submit} autoComplete="off"
-        className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
+        className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-4">
         <div>
           <h2 className="font-bold text-gray-800">{copy.title}</h2>
           <p className="text-sm text-gray-500">{requestCode}{borrowerName && ` · ${borrowerName}`} — {copy.hint}</p>
@@ -104,11 +104,11 @@ export function SignatureModal({ requestId, requestCode, borrowerName, mode = 'h
 
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={onClose} disabled={loading}
-            className="flex-1 rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="flex-1 rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             ยกเลิก
           </button>
           <button type="submit" disabled={loading}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50">
             {loading ? 'กำลังบันทึก…' : copy.submit}
           </button>
         </div>

@@ -34,7 +34,7 @@ export default function UnitPickerModal({ item, selectedId, studentId, studentYe
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl space-y-3 max-h-[80vh] flex flex-col">
+      <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl space-y-3 max-h-[80vh] flex flex-col">
         <div>
           <h2 className="font-bold text-gray-800">เลือกหน่วยที่จะจ่าย</h2>
           <p className="text-sm text-gray-500">
@@ -80,9 +80,9 @@ export default function UnitPickerModal({ item, selectedId, studentId, studentYe
 
         <div className="flex gap-3 pt-1">
           <button onClick={onClose}
-            className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
+            className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
           <button onClick={() => onPick(null, null)}
-            className="flex-1 rounded-full border border-primary-300 py-2 text-sm text-primary-700 hover:bg-primary-50">
+            className="flex-1 rounded-lg border border-primary-300 py-2 text-sm text-primary-700 hover:bg-primary-50">
             ให้ระบบเลือกให้
           </button>
         </div>

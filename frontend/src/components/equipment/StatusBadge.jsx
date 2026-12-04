@@ -5,9 +5,9 @@ export const STATUS_LABEL = {
   damaged: 'เสียหาย', retired: 'ปลดระวาง', unavailable: 'ไม่อนุญาตให้ยืม',
 }
 const STATUS_STYLE = {
-  available: 'bg-green-100 text-green-700', borrowed: 'bg-primary-100 text-primary-700',
-  under_repair: 'bg-yellow-100 text-yellow-700', damaged: 'bg-red-100 text-red-700',
-  retired: 'bg-gray-100 text-gray-400', unavailable: 'bg-gray-100 text-gray-500',
+  available: 'bg-st-ok-bg text-st-ok', borrowed: 'bg-st-info-bg text-st-info',
+  under_repair: 'bg-st-wait-bg text-st-wait', damaged: 'bg-st-bad-bg text-st-bad',
+  retired: 'bg-st-off-bg text-st-off', unavailable: 'bg-st-off-bg text-st-off',
 }
 
 // isCurrentlyBorrowed: equipment.status ฝั่ง backend ไม่เปลี่ยนเป็น "borrowed" ตอนถูกยืม (ยังเป็น "available"
@@ -18,7 +18,7 @@ const STATUS_STYLE = {
 export default function StatusBadge({ status, isCurrentlyBorrowed = false, isBorrowable = true }) {
   const key = !isBorrowable ? 'unavailable' : status === 'available' && isCurrentlyBorrowed ? 'borrowed' : status
   return (
-    <span className={`inline-flex text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[key] ?? STATUS_STYLE.unavailable}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${STATUS_STYLE[key] ?? STATUS_STYLE.unavailable}`}>
       {STATUS_LABEL[key] ?? status}
     </span>
   )

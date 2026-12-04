@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import PublicBrand from '../components/layout/PublicBrand.jsx'
 
 const STEPS = {
   ios: {
@@ -32,20 +33,21 @@ export default function InstallCertPage() {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8">
       <div className="mx-auto w-full max-w-lg space-y-5">
-        <div className="rounded-2xl bg-white p-6 shadow space-y-3">
+        <PublicBrand />
+        <div className="rounded-xl bg-white p-6 shadow space-y-3">
           <h1 className="text-lg font-bold text-gray-800">ติดตั้งใบรับรองเพื่อใช้กล้องสแกน QR</h1>
           <p className="text-sm text-gray-600">
             ทำครั้งเดียวต่อเครื่อง — มือถือ/แท็บเล็ตจะยอมให้หน้าเว็บเปิดกล้องได้เฉพาะเว็บที่เชื่อถือ
             ใบรับรองนี้ออกโดยระบบยืม-คืนอุปกรณ์ของคณะ ใช้กับเว็บนี้เท่านั้น
           </p>
           <a href="/ca.crt" download="cdti-borrow-ca.crt"
-            className="block w-full rounded-full bg-primary-600 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700">
+            className="block w-full rounded-lg bg-primary-600 py-2.5 text-center text-sm font-medium text-white hover:bg-primary-700">
             ดาวน์โหลดใบรับรอง
           </a>
         </div>
 
         {order.map((k) => (
-          <div key={k} className="rounded-2xl bg-white p-6 shadow space-y-3">
+          <div key={k} className="rounded-xl bg-white p-6 shadow space-y-3">
             <h2 className="font-bold text-gray-800">{STEPS[k].title}</h2>
             <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
               {STEPS[k].steps.map((s) => <li key={s}>{s}</li>)}

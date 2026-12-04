@@ -17,8 +17,9 @@ export const ROLE_LABEL = {
 
 // สีป้าย — ต้องแยกออกจากกันชัดพอให้เหลือบตาแล้วรู้ว่าตอนนี้ล็อกอินสิทธิ์ไหนอยู่
 export const ROLE_BADGE_CLASS = {
-  [SUPERADMIN]: 'bg-rose-100 text-rose-700',
-  [ADMIN]: 'bg-purple-100 text-purple-700',
+  // ดีไซน์ 4 ธ.ค. 69: ยศสูงสุด = ฟ้าเข้มแบบแถบบน · ผู้ดูแลคลัง = ฟ้าอ่อน (เดิมแดง/ม่วง — แดงอ่านเป็น "ผิดพลาด")
+  [SUPERADMIN]: 'bg-primary-900 text-white',
+  [ADMIN]: 'bg-st-info-bg text-st-info',
   [STUDENT]: 'bg-gray-100 text-gray-600',
 }
 

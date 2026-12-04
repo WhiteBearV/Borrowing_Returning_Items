@@ -132,7 +132,7 @@ export default function UtilizationPage() {
     <div className="px-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">สถิติความคุ้มค่าของอุปกรณ์</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">สถิติความคุ้มค่าของอุปกรณ์</h1>
           <p className="mt-1 text-sm font-medium text-primary-700">
             {period ? `ช่วง ${formatDate(from)} – ${formatDate(to)}` : 'สะสมตั้งแต่เข้าระบบ'}
             {loading && <span className="ml-2 text-xs font-normal text-gray-400">กำลังคำนวณ…</span>}
@@ -181,15 +181,15 @@ export default function UtilizationPage() {
       <div className="grid gap-3 sm:grid-cols-3 my-6">
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">{period ? 'ไม่ถูกยืมเลยในช่วงนี้' : 'ซื้อมาแล้วไม่เคยถูกยืมเลย'}</p>
-          <p className="text-2xl font-light text-gray-800">{data.never_borrowed_count.toLocaleString('th-TH')} รายการ</p>
+          <p className="text-2xl font-semibold tabular-nums text-gray-800">{data.never_borrowed_count.toLocaleString('th-TH')} รายการ</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">{period ? 'มูลค่ารวมของที่ไม่ถูกยืมในช่วงนี้' : 'มูลค่ารวมของที่ไม่เคยถูกยืม'}</p>
-          <p className="text-2xl font-light text-red-600">{money(data.never_borrowed_value)} บาท</p>
+          <p className="text-2xl font-semibold tabular-nums text-red-600">{money(data.never_borrowed_value)} บาท</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">เฉลี่ยมีของอยู่นอกคลัง ({scope})</p>
-          <p className="text-2xl font-light text-gray-800">{perDay(data.total_days_borrowed, data.span_days)} ชิ้น/วัน</p>
+          <p className="text-2xl font-semibold tabular-nums text-gray-800">{perDay(data.total_days_borrowed, data.span_days)} ชิ้น/วัน</p>
           <p className="mt-0.5 text-xs text-gray-400"
             title="รวมทุกชิ้น ไม่ใช่วันตามปฏิทิน — ของ 10 ชิ้นออกไป 3 วัน = 30 ชิ้น-วัน">
             รวม {data.total_days_borrowed.toLocaleString('th-TH')} ชิ้น-วัน ÷ {data.span_days.toLocaleString('th-TH')} วัน
@@ -311,21 +311,21 @@ export default function UtilizationPage() {
           <tbody className="divide-y divide-gray-100">
             {pageRows.map((r) => (
               <tr key={r.equipment_id} className="hover:bg-gray-50">
-                <td className="px-3 py-2 font-mono text-xs text-gray-500">{r.code}</td>
-                <td className="px-3 py-2 text-gray-800">{r.name}</td>
-                <td className="px-3 py-2 text-gray-500 text-xs">{TYPE_LABEL[r.item_type] ?? r.item_type}</td>
-                <td className="px-3 py-2 text-right">{money(r.unit_value)}</td>
+                <td className="px-3 py-2 whitespace-nowrap font-mono text-xs text-gray-500">{r.code}</td>
+                <td className="min-w-[14rem] px-3 py-2 text-gray-800">{r.name}</td>
+                <td className="px-3 py-2 whitespace-nowrap text-gray-500 text-xs">{TYPE_LABEL[r.item_type] ?? r.item_type}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right">{money(r.unit_value)}</td>
                 <td className="px-3 py-2 text-gray-500 text-xs whitespace-nowrap">
                   {r.acquired_at ? formatDate(r.acquired_at) : '—'}
                 </td>
-                <td className="px-3 py-2 text-right">{r.borrow_count.toLocaleString('th-TH')}</td>
-                <td className="px-3 py-2 text-right">{r.days_borrowed.toLocaleString('th-TH')}</td>
-                <td className="px-3 py-2 text-right text-gray-500">{r.tracked_days.toLocaleString('th-TH')}</td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right">{r.borrow_count.toLocaleString('th-TH')}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right">{r.days_borrowed.toLocaleString('th-TH')}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right text-gray-500">{r.tracked_days.toLocaleString('th-TH')}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right">
                   {r.utilization_rate == null ? '—' : `${(r.utilization_rate * 100).toFixed(1)}%`}
                 </td>
-                <td className="px-3 py-2 text-right text-gray-500">{r.daily_depreciation == null ? '—' : `${money(r.daily_depreciation)} บ.`}</td>
-                <td className="px-3 py-2 text-right">{r.cost_per_use_day == null ? '—' : `${money(r.cost_per_use_day)} บ.`}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right text-gray-500">{r.daily_depreciation == null ? '—' : `${money(r.daily_depreciation)} บ.`}</td>
+                <td className="px-3 py-2 whitespace-nowrap tabular-nums text-right">{r.cost_per_use_day == null ? '—' : `${money(r.cost_per_use_day)} บ.`}</td>
                 <td className="px-3 py-2">
                   <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${RATING[r.rating].cls}`}>
                     {ratingLabel(r.rating)}

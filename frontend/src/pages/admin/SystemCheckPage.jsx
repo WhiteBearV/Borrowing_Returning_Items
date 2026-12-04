@@ -106,7 +106,7 @@ function HealthCard({ h }) {
           {h.status === 'error' ? '● ผิดปกติ' : h.status === 'warn' ? '● ต้องดู' : '● ปกติ'}
         </span>
       </div>
-      <p className="text-lg font-light text-gray-800 mt-0.5 break-words">{h.value}</p>
+      <p className="text-lg font-semibold tabular-nums text-gray-800 mt-0.5 break-words">{h.value}</p>
       {h.hint && <p className="text-xs text-gray-500 mt-1">{h.hint}</p>}
     </div>
   )
@@ -171,7 +171,7 @@ export default function SystemCheckPage() {
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">ตรวจสอบระบบ</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">ตรวจสอบระบบ</h1>
           <p className="text-xs text-gray-500 mt-1">
             ตรวจล่าสุด {formatDateTime(data.checked_at)} · อ่านอย่างเดียว ไม่มีการแก้ไขข้อมูลจากหน้านี้
           </p>
@@ -182,7 +182,7 @@ export default function SystemCheckPage() {
             ตรวจอัตโนมัติทุก {AUTO_REFRESH_MS / 1000} วินาที
           </label>
           <button onClick={() => load()}
-            className="rounded-full border border-primary-300 px-4 py-1.5 text-sm font-medium text-primary-700 hover:bg-primary-50">
+            className="rounded-lg border border-primary-300 px-4 py-1.5 text-sm font-medium text-primary-700 hover:bg-primary-50">
             ตรวจใหม่
           </button>
         </div>
@@ -193,15 +193,15 @@ export default function SystemCheckPage() {
         {sections.map((sec) => {
           const st = worst(sec.cards)
           return (
-            <a key={sec.id} href={`#${sec.id}`} className={`rounded-full border px-3 py-1 text-xs font-medium ${STATUS_STYLE[st].chip}`}>
+            <a key={sec.id} href={`#${sec.id}`} className={`rounded-lg border px-3 py-1 text-xs font-medium ${STATUS_STYLE[st].chip}`}>
               {sec.no}. {sec.short} · {STATUS_STYLE[st].text}
             </a>
           )
         })}
-        <a href="#data" className={`rounded-full border px-3 py-1 text-xs font-medium ${STATUS_STYLE.ok.chip}`}>
+        <a href="#data" className={`rounded-lg border px-3 py-1 text-xs font-medium ${STATUS_STYLE.ok.chip}`}>
           {sections.length + 1}. ข้อมูลในระบบ
         </a>
-        <a href="#issues" className={`rounded-full border px-3 py-1 text-xs font-medium ${STATUS_STYLE[data.issues.length ? 'warn' : 'ok'].chip}`}>
+        <a href="#issues" className={`rounded-lg border px-3 py-1 text-xs font-medium ${STATUS_STYLE[data.issues.length ? 'warn' : 'ok'].chip}`}>
           {sections.length + 2}. ข้อมูลที่ควรตรวจสอบ · {data.issues.length ? `${data.issues.length} เรื่อง` : 'ไม่พบ'}
         </a>
       </div>
@@ -252,12 +252,12 @@ export default function SystemCheckPage() {
         {data.counts.map((c) => (
           <div key={c.table} className="bg-white rounded-xl border border-gray-200 px-4 py-3">
             <p className="text-xs text-gray-500">{c.label}</p>
-            <p className="text-2xl font-light text-gray-800">{c.count.toLocaleString('th-TH')}</p>
+            <p className="text-2xl font-semibold tabular-nums text-gray-800">{c.count.toLocaleString('th-TH')}</p>
           </div>
         ))}
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">ขนาดไฟล์แนบทั้งหมด</p>
-          <p className="text-2xl font-light text-gray-800">{data.uploads_size_mb} MB</p>
+          <p className="text-2xl font-semibold tabular-nums text-gray-800">{data.uploads_size_mb} MB</p>
           <p className="text-[10px] text-gray-400 font-mono">uploads/</p>
         </div>
       </div>

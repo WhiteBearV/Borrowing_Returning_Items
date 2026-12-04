@@ -13,6 +13,7 @@ import { settingsApi } from '../../api/settingsApi.js'
 import { apiErrorMessage } from '../../utils/apiError.js'
 import DateInput from '../../components/common/DateInput.jsx'
 import ItemLineTag from '../../components/borrow/ItemLineTag.jsx'
+import { isSigned } from '../../components/borrow/SignatureModal.jsx'
 
 // ค่าเริ่มต้นช่อง datetime-local = พรุ่งนี้ (ปฏิทินไทย) ตามเวลาใน settings
 // วันคืนที่นักศึกษาขอเลยมาแล้วระหว่างรออนุมัติ (backend ปฏิเสธวันย้อนหลัง) — สตริง YYYY-MM-DD เทียบกันตรง ๆ ได้
@@ -31,6 +32,7 @@ export default function BorrowRequestsPage() {
   const [data, setData] = useState({ items: [], total: 0 })
   const [page, setPage] = useState(1)
   const [expanded, setExpanded] = useState(highlightId)
+  const [tab, setTab] = useState('pending') // คิวที่เปิดอยู่: pending | return | renew
   const [rejectId, setRejectId] = useState(null)
   // คำตัดสินรายชิ้นตอนอนุมัติ (เฟส 3) — { [itemId]: { approved, equipment_id, rejection_reason } }
   // ว่าง = อนุมัติทั้งใบตามวันที่นักศึกษาขอ (พฤติกรรมเดิม) แอดมินแตะเฉพาะแถวที่อยากเปลี่ยน
@@ -85,6 +87,8 @@ export default function BorrowRequestsPage() {
       }
       setData((d) => (d.items.some((i) => i.id === req.id) ? d : { ...d, items: [req, ...d.items] }))
       setExpanded(req.id)
+      setTab(req.status === 'pending' ? 'pending'
+        : req.items.some((i) => i.return_requested && !i.returned) ? 'return' : 'renew')
     }).catch(() => {})
   }, [highlightId])
 
@@ -125,8 +129,12 @@ export default function BorrowRequestsPage() {
     setPickupTarget(req)
   }
 
-  const setDecision = (itemId, patch) =>
+  // แก้ผลพิจารณา = คำเตือนเดิม (วันเลย/ไม่มีเหตุผล) ล้าสมัยแล้ว — ล้างทิ้ง ไม่งั้นแถบแดงค้างทั้งที่แก้ไปแล้ว
+  // กดอนุมัติอีกรอบ decisionError ตรวจใหม่ให้เองถ้ายังไม่ครบ
+  const setDecision = (itemId, patch) => {
+    setActionError('')
     setDecisions((d) => ({ ...d, [itemId]: { ...(d[itemId] ?? { approved: true }), ...patch } }))
+  }
 
   const approve = async (req) => {
     const items = req.items
@@ -205,313 +213,269 @@ export default function BorrowRequestsPage() {
     .filter((r) => r.items.some((i) => i.return_requested && !i.returned))
     .sort((a, b) => nextAppoint(a) - nextAppoint(b))
   const renewItems = data.items.filter((r) => r.items.some((i) => i.renew_requested))
+  // เปิดหน้ามาแล้วไม่มีคำขอใหม่ = เปิดแท็บแรกที่มีงานรอ (ครั้งเดียว — ผู้ใช้กดแท็บเองแล้วไม่ไปยุ่ง)
+  const tabTouched = useRef(false)
+  useEffect(() => {
+    if (tabTouched.current || loading || highlightId || pendingItems.length) return
+    if (returnItems.length) setTab('return')
+    else if (renewItems.length) setTab('renew')
+  }, [loading, data.items])
+
+  // จัดวาง 2 ฝั่ง (ดีไซน์ 3 ธ.ค. 69): คิวซ้ายแยกแท็บ · รายละเอียดคำขอที่เลือกทางขวา · ปุ่มยืนยันติดล่าง
+  // ตรรกะเดิมทั้งหมด — แค่เปลี่ยน "กางทีละใบ" เป็น "เลือกจากคิว" (expanded = คำขอที่เลือก)
+  const TABS = [
+    { key: 'pending', label: 'คำขอใหม่', list: pendingItems },
+    { key: 'return', label: 'แจ้งคืน', list: returnItems },
+    { key: 'renew', label: 'ขอต่อเวลา', list: renewItems },
+  ]
+  const current = TABS.find((t) => t.key === tab) ?? TABS[0]
+  const sel = current.list.find((r) => r.id === expanded) ?? current.list[0] ?? null
+  const itemsSummary = (req, pick = () => true) => req.items.filter(pick)
+    .map((i) => `${i.equipment_name ?? ''}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`).join(' · ')
+  const approvedCount = sel ? sel.items.filter((i) => decisions[i.id]?.approved !== false).length : 0
+  const rejectedCount = sel ? sel.items.length - approvedCount : 0
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-light text-gray-800 mb-6">อนุมัติคำขอ</h1>
-
-      {actionError && (
-        <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-sm text-red-600 flex justify-between gap-3">
-          <span>{actionError}</span>
-          <button onClick={() => setActionError('')} className="text-red-400 hover:text-red-600 leading-none">×</button>
+    <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:h-[calc(100vh-3.5rem)]">
+      {/* ---- คิว ---- */}
+      <aside className="flex min-h-0 flex-col border-gray-200 bg-white lg:border-r">
+        <div className="flex gap-5 border-b border-gray-200 px-4" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.key} role="tab" aria-selected={tab === t.key}
+              onClick={() => { tabTouched.current = true; setTab(t.key); setExpanded(null) }}
+              className={`-mb-px flex items-center gap-2 border-b-2 py-3 text-sm transition-colors ${
+                tab === t.key ? 'border-primary-600 font-semibold text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
+              {t.label}
+              {t.list.length > 0 && (
+                <span className="rounded-full bg-sun-400 px-2 text-xs font-bold text-sun-ink">{t.list.length}</span>
+              )}
+            </button>
+          ))}
         </div>
-      )}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {loading ? (
+            <EmptyState>กำลังโหลด…</EmptyState>
+          ) : current.list.length === 0 ? (
+            <EmptyState>{tab === 'pending' ? 'ไม่มีคำขอรออนุมัติ' : tab === 'return' ? 'ไม่มีคำขอแจ้งขอคืน' : 'ไม่มีคำขอต่อเวลา'}</EmptyState>
+          ) : current.list.map((req) => {
+            const on = sel?.id === req.id
+            const late = tab === 'pending' && req.items.some((i) => isPastDue(i, req))
+            return (
+              <button key={req.id} ref={req.id === highlightId ? highlightRef : null}
+                onClick={() => setExpanded(req.id)}
+                className={`grid w-full grid-cols-[1fr_auto] gap-x-2 gap-y-0.5 border-b border-gray-100 px-4 py-3 text-left transition-colors ${
+                  on ? 'bg-primary-50' : 'hover:bg-gray-50'}`}>
+                <span className={`truncate font-semibold ${on ? 'text-primary-800' : 'text-gray-900'}`}>{req.student_name ?? '—'}</span>
+                <span className="text-xs text-gray-500">
+                  {tab === 'return' && Number.isFinite(nextAppoint(req))
+                    ? `นัด ${formatDateTime(new Date(nextAppoint(req)).toISOString())}`
+                    : formatDate(req.requested_at)}
+                </span>
+                <span className="col-span-2 flex min-w-0 items-center gap-2 text-sm text-gray-600">
+                  <span className="truncate">
+                    {itemsSummary(req, tab === 'return' ? (i) => i.return_requested && !i.returned
+                      : tab === 'renew' ? (i) => i.renew_requested : () => true)}
+                  </span>
+                  {late && <span className="shrink-0 rounded-full bg-st-bad-bg px-2 text-xs text-st-bad">วันคืนเลยแล้ว</span>}
+                </span>
+              </button>
+            )
+          })}
+          <div className="px-4"><Pagination page={page} total={data.total} pageSize={20} onChange={setPage} /></div>
+        </div>
+      </aside>
 
-      {loading ? (
-        <EmptyState>กำลังโหลด…</EmptyState>
-      ) : data.items.length === 0 ? (
-        <EmptyState>ไม่มีคำขอที่ต้องดำเนินการ</EmptyState>
-      ) : (
-        <div className="space-y-8">
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-gray-500">รออนุมัติ ({pendingItems.length})</h2>
-            {pendingItems.length === 0 ? (
-              <p className="text-sm text-gray-400">ไม่มีคำขอรออนุมัติ</p>
-            ) : (
-              <div className="space-y-3">
-                {pendingItems.map((req) => (
-                  <div key={req.id} ref={req.id === highlightId ? highlightRef : null}
-                    className={`bg-white rounded-xl border shadow-sm overflow-hidden ${req.id === highlightId ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-200'}`}>
-                    <button
-                      onClick={() => setExpanded(expanded === req.id ? null : req.id)}
-                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 text-left"
-                    >
-                      <div>
-                        <span className="font-mono text-sm font-semibold text-gray-700">{req.request_code}</span>
-                        <span className="ml-3 text-sm text-gray-500">{req.items.length} รายการ</span>
-                        <span className="ml-3 text-xs text-gray-500">
-                          ผู้ยืม: {req.student_name ?? '—'}
-                          {req.student_year_label && <span className="text-gray-400"> ({req.student_year_label})</span>}
-                        </span>
-                      </div>
-                      <span className="text-xs text-gray-400">{formatDate(req.requested_at)} {expanded === req.id ? '▲' : '▼'}</span>
-                    </button>
-
-                    {expanded === req.id && (
-                      <div className="border-t px-4 py-3 space-y-3">
-                        {req.purpose && <p className="text-sm text-gray-500">วัตถุประสงค์: {req.purpose}</p>}
-                        <p className="text-sm text-gray-500">
-                          วันที่ขอคืน: <span className="font-medium text-gray-700">{formatDate(req.requested_due_date)}</span>
-                        </p>
-
-                        <div className="rounded-lg border border-gray-100 overflow-hidden divide-y divide-gray-100">
-                          {req.items.map((item) => {
-                            const d = decisions[item.id]
-                            const ok = d ? d.approved : true
-                            return (
-                              <div key={item.id} className="px-3 py-2 text-sm text-gray-700 space-y-1.5">
-                                <div className="flex justify-between gap-2">
-                                  <span className={ok ? '' : 'line-through text-gray-400'}>
-                                    {/* รหัสหน่วยเจาะจงยังไม่นิ่งจนกว่าจะอนุมัติ — โชว์เฉพาะคำขอที่ไม่ pending แล้ว */}
-                                    {item.equipment_code && req.status !== 'pending' && (
-                                      <span className="mr-2 font-mono text-xs text-gray-400">{item.equipment_code}</span>
-                                    )}
-                                    {item.equipment_name ?? item.equipment_id}
-                                  </span>
-                                  <span className="text-gray-400 shrink-0">×{item.quantity} {item.equipment_unit ?? ''}</span>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-3 text-xs">
-                                  <label className="flex items-center gap-1.5 text-gray-600">
-                                    <input
-                                      type="checkbox"
-                                      checked={ok}
-                                      onChange={(e) => setDecision(item.id, { approved: e.target.checked })}
-                                      className="rounded border-gray-300"
-                                    />
-                                    อนุมัติรายการนี้
-                                  </label>
-                                  {ok && d?.due_date !== undefined ? (
-                                    <span className="flex items-center gap-1.5 text-gray-600">
-                                      กำหนดคืนใหม่
-                                      <DateInput type="date" min={todayTH()} value={d.due_date}
-                                        onChange={(e) => setDecision(item.id, { due_date: e.target.value })}
-                                        className="rounded border border-amber-300 px-2 py-0.5" />
-                                    </span>
-                                  ) : ok && isPastDue(item, req) ? (
-                                    <span className="flex items-center gap-2 text-red-600">
-                                      วันคืนที่ขอ {formatDate(item.requested_due_date ?? req.requested_due_date)} เลยมาแล้ว
-                                      <button type="button" onClick={() => setDecision(item.id, { due_date: '' })}
-                                        className="rounded-full border border-red-300 px-2 py-0.5 hover:bg-red-50">
-                                        แก้วันคืน
-                                      </button>
-                                    </span>
-                                  ) : ok ? (
-                                    // อ่านอย่างเดียว — เดิมเป็นช่องวันที่ที่เผลอปัดโดนแล้วอนุมัติไม่ผ่าน
-                                    // (ล้างค่า = ส่งวันว่างไป 422 / เลื่อนไปอดีต = 400) วันคืนใช้ที่นักศึกษาขอมา
-                                    <span className="text-gray-600">
-                                      กำหนดคืน{' '}
-                                      <span className="font-medium text-gray-700">
-                                        {formatDate(item.requested_due_date ?? req.requested_due_date)}
-                                      </span>
-                                    </span>
-                                  ) : (
-                                    <input
-                                      type="text"
-                                      autoFocus
-                                      value={d?.rejection_reason ?? ''}
-                                      onChange={(e) => setDecision(item.id, { rejection_reason: e.target.value })}
-                                      placeholder="เหตุผลที่ไม่อนุมัติรายการนี้…"
-                                      className="flex-1 min-w-[12rem] rounded border border-red-200 px-2 py-0.5"
-                                    />
-                                  )}
-                                  {/* ปกติระบบเลือกหน่วยที่ถูกใช้น้อยสุดให้ — ปุ่มนี้ไว้เลือกทับตอนต้องจ่ายเครื่องที่อยู่ตรงหน้า */}
-                                  {ok && item.equipment_id && (
-                                    <button type="button" onClick={() => setUnitPicker({
-                                      ...item, requestId: req.id,
-                                      studentId: req.student_id, studentYearLabel: req.student_year_label,
-                                    })}
-                                      className="text-primary-600 hover:underline">
-                                      {d?.equipment_id ? `จ่ายหน่วย ${pickedCodes[item.id] ?? ''} (เปลี่ยน)` : 'เลือกหน่วยเอง'}
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
-
-                        <div className="flex gap-3 pt-1">
-                          <button
-                            onClick={() => viewDraft(req.id)}
-                            className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                          >
-                            ดูใบร่าง PDF
-                          </button>
-                          <button
-                            onClick={() => openPickup(req)}
-                            className="rounded-full bg-green-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-green-700"
-                          >
-                            {req.items.some((i) => decisions[i.id]?.approved === false)
-                              ? `อนุมัติเฉพาะที่ติ๊กไว้ (${req.items.filter((i) => decisions[i.id]?.approved !== false).length}/${req.items.length})`
-                              : 'อนุมัติ'}
-                          </button>
-                          <button
-                            onClick={() => { setRejectId(req.id); setRejectReason('') }}
-                            className="rounded-full border border-red-300 px-4 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50"
-                          >
-                            ปฏิเสธ
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
+      {/* ---- รายละเอียด ---- */}
+      <section className="flex min-h-0 flex-col bg-white">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 lg:px-8">
+          {actionError && (
+            <div className="mb-4 flex justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+              <span>{actionError}</span>
+              <button onClick={() => setActionError('')} aria-label="ปิด" className="leading-none text-red-400 hover:text-red-600">×</button>
+            </div>
+          )}
+          {!sel ? (
+            !loading && <EmptyState>ไม่มีคำขอที่ต้องดำเนินการ</EmptyState>
+          ) : (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-sm text-gray-500">{sel.request_code}</p>
+                  <h1 className="text-2xl font-semibold text-gray-900">{sel.student_name ?? '—'}</h1>
+                  {sel.student_year_label && <p className="text-sm text-gray-500">{sel.student_year_label}</p>}
+                </div>
+                {tab === 'pending' && (
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-st-wait-bg px-2.5 py-0.5 text-xs font-medium text-st-wait before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-['']">รออนุมัติ</span>
+                )}
               </div>
-            )}
-          </section>
 
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-gray-500">แจ้งขอคืน ({returnItems.length})</h2>
-            {returnItems.length === 0 ? (
-              <p className="text-sm text-gray-400">ไม่มีคำขอแจ้งขอคืน</p>
-            ) : (
-              <div className="space-y-3">
-                {returnItems.map((req) => (
-                  <div key={req.id} ref={req.id === highlightId ? highlightRef : null}
-                    className={`bg-white rounded-xl border shadow-sm overflow-hidden ${req.id === highlightId ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-200'}`}>
-                    <button
-                      onClick={() => setExpanded(expanded === req.id ? null : req.id)}
-                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 text-left"
-                    >
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono text-sm font-semibold text-gray-700">{req.request_code}</span>
-                          <span className="text-xs text-gray-500">
-                            ผู้ยืม: {req.student_name ?? '—'}
-                            {req.student_year_label && <span className="text-gray-400"> ({req.student_year_label})</span>}
-                          </span>
-                        </div>
-                        {/* เวลานัดคืนที่เร็วที่สุดของใบ — แอดมินกวาดตาดูคิวได้โดยไม่ต้องกางทุกใบ */}
-                        {Number.isFinite(nextAppoint(req)) && (
-                          <span className="text-xs font-medium text-emerald-700">
-                            นัดคืน {formatDateTime(new Date(nextAppoint(req)).toISOString())}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-gray-400">{expanded === req.id ? '▲' : '▼'}</span>
-                    </button>
+              {tab === 'pending' && (
+                <>
+                  <dl className="mt-4 grid grid-cols-2 rounded-xl border border-gray-200 sm:grid-cols-3">
+                    <div className="border-gray-100 px-4 py-3 sm:border-r">
+                      <dt className="text-xs text-gray-500">ยื่นเมื่อ</dt><dd className="mt-0.5">{formatDateTime(sel.requested_at)}</dd>
+                    </div>
+                    <div className="border-gray-100 px-4 py-3 sm:border-r">
+                      <dt className="text-xs text-gray-500">วันคืนที่ขอ</dt><dd className="mt-0.5">{formatDate(sel.requested_due_date)}</dd>
+                    </div>
+                    <div className="col-span-2 border-t border-gray-100 px-4 py-3 sm:col-span-1 sm:border-t-0">
+                      <dt className="text-xs text-gray-500">ลายเซ็นผู้ยืม</dt>
+                      <dd className={`mt-0.5 ${isSigned(sel, 'handover_borrower') ? 'text-st-ok' : 'text-gray-600'}`}>
+                        {isSigned(sel, 'handover_borrower') ? '✓ ลงชื่อแล้ว' : 'ยังไม่ลงชื่อ'}
+                      </dd>
+                    </div>
+                  </dl>
+                  {sel.purpose && (
+                    <div className="mt-4 rounded-lg bg-gray-50 px-4 py-3">
+                      <p className="text-xs text-gray-500">วัตถุประสงค์</p>
+                      <p>{sel.purpose}</p>
+                    </div>
+                  )}
 
-                    {expanded === req.id && (
-                      <div className="border-t px-4 py-3 space-y-3">
-                        <div className="rounded-lg border border-gray-100 overflow-hidden divide-y divide-gray-100">
-                          {req.items.filter((i) => !i.returned && i.item_status !== 'rejected').map((item) => {
-                            const isConsumable = item.item_type_snapshot === 'consumable'
-                            return (
-                              <div key={item.id} className="flex items-center justify-between px-3 py-2 text-sm gap-2">
-                                <div className="min-w-0">
-                                  <span className="text-gray-700">{item.equipment_name ?? item.equipment_id}</span>
-                                  <span className="ml-2 text-gray-400">×{item.quantity} {item.equipment_unit ?? ''}</span>
-                                  <ItemLineTag item={item} items={req.items} className="ml-2" />
-                                  {item.return_requested && (
-                                    <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-medium">
-                                      นัดคืน {item.return_appoint_at ? formatDateTime(item.return_appoint_at) : 'แล้ว'}
-                                      {item.return_appoint_location ? ` · ${item.return_appoint_location}` : ''}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="flex shrink-0 gap-1.5">
-                                  {!isConsumable && item.quantity === 1 && (
-                                    <button onClick={() => setSwapTarget({ item, req })}
-                                      className="shrink-0 text-xs rounded-lg bg-amber-50 text-amber-700 px-3 py-1 hover:bg-amber-100 font-medium">
-                                      เปลี่ยนตัว
-                                    </button>
-                                  )}
-                                  <button
-                                    onClick={() => setReturnTarget({ requestId: req.id, item, req })}
-                                    className="shrink-0 text-xs rounded-lg bg-primary-50 text-primary-600 px-3 py-1 hover:bg-primary-100 font-medium"
-                                  >
-                                    {isConsumable ? 'สรุปผล' : 'รับคืน'}
-                                  </button>
-                                </div>
-                              </div>
-                            )
-                          })}
-                        </div>
-                        <button
-                          onClick={async () => await openPdf(borrowApi.downloadPdf(req.id))}
-                          className="text-sm text-primary-600 hover:underline"
-                        >
-                          ดูใบยืม
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section>
-            <h2 className="mb-3 text-sm font-semibold text-gray-500">รอต่อเวลา ({renewItems.length})</h2>
-            {renewItems.length === 0 ? (
-              <p className="text-sm text-gray-400">ไม่มีคำขอต่อเวลา</p>
-            ) : (
-              <div className="space-y-3">
-                {renewItems.map((req) => (
-                  <div key={req.id} ref={req.id === highlightId ? highlightRef : null}
-                    className={`bg-white rounded-xl border shadow-sm overflow-hidden ${req.id === highlightId ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-200'}`}>
-                    <button
-                      onClick={() => setExpanded(expanded === req.id ? null : req.id)}
-                      className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 text-left"
-                    >
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <div className="flex items-center gap-3">
-                          <span className="font-mono text-sm font-semibold text-gray-700">{req.request_code}</span>
-                          <span className="text-xs text-gray-500">
-                            ผู้ยืม: {req.student_name ?? '—'}
-                            {req.student_year_label && <span className="text-gray-400"> ({req.student_year_label})</span>}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="text-xs text-gray-400">{expanded === req.id ? '▲' : '▼'}</span>
-                    </button>
-
-                    {expanded === req.id && (
-                      <div className="border-t px-4 py-3 space-y-3">
-                        <div className="rounded-lg border border-gray-100 overflow-hidden divide-y divide-gray-100">
-                          {req.items.filter((i) => i.renew_requested).map((item) => (
-                            <div key={item.id} className="flex items-center justify-between px-3 py-2 text-sm gap-2">
-                              <div className="min-w-0">
-                                <span className="text-gray-700">{item.equipment_name ?? item.equipment_id}</span>
-                                <ItemLineTag item={item} items={req.items} className="ml-2" />
-                                <p className="text-xs text-gray-400 mt-0.5">
-                                  ขอเลื่อนถึง {formatDate(item.renew_requested_date)} — {item.renew_reason}
-                                </p>
-                              </div>
-                              <div className="flex gap-2 shrink-0">
-                                <button
-                                  onClick={() => approveRenew(req.id, item.id)}
-                                  className="text-xs rounded-lg bg-green-50 text-green-700 px-3 py-1 hover:bg-green-100 font-medium"
-                                >
-                                  อนุมัติ
+                  <h2 className="mb-2 mt-6 text-lg font-semibold">อุปกรณ์ {sel.items.length} รายการ</h2>
+                  <div className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200">
+                    {sel.items.map((item) => {
+                      const d = decisions[item.id]
+                      const ok = d ? d.approved : true
+                      return (
+                        <div key={item.id} className={`space-y-2 px-4 py-3 text-sm ${ok ? '' : 'bg-red-50/40'}`}>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className={ok ? 'font-medium text-gray-900' : 'font-medium text-gray-500 line-through'}>
+                                {item.equipment_name ?? item.equipment_id}
+                                <span className="ml-2 font-normal text-gray-500">×{item.quantity} {item.equipment_unit ?? ''}</span>
+                              </p>
+                              {ok && d?.due_date !== undefined ? (
+                                <span className="mt-1 flex items-center gap-1.5 text-gray-600">
+                                  กำหนดคืนใหม่
+                                  <DateInput type="date" min={todayTH()} value={d.due_date}
+                                    onChange={(e) => setDecision(item.id, { due_date: e.target.value })}
+                                    className="rounded border border-amber-300 px-2 py-0.5" />
+                                </span>
+                              ) : ok && isPastDue(item, sel) ? (
+                                <span className="mt-1 flex flex-wrap items-center gap-2 text-red-700">
+                                  วันคืนที่ขอ {formatDate(item.requested_due_date ?? sel.requested_due_date)} เลยมาแล้ว
+                                  <button type="button" onClick={() => setDecision(item.id, { due_date: '' })}
+                                    className="rounded-lg border border-red-300 px-2 py-0.5 hover:bg-red-50">แก้วันคืน</button>
+                                </span>
+                              ) : ok ? (
+                                <p className="text-gray-500">กำหนดคืน <span className="text-gray-800">{formatDate(item.requested_due_date ?? sel.requested_due_date)}</span></p>
+                              ) : null}
+                              {/* ปกติระบบเลือกหน่วยที่ถูกใช้น้อยสุดให้ — ปุ่มนี้ไว้เลือกทับตอนต้องจ่ายเครื่องที่อยู่ตรงหน้า */}
+                              {ok && item.equipment_id && (
+                                <button type="button" onClick={() => setUnitPicker({
+                                  ...item, requestId: sel.id,
+                                  studentId: sel.student_id, studentYearLabel: sel.student_year_label,
+                                })} className="mt-1 text-primary-700 hover:underline">
+                                  {d?.equipment_id ? `จ่ายหน่วย ${pickedCodes[item.id] ?? ''} (เปลี่ยน)` : 'เลือกหน่วยเอง'}
                                 </button>
-                                <button
-                                  onClick={() => { setRenewRejectTarget({ requestId: req.id, item }); setRenewRejectReason('') }}
-                                  className="text-xs rounded-lg bg-red-50 text-red-600 px-3 py-1 hover:bg-red-100 font-medium"
-                                >
-                                  ปฏิเสธ
-                                </button>
-                              </div>
+                              )}
                             </div>
-                          ))}
+                            <div className="inline-flex shrink-0 gap-0.5 rounded-lg bg-gray-100 p-[3px]" role="group" aria-label="ผลพิจารณา">
+                              <button type="button" aria-pressed={ok} onClick={() => setDecision(item.id, { approved: true })}
+                                className={`whitespace-nowrap rounded-md px-3 py-1 text-sm transition-colors ${ok ? 'bg-white font-medium text-st-ok shadow' : 'text-gray-600 hover:text-gray-900'}`}>อนุมัติ</button>
+                              <button type="button" aria-pressed={!ok} onClick={() => setDecision(item.id, { approved: false })}
+                                className={`whitespace-nowrap rounded-md px-3 py-1 text-sm transition-colors ${!ok ? 'bg-white font-medium text-st-bad shadow' : 'text-gray-600 hover:text-gray-900'}`}>ไม่อนุมัติ</button>
+                            </div>
+                          </div>
+                          {!ok && (
+                            <input type="text" autoFocus value={d?.rejection_reason ?? ''}
+                              onChange={(e) => setDecision(item.id, { rejection_reason: e.target.value })}
+                              placeholder="เหตุผลที่ไม่อนุมัติรายการนี้ (ผู้ยืมจะเห็นข้อความนี้)"
+                              className="w-full rounded-lg border border-red-200 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100" />
+                          )}
                         </div>
-                        <button
-                          onClick={async () => await openPdf(borrowApi.downloadPdf(req.id))}
-                          className="text-sm text-primary-600 hover:underline"
-                        >
-                          ดูใบยืม
-                        </button>
-                      </div>
-                    )}
+                      )
+                    })}
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
+                </>
+              )}
 
-      <Pagination page={page} total={data.total} pageSize={20} onChange={setPage} />
+              {tab === 'return' && (
+                <>
+                  <div className="mt-6 divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200">
+                    {sel.items.filter((i) => !i.returned && i.item_status !== 'rejected').map((item) => {
+                      const isConsumable = item.item_type_snapshot === 'consumable'
+                      return (
+                        <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                          <div className="min-w-0">
+                            <p className="font-medium text-gray-900">
+                              {item.equipment_name ?? item.equipment_id}
+                              <span className="ml-2 font-normal text-gray-500">×{item.quantity} {item.equipment_unit ?? ''}</span>
+                              <ItemLineTag item={item} items={sel.items} className="ml-2" />
+                            </p>
+                            {item.return_requested && (
+                              <p className="mt-0.5 text-sun-ink">
+                                นัดคืน {item.return_appoint_at ? formatDateTime(item.return_appoint_at) : 'แล้ว'}
+                                {item.return_appoint_location ? ` · ${item.return_appoint_location}` : ''}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex shrink-0 gap-2">
+                            {!isConsumable && item.quantity === 1 && (
+                              <button onClick={() => setSwapTarget({ item, req: sel })}
+                                className="rounded-lg border border-gray-200 px-3 py-1.5 hover:bg-gray-50">เปลี่ยนตัว</button>
+                            )}
+                            <button onClick={() => setReturnTarget({ requestId: sel.id, item, req: sel })}
+                              className="rounded-lg bg-primary-600 px-3 py-1.5 font-medium text-white hover:bg-primary-700">
+                              {isConsumable ? 'สรุปผล' : 'รับคืน'}
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <button onClick={async () => await openPdf(borrowApi.downloadPdf(sel.id))}
+                    className="mt-4 text-sm text-primary-700 hover:underline">ดูใบยืม</button>
+                </>
+              )}
+
+              {tab === 'renew' && (
+                <>
+                  <div className="mt-6 divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200">
+                    {sel.items.filter((i) => i.renew_requested).map((item) => (
+                      <div key={item.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-medium text-gray-900">
+                            {item.equipment_name ?? item.equipment_id}
+                            <ItemLineTag item={item} items={sel.items} className="ml-2" />
+                          </p>
+                          <p className="mt-0.5 text-gray-600">ขอเลื่อนถึง {formatDate(item.renew_requested_date)} · {item.renew_reason}</p>
+                        </div>
+                        <div className="flex shrink-0 gap-2">
+                          <button onClick={() => { setRenewRejectTarget({ requestId: sel.id, item }); setRenewRejectReason('') }}
+                            className="rounded-lg border border-gray-200 px-3 py-1.5 text-red-700 hover:bg-red-50">ไม่อนุมัติ</button>
+                          <button onClick={() => approveRenew(sel.id, item.id)}
+                            className="rounded-lg bg-primary-600 px-3 py-1.5 font-medium text-white hover:bg-primary-700">อนุมัติ</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={async () => await openPdf(borrowApi.downloadPdf(sel.id))}
+                    className="mt-4 text-sm text-primary-700 hover:underline">ดูใบยืม</button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* แถบยืนยันติดล่าง — เฉพาะคำขอใหม่ */}
+        {sel && tab === 'pending' && (
+          <div className="flex flex-wrap items-center gap-3 border-t border-gray-200 bg-white px-4 py-3 lg:px-8">
+            <p className="text-sm text-gray-600">
+              <b className="text-gray-900">อนุมัติ {approvedCount}</b>{rejectedCount > 0 && ` · ไม่อนุมัติ ${rejectedCount}`}
+            </p>
+            <span className="flex-1" />
+            <button onClick={() => viewDraft(sel.id)} className="rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100">ดูใบร่าง PDF</button>
+            <button onClick={() => { setRejectId(sel.id); setRejectReason('') }}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">ปฏิเสธทั้งใบ</button>
+            <button onClick={() => openPickup(sel)} disabled={approvedCount === 0}
+              className="rounded-lg bg-primary-600 px-5 py-2.5 font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              {rejectedCount > 0 ? `อนุมัติ ${approvedCount} จาก ${sel.items.length} รายการ` : 'อนุมัติ'}
+            </button>
+          </div>
+        )}
+      </section>
 
       {unitPicker && (
         <UnitPickerModal
@@ -531,7 +495,7 @@ export default function BorrowRequestsPage() {
       {/* นัดรับของ — ถามก่อนยืนยันอนุมัติ (เว้นว่างได้ถ้าจ่ายทันทีหน้าเคาน์เตอร์) */}
       {pickupTarget && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4">
+          <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4">
             <h2 className="font-bold text-gray-800">นัดรับของ</h2>
             <p className="text-sm text-gray-500">
               {pickupTarget.request_code} — ผู้ยืมจะเห็นวัน-เวลา-สถานที่นี้ในแจ้งเตือน อีเมล และใบยืม
@@ -565,12 +529,12 @@ export default function BorrowRequestsPage() {
             </div>
             <div className="flex gap-3">
               <button onClick={() => setPickupTarget(null)}
-                className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+                className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
               <button onClick={() => setPickup({ at: '', location: '', note: '' })}
-                className="rounded-full border px-3 py-2 text-xs text-gray-500 hover:bg-gray-50"
+                className="rounded-lg border px-3 py-2 text-xs text-gray-500 hover:bg-gray-50"
                 title="จ่ายของทันทีหน้าเคาน์เตอร์ ไม่ต้องนัด">ไม่นัด</button>
               <button onClick={() => approve(pickupTarget)} disabled={!signPw}
-                className="flex-1 rounded-full bg-green-600 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50">
+                className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                 ยืนยันอนุมัติ
               </button>
             </div>
@@ -599,7 +563,7 @@ export default function BorrowRequestsPage() {
       {/* Reject renewal modal */}
       {renewRejectTarget && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
+          <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
             <h2 className="font-bold text-gray-800 mb-3">ระบุเหตุผลที่ปฏิเสธการต่อเวลา</h2>
             <textarea
               autoFocus
@@ -610,11 +574,11 @@ export default function BorrowRequestsPage() {
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none"
             />
             <div className="flex gap-3 mt-4">
-              <button onClick={() => setRenewRejectTarget(null)} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+              <button onClick={() => setRenewRejectTarget(null)} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
               <button
                 disabled={!renewRejectReason.trim()}
                 onClick={rejectRenew}
-                className="flex-1 rounded-full bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                className="flex-1 rounded-lg bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
               >
                 ยืนยันปฏิเสธ
               </button>

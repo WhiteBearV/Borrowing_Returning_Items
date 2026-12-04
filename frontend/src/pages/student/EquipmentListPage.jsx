@@ -102,10 +102,10 @@ export default function EquipmentListPage() {
       {scanning && <QrScanModal onResult={handleScan} onClose={() => setScanning(false)} />}
       {imageSearch && <ImageSearchModal onClose={() => setImageSearch(false)} />}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-light text-gray-800">อุปกรณ์ทั้งหมด</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">อุปกรณ์ทั้งหมด</h1>
         <button
           onClick={() => navigate('/borrow')}
-          className="relative rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
+          className="relative rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
         >
           ตะกร้า
           {cart.length > 0 && (
@@ -122,9 +122,10 @@ export default function EquipmentListPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      {/* มือถือ: ค้นหา/หมวดเต็มแถว · สแกน QR กับค้นด้วยรูปคู่กันแถวเดียว ไม่ดันรายการลงไปครึ่งจอ */}
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:flex">
         <SearchSuggestInput value={search} onChange={setSearch} placeholder="ค้นหาชื่ออุปกรณ์ ไทยหรืออังกฤษ…"
-          className="flex-1 min-w-0" />
+          className="col-span-2 flex-1 min-w-0" />
         <button type="button" onClick={() => setScanning(true)}
           className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
           สแกน QR
@@ -136,7 +137,7 @@ export default function EquipmentListPage() {
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="w-full sm:w-48 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="col-span-2 w-full sm:w-48 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">ทุกหมวดหมู่</option>
           {categories.map((c) => (
@@ -150,42 +151,54 @@ export default function EquipmentListPage() {
       ) : data.items.length === 0 ? (
         search ? <DidYouMean query={search} onPick={setSearch} /> : <EmptyState>ไม่พบอุปกรณ์</EmptyState>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        // มือถือ = แถวรูป 72px (เห็นได้ทีละหลายรายการ) · ≥640px = การ์ดตามเดิม — markup ชุดเดียวสลับด้วย sm:
+        <div className="-mx-4 divide-y divide-gray-100 border-y border-gray-200 bg-white sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:border-0 sm:bg-transparent lg:grid-cols-3">
           {data.items.map((eq) => {
             const available = isAvailable(eq)
             const inCart = cartIds.has(eq.id)
+            const img = eq.image_url && (eq.image_url.startsWith('/') ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${eq.image_url}` : eq.image_url)
             return (
-              <div key={eq.id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col gap-2">
-                {eq.image_url && (
-                  <img src={eq.image_url.startsWith('/') ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${eq.image_url}` : eq.image_url} alt={eq.name} className="w-full h-36 object-contain rounded-lg mb-1 bg-gray-50" />
-                )}
-                <div className="flex items-start justify-between gap-2">
-                  <Link to={`/equipment/${eq.id}`} className="font-semibold text-gray-800 hover:text-primary-600 leading-tight">
-                    {eq.name}
-                  </Link>
-                  <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${
-                    available ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
-                  }`}>
-                    {available ? 'พร้อมให้ยืม' : unavailableReason(eq)}
-                  </span>
-                </div>
-                {/* ซ่อนรหัสหน่วยเจาะจงถ้ามีมากกว่า 1 หน่วย — ระบบยังไม่การันตีว่าจะได้หน่วยรหัสนี้จริงตอนอนุมัติ */}
-                <p className="text-xs text-gray-400">{TYPE_LABEL[eq.item_type]}{eq.unit_count === 1 ? ` · ${eq.code}` : ''}</p>
-                {eq.unit_count === 1 && eq.asset_number && <p className="text-[10px] text-gray-400">ครุภัณฑ์ {eq.asset_number}</p>}
-                {available ? (
-                  <p className="text-xs text-gray-500">เหลือให้ยืม: {eq.quantity_available} {eq.unit ?? 'ชิ้น'}</p>
+              <div key={eq.id} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 px-4 py-3 sm:flex sm:flex-col sm:gap-2 sm:rounded-xl sm:border sm:border-gray-200 sm:bg-white sm:p-4 sm:shadow-sm">
+                {img ? (
+                  <img src={img} alt={eq.name} loading="lazy"
+                    className={`h-[72px] w-[72px] rounded-lg border border-gray-100 bg-gray-50 object-cover sm:mb-1 sm:h-36 sm:w-full sm:border-0 sm:object-contain ${available ? '' : 'opacity-70 grayscale-[.6] sm:opacity-100 sm:grayscale-0'}`} />
                 ) : (
-                  <p className="text-xs text-red-500">{unavailableReason(eq)} · ยืมไม่ได้ตอนนี้</p>
+                  <div aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-gray-100 bg-gray-50 text-gray-300 sm:hidden">
+                    <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></svg>
+                  </div>
                 )}
-                <button
-                  disabled={!available || inCart}
-                  onClick={() => handleAdd(eq)}
-                  className="mt-auto w-full rounded-lg py-1.5 text-sm font-medium transition-colors
-                    disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed
-                    enabled:bg-primary-50 enabled:text-primary-600 enabled:hover:bg-primary-100"
-                >
-                  {inCart ? 'อยู่ในตะกร้าแล้ว' : available ? '+ เพิ่มในตะกร้า' : 'ไม่พร้อมให้ยืม'}
-                </button>
+                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link to={`/equipment/${eq.id}`} className={`line-clamp-2 font-semibold leading-tight hover:text-primary-600 sm:line-clamp-none ${available ? 'text-gray-800' : 'text-gray-600 sm:text-gray-800'}`}>
+                      {eq.name}
+                    </Link>
+                    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${
+                      available ? 'bg-st-ok-bg text-st-ok' : 'bg-st-off-bg text-st-off'
+                    }`}>
+                      {available ? 'พร้อมให้ยืม' : unavailableReason(eq)}
+                    </span>
+                  </div>
+                  {/* ซ่อนรหัสหน่วยเจาะจงถ้ามีมากกว่า 1 หน่วย — ระบบยังไม่การันตีว่าจะได้หน่วยรหัสนี้จริงตอนอนุมัติ */}
+                  <p className="text-xs text-gray-400">{TYPE_LABEL[eq.item_type]}{eq.unit_count === 1 ? ` · ${eq.code}` : ''}</p>
+                  {eq.unit_count === 1 && eq.asset_number && <p className="hidden text-[10px] text-gray-400 sm:block">ครุภัณฑ์ {eq.asset_number}</p>}
+                  <div className="flex items-center gap-2 sm:mt-auto sm:flex-col sm:items-stretch">
+                    {available ? (
+                      <p className="text-xs text-gray-500">เหลือให้ยืม: {eq.quantity_available} {eq.unit ?? 'ชิ้น'}</p>
+                    ) : (
+                      <p className="text-xs text-red-500">{unavailableReason(eq)} · ยืมไม่ได้ตอนนี้</p>
+                    )}
+                    {/* มือถือซ่อนปุ่มของที่ยืมไม่ได้ (ป้ายบอกแล้ว) — แถวสั้นลง · จอใหญ่คงปุ่มเทาไว้ให้การ์ดสูงเท่ากัน */}
+                    <button
+                      disabled={!available || inCart}
+                      onClick={() => handleAdd(eq)}
+                      className={`ml-auto h-9 shrink-0 rounded-lg px-3 text-sm font-medium transition-colors sm:ml-0 sm:h-auto sm:w-full sm:py-1.5
+                        disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400
+                        enabled:bg-primary-50 enabled:text-primary-600 enabled:hover:bg-primary-100 ${available || inCart ? '' : 'hidden sm:block'}`}
+                    >
+                      {inCart ? 'ในตะกร้าแล้ว' : available ? '+ เพิ่มในตะกร้า' : 'ไม่พร้อมให้ยืม'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )
           })}

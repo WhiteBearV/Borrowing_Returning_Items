@@ -19,7 +19,7 @@ function DetailModal({ log, onClose }) {
   ]
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-3xl max-h-[85vh] overflow-y-auto shadow-xl space-y-4"
+      <div className="bg-white rounded-xl p-6 w-full max-w-3xl max-h-[85vh] overflow-y-auto shadow-xl space-y-4"
         onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold text-gray-800">รายละเอียด Log</h2>
         <p className="text-sm font-medium text-gray-800 bg-gray-50 rounded-lg p-3">{logHeadline(log)}</p>
@@ -48,7 +48,7 @@ function DetailModal({ log, onClose }) {
             </ul>
           </div>
         )}
-        <button onClick={onClose} className="w-full rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
+        <button onClick={onClose} className="w-full rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
       </div>
     </div>
   )
@@ -103,9 +103,9 @@ export default function AuditLogPage() {
   return (
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <h1 className="text-2xl font-light text-gray-800">ประวัติการใช้งานระบบ</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">ประวัติการใช้งานระบบ</h1>
         <button onClick={exportCsv} disabled={exporting || data.total === 0}
-          className="rounded-full border border-primary-300 px-4 py-1.5 text-sm font-medium text-primary-700 hover:bg-primary-50 disabled:opacity-50">
+          className="rounded-lg border border-primary-300 px-4 py-1.5 text-sm font-medium text-primary-700 hover:bg-primary-50 disabled:opacity-50">
           {exporting ? 'กำลังสร้างไฟล์…' : 'ดาวน์โหลด CSV'}
         </button>
       </div>

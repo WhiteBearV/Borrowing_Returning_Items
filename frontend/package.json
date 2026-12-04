@@ -11,6 +11,8 @@
     "test": "node --test src/**/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans-thai": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "axios": "^1.7.9",
     "barcode-detector": "^3.2.4",
     "react": "^18.3.1",

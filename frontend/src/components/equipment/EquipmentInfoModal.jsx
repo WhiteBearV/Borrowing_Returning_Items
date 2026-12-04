@@ -39,7 +39,7 @@ export default function EquipmentInfoModal({ id, onClose, onEdit }) {
   const holders = eq?.holders ?? []
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-4 py-6 backdrop-blur-sm">
-      <div className="w-full max-w-3xl space-y-5 rounded-2xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-3xl space-y-5 rounded-xl bg-white p-6 shadow-xl">
         {!eq ? (
           <p className="text-sm text-gray-500">{error || 'กำลังโหลด…'}</p>
         ) : (
@@ -124,10 +124,10 @@ export default function EquipmentInfoModal({ id, onClose, onEdit }) {
 
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose}
-            className="rounded-full border border-gray-300 px-5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ปิด</button>
+            className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">ปิด</button>
           {eq && onEdit && (
             <button type="button" onClick={() => onEdit(eq)}
-              className="rounded-full bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">แก้ไข</button>
+              className="rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">แก้ไข</button>
           )}
         </div>
       </div>

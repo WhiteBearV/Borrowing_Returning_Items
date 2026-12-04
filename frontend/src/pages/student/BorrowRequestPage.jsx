@@ -194,7 +194,7 @@ export default function BorrowRequestPage() {
       <button onClick={() => navigate(-1)} className="mb-3 text-sm text-gray-500 hover:text-gray-700 hover:underline">
         ← ย้อนกลับ
       </button>
-      <h1 className="text-2xl font-light text-gray-800 mb-6">ยื่นคำขอยืมอุปกรณ์</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-6">ยื่นคำขอยืมอุปกรณ์</h1>
 
       {error && (
         <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
@@ -276,21 +276,21 @@ export default function BorrowRequestPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/equipment"
-              className="flex-1 text-center rounded-full border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50"
+              className="flex-1 text-center rounded-lg border border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50"
             >
               + เพิ่มอุปกรณ์
             </Link>
             <button
               type="button"
               onClick={previewDraft}
-              className="flex-1 rounded-full border border-primary-300 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50"
+              className="flex-1 rounded-lg border border-primary-300 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50"
             >
               ดูตัวอย่างใบยืม
             </button>
             <button
               type="submit"
               disabled={loading || fineBlocked}
-              className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
             >
               {loading ? 'กำลังส่ง…' : 'ยื่นคำขอ'}
             </button>

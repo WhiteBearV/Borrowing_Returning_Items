@@ -130,7 +130,7 @@ export default function SettingsPage() {
           )}
           {isDirty && (
             <button onClick={() => save(s.key)} disabled={saving[s.key]}
-              className="rounded-full bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              className="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {saving[s.key] ? '…' : 'บันทึก'}
             </button>
           )}
@@ -142,7 +142,7 @@ export default function SettingsPage() {
 
   return (
     <div className="px-6 py-8">
-      <h1 className="text-2xl font-light text-gray-800">การตั้งค่าระบบ</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">การตั้งค่าระบบ</h1>
       <p className="text-xs text-gray-500 mt-1">
         ค่าที่แก้มีผลกับการทำงาน<b>ครั้งถัดไป</b>เท่านั้น — ยอดค่าปรับ/มูลค่าที่บันทึกไปแล้วจะไม่เปลี่ยนตาม
       </p>

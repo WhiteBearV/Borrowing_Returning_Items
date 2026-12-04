@@ -91,7 +91,7 @@ export default function FineRatesPanel({ canEdit }) {
                 <input type="number" min="0" step="0.01" value={edit.amount_per_day}
                   onChange={(e) => setEdit({ ...edit, amount_per_day: e.target.value })} placeholder="บาท/วัน" className={`${inputCls} w-24`} />
                 <button onClick={save} disabled={!valid || busy}
-                  className="rounded-full bg-primary-600 px-4 py-1 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">เพิ่ม</button>
+                  className="rounded-lg bg-primary-600 px-4 py-1 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">เพิ่ม</button>
                 <button onClick={() => setEdit(null)} className="text-xs text-gray-500 hover:underline">ยกเลิก</button>
               </>
             ) : (

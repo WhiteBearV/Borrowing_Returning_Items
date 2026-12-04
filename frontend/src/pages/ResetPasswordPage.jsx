@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { authApi } from '../api/authApi.js'
+import PublicBrand from '../components/layout/PublicBrand.jsx'
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
@@ -37,10 +38,11 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+        <PublicBrand />
+        <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8 text-center">
           <div className="text-4xl mb-4">❌</div>
-          <h2 className="text-xl font-light text-gray-800 mb-2">ลิงก์ไม่ถูกต้อง</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">ลิงก์ไม่ถูกต้อง</h2>
           <p className="text-sm text-gray-500 mb-6">ไม่พบ token ในลิงก์ กรุณาขอลิงก์ใหม่</p>
           <Link to="/forgot-password" className="text-primary-600 hover:underline text-sm font-medium">
             ขอลิงก์ตั้งรหัสผ่านใหม่
@@ -51,9 +53,10 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8">
-        <h1 className="text-2xl font-light text-gray-800 mb-1">ตั้งรหัสผ่านใหม่</h1>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+      <PublicBrand />
+      <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-1">ตั้งรหัสผ่านใหม่</h1>
         <p className="text-sm text-gray-500 mb-5">กรอกรหัสผ่านใหม่ของคุณ</p>
 
         {done ? (
@@ -91,7 +94,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
+              className="w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
             >
               {loading ? 'กำลังบันทึก…' : 'ตั้งรหัสผ่านใหม่'}
             </button>

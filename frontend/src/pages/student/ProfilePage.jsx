@@ -60,9 +60,9 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-8">
-      <h1 className="text-2xl font-light text-gray-800 mb-6">โปรไฟล์</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-6">โปรไฟล์</h1>
 
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5">
         {/* Avatar */}
         <div className="flex flex-col items-center gap-3 pb-4 border-b border-gray-100">
           {user?.avatar_url ? (
@@ -124,7 +124,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
+            className="w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
           >
             {saving ? 'กำลังบันทึก…' : saved ? '✓ บันทึกแล้ว' : 'บันทึก'}
           </button>

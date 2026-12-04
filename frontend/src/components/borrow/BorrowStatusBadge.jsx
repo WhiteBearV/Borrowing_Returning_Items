@@ -5,14 +5,14 @@ export const STATUS_LABEL = {
   cancelled: 'ยกเลิกแล้ว', completed: 'คืนครบแล้ว',
 }
 const STATUS_STYLE = {
-  pending: 'bg-yellow-100 text-yellow-700', approved: 'bg-primary-100 text-primary-700',
-  rejected: 'bg-red-100 text-red-700', cancelled: 'bg-gray-100 text-gray-500',
-  completed: 'bg-green-100 text-green-700',
+  pending: 'bg-st-wait-bg text-st-wait', approved: 'bg-st-info-bg text-st-info',
+  rejected: 'bg-st-bad-bg text-st-bad', cancelled: 'bg-st-off-bg text-st-off',
+  completed: 'bg-st-ok-bg text-st-ok',
 }
 
 export default function BorrowStatusBadge({ status }) {
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLE[status] ?? ''}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium before:h-1.5 before:w-1.5 before:rounded-full before:bg-current before:content-[''] ${STATUS_STYLE[status] ?? ''}`}>
       {STATUS_LABEL[status] ?? status}
     </span>
   )

@@ -14,16 +14,16 @@ export default function StocktakeSheetPreview({ load, onDownload, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-3 py-4 backdrop-blur-sm">
-      <div className="flex max-h-full w-full max-w-7xl flex-col rounded-2xl bg-white shadow-xl">
+      <div className="flex max-h-full w-full max-w-7xl flex-col rounded-xl bg-white shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
           <h2 className="font-bold text-gray-800">ตัวอย่างไฟล์ Excel</h2>
           <div className="flex gap-2">
             <button onClick={onDownload}
-              className="rounded-full bg-primary-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary-700">
+              className="rounded-lg bg-primary-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary-700">
               ดาวน์โหลด Excel
             </button>
             <button onClick={onClose}
-              className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
+              className="rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
               ปิด
             </button>
           </div>

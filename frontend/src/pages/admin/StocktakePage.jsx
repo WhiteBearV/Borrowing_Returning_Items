@@ -145,7 +145,7 @@ export default function StocktakePage() {
     return (
       <div className="px-6 py-8 space-y-4">
         <button onClick={backToList} className="text-sm text-primary-600 hover:underline">← ห้องทั้งหมด</button>
-        <div className="bg-white rounded-2xl shadow-sm p-5 space-y-3">
+        <div className="bg-white rounded-xl shadow-sm p-5 space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-xl font-semibold text-gray-800">ตรวจครุภัณฑ์ห้อง {round.location}</h1>
             <span className="text-xs text-gray-500">
@@ -166,25 +166,25 @@ export default function StocktakePage() {
             {!done && (
               <>
                 <button onClick={() => { setFlash(null); setScanning(true) }}
-                  className="rounded-full bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+                  className="rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700">
                   สแกนครุภัณฑ์
                 </button>
                 <button onClick={() => setFinishing((v) => !v)}
-                  className="rounded-full border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                  className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                   จบการตรวจ
                 </button>
               </>
             )}
             <button onClick={() => openPdf(stocktakeApi.reportPdf(round.id)).catch((e) => err(e, 'เปิดใบตรวจไม่สำเร็จ'))}
-              className="rounded-full border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
               พิมพ์ใบตรวจครุภัณฑ์ (PDF)
             </button>
             <button onClick={() => setPreviewing(true)}
-              className="rounded-full border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
               ดูตัวอย่าง Excel
             </button>
             <button onClick={downloadXlsx}
-              className="rounded-full border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
               ดาวน์โหลด Excel
             </button>
           </div>
@@ -207,7 +207,7 @@ export default function StocktakePage() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm divide-y">
+        <div className="bg-white rounded-xl shadow-sm divide-y">
           {items.map((i) => (
             <div key={i.id} className={`flex items-center justify-between gap-3 px-4 py-3 ${i.result === 'moved_here' ? 'border-l-4 border-orange-400 bg-orange-50/40' : ''}`}>
               <div className="min-w-0">
@@ -229,7 +229,7 @@ export default function StocktakePage() {
                   : <span className={`rounded-full px-3 py-1 text-xs font-medium ${RESULT[i.result]?.cls}`}>{RESULT[i.result]?.label ?? i.result}</span>}
                 {!done && (
                   <button onClick={() => setMarking(i)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${!i.condition && ['found', 'moved_here'].includes(i.result)
+                    className={`rounded-lg px-3 py-1 text-xs font-medium ${!i.condition && ['found', 'moved_here'].includes(i.result)
                       ? 'bg-primary-600 text-white hover:bg-primary-700' : 'border border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
                     {i.condition ? 'แก้สภาพ' : 'เลือกสภาพ'}
                   </button>
@@ -277,15 +277,15 @@ export default function StocktakePage() {
         <h1 className="text-xl font-semibold text-gray-800">ตรวจครุภัณฑ์ประจำห้อง</h1>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setSummaryOpen(true)}
-            className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             ใบตรวจรวมทุกห้อง
           </button>
           <button onClick={() => openPdf(stocktakeApi.summaryPdf()).catch((e) => err(e, 'เปิดใบรวมไม่สำเร็จ'))}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             ใบรวม (PDF)
           </button>
           <button onClick={() => openPdf(stocktakeApi.roomQrPdf()).catch((e) => err(e, 'สร้าง QR ไม่สำเร็จ'))}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             พิมพ์ QR ทุกห้อง
           </button>
         </div>
@@ -299,7 +299,7 @@ export default function StocktakePage() {
       <input value={roomQuery} onChange={(e) => setRoomQuery(e.target.value)} placeholder="ค้นหาห้อง เช่น 15310, 5304"
         className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
 
-      <div className="bg-white rounded-2xl shadow-sm divide-y">
+      <div className="bg-white rounded-xl shadow-sm divide-y">
         {locations.length === 0 && <p className="px-4 py-6 text-sm text-gray-500">ยังไม่มีอุปกรณ์ที่ระบุสถานที่เก็บ</p>}
         {locations.length > 0 && shownRooms.length === 0 && (
           <p className="px-4 py-6 text-sm text-gray-500">ไม่พบห้องที่มีคำว่า "{roomQuery}"</p>
@@ -313,15 +313,15 @@ export default function StocktakePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => toggleRoom(l.location)}
-                className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
                 {openRoom === l.location ? 'ซ่อนรายการ' : 'ดูของในห้อง'}
               </button>
               <button onClick={() => openPdf(stocktakeApi.roomQrPdf(l.location)).catch((e) => err(e, 'สร้าง QR ไม่สำเร็จ'))}
-                className="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50">
                 QR ห้อง
               </button>
               <button onClick={() => start(l.location)} disabled={busy}
-                className="rounded-full bg-primary-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                className="rounded-lg bg-primary-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                 {l.open_round_id ? 'ตรวจต่อ' : 'เริ่มตรวจ'}
               </button>
             </div>
@@ -363,7 +363,7 @@ export default function StocktakePage() {
       </div>
 
       {rounds.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm">
+        <div className="bg-white rounded-xl shadow-sm">
           <h2 className="px-4 pt-4 text-sm font-semibold text-gray-700">ประวัติการตรวจ</h2>
           <div className="divide-y">
             {rounds.map((r) => (

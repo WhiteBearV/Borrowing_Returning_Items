@@ -35,7 +35,7 @@ export default function MyBorrowsPage() {
   const [returnTarget, setReturnTarget] = useState(null) // { reqId, itemIds } — นัดคืน
   const [uploadingId, setUploadingId] = useState(null) // คำขอที่กำลังอัปโหลดใบยืมที่เซ็นแล้ว
   const [signTarget, setSignTarget] = useState(null) // { req, phase: 'borrow' | 'return' } — ลงชื่อเองจากเครื่องตัวเอง
-  const [filterStatus, setFilterStatus] = useState('')
+  const [filterStatus, setFilterStatus] = useState(() => searchParams.get('status') ?? '') // ลิงก์จากการ์ดแดชบอร์ด
   const [filterCategory, setFilterCategory] = useState('')
   const [filterType, setFilterType] = useState('')
   const [categories, setCategories] = useState([])
@@ -153,7 +153,7 @@ export default function MyBorrowsPage() {
 
   return (
     <div className="px-4 sm:px-6 py-8">
-      <h1 className="text-2xl font-light text-gray-800 mb-4">คำขอยืมของฉัน</h1>
+      <h1 className="text-2xl font-semibold text-gray-900 mb-4">คำขอยืมของฉัน</h1>
       {/* ซ่อนแบนเนอร์ถ้าคำขอนั้นถูกยกเลิกไปแล้วในหน้านี้ — เดิมยังขึ้น "รอเจ้าหน้าที่อนุมัติ" ค้าง (R5-07) */}
       {submitted && submitted.submitted !== cancelledCode && (
         <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -163,19 +163,20 @@ export default function MyBorrowsPage() {
       )}
 
       {/* กรองที่ backend ไม่ใช่ในหน้านี้ — รายการถูกแบ่งหน้า กรองฝั่ง client จะได้ผลแค่หน้าที่โหลดมาแล้ว */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+      {/* มือถือ: ตัวกรอง 3 ตัวแถวเดียว (เดิมเรียงลง 3 แถว) */}
+      <div className="grid grid-cols-3 gap-2 mb-4 sm:flex sm:gap-3">
         <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1) }}
-          className="w-full sm:w-40 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          className="w-full min-w-0 sm:w-40 rounded-lg border border-gray-300 px-2 py-2 text-sm bg-white sm:px-3 focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกสถานะ</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
-          className="w-full sm:w-44 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          className="w-full min-w-0 sm:w-44 rounded-lg border border-gray-300 px-2 py-2 text-sm bg-white sm:px-3 focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกหมวดหมู่</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setPage(1) }}
-          className="w-full sm:w-40 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          className="w-full min-w-0 sm:w-40 rounded-lg border border-gray-300 px-2 py-2 text-sm bg-white sm:px-3 focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกประเภท</option>
           <option value="durable">ครุภัณฑ์</option>
           <option value="material">วัสดุใช้ซ้ำ</option>
@@ -253,7 +254,7 @@ export default function MyBorrowsPage() {
                     <div className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                       <span className="flex-1">ใบยืมยังไม่มีลายมือชื่อของคุณ — ลงชื่อด้วยรหัสผ่านได้ที่นี่ ไม่ต้องรอที่เคาน์เตอร์</span>
                       <button onClick={() => setSignTarget({ req, phase: 'borrow' })}
-                        className="rounded-full bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700">
+                        className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700">
                         ลงชื่อใบยืม
                       </button>
                     </div>
@@ -269,14 +270,14 @@ export default function MyBorrowsPage() {
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">รายการอุปกรณ์</p>
                   <div className="divide-y divide-gray-100 rounded-lg border border-gray-100 overflow-hidden">
                     {req.items.map((item) => (
-                      <div key={item.id} className="flex items-center justify-between px-3 py-2 text-sm">
-                        <div className="flex items-center gap-2">
+                      <div key={item.id} className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm">
+                        <div className="flex min-w-0 items-start gap-2">
                           {selectableIds.includes(item.id) && (
                             <input
                               type="checkbox"
                               checked={selectedItems.has(item.id)}
                               onChange={() => toggleSelect(item.id)}
-                              className="rounded border-gray-300"
+                              className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300"
                             />
                           )}
                           <div>
@@ -291,7 +292,7 @@ export default function MyBorrowsPage() {
                                 {ITEM_CONDITION_LABEL[item.condition_on_return] ?? 'คืนแล้ว'}
                               </span>
                             ) : item.return_requested ? (
-                              <span className="ml-2 text-xs text-purple-600">
+                              <span className="ml-2 text-xs text-amber-700">
                                 รอ Admin ยืนยันคืน{item.return_appoint_at ? ` · นัด ${formatDateTime(item.return_appoint_at)}` : ''}
                                 {item.return_appoint_location ? ` ที่ ${item.return_appoint_location}` : ''}
                               </span>
@@ -349,7 +350,7 @@ export default function MyBorrowsPage() {
                           && item.item_status !== 'rejected' && (
                           <button
                             onClick={() => setRenewTarget({ reqId: req.id, item })}
-                            className="text-xs text-primary-600 hover:underline"
+                            className="h-9 shrink-0 whitespace-nowrap rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 hover:bg-gray-50"
                           >
                             ต่อเวลา
                           </button>
@@ -374,7 +375,7 @@ export default function MyBorrowsPage() {
                           onClick={() => setReturnTarget({
                             reqId: req.id, itemIds: [...selectedItems], location: req.pickup_location,
                           })}
-                          className="text-xs font-semibold text-purple-600 hover:underline"
+                          className="h-9 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"
                         >
                           แจ้งขอคืนที่เลือก ({selectedItems.size})
                         </button>
@@ -406,7 +407,7 @@ export default function MyBorrowsPage() {
                         </button>
                       )}
                       {req.status === 'approved' && (
-                        <label className={`ml-auto rounded-full border border-gray-300 px-3 py-1 text-xs font-medium
+                        <label className={`ml-auto rounded-lg border border-gray-300 px-3 py-1 text-xs font-medium
                           ${uploadingId === req.id ? 'opacity-50' : 'cursor-pointer hover:bg-gray-50'}`}>
                           {uploadingId === req.id ? 'กำลังอัปโหลด…'
                             : req.signed_form_file ? 'อัปโหลดใบใหม่ (ทับของเดิม)' : 'อัปโหลดใบที่เซ็นแล้ว'}
@@ -444,7 +445,7 @@ export default function MyBorrowsPage() {
                         </button>
                         {!isSigned(req, 'return_borrower') && (
                           <button onClick={() => setSignTarget({ req, phase: 'return' })}
-                            className="ml-auto rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                            className="ml-auto rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
                             ลงชื่อใบคืน
                           </button>
                         )}

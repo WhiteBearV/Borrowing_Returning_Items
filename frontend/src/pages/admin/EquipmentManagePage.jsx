@@ -276,7 +276,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4 overflow-y-auto py-8">
       {/* กว้างขึ้น + 2 คอลัมน์ — เดิมคอลัมน์เดียวยาวลงมากเพราะฟิลด์เพิ่มขึ้นเรื่อยๆ (code/item_type แก้ได้, สถานะ, ชุดอุปกรณ์) */}
-      <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-xl">
+      <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl">
         <h2 className="font-bold text-gray-800 mb-3">{isEdit ? 'แก้ไขอุปกรณ์' : 'เพิ่มอุปกรณ์ใหม่'}</h2>
         {/* แยกแท็บตามความเสี่ยง — ฟอร์มเดิมเป็นกำแพงช่องกรอก 20 ช่องปนกันหมด (feedback ข้อ 15) */}
         <div className="flex gap-1 border-b border-gray-200 mb-4">
@@ -354,7 +354,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
                 const on = form.category_ids.includes(c.id)
                 return (
                   <button type="button" key={c.id} onClick={() => toggleCategory(c.id)}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                       on ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}>
                     {c.name}
@@ -511,9 +511,9 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
                       {assessError && <p className="text-xs text-rose-600">{assessError}</p>}
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setShowAssessDialog(false)}
-                          className="flex-1 rounded-full border border-gray-300 py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+                          className="flex-1 rounded-lg border border-gray-300 py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
                         <button type="button" onClick={submitAssess} disabled={assessBusy || !assessReason.trim() || assessValue == null}
-                          className="flex-1 rounded-full bg-primary-600 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-50">
+                          className="flex-1 rounded-lg bg-primary-600 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-50">
                           {assessBusy ? 'กำลังบันทึก…' : 'บันทึกการประเมิน'}
                         </button>
                       </div>
@@ -620,9 +620,9 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
           </>}
 
           <div className="md:col-span-2 flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+            <button type="button" onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
             <button type="submit" disabled={loading}
-              className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {loading ? 'กำลังบันทึก…' : 'บันทึก'}
             </button>
           </div>
@@ -677,13 +677,13 @@ const BULK_FIELDS = [
 function HistoryModal({ target, onClose }) {
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-xl max-h-[80vh] overflow-y-auto"
+      <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl max-h-[80vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold text-gray-800">ประวัติการเปลี่ยนแปลง</h2>
         <p className="mb-4 text-xs text-gray-500 font-mono">{target.code} · {target.name}</p>
         <AuditTimeline targetId={target.id} />
         <button onClick={onClose}
-          className="mt-5 w-full rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
+          className="mt-5 w-full rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
       </div>
     </div>
   )
@@ -830,7 +830,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
           ${on ? 'border-primary-400 bg-primary-50/40' : 'border-gray-300 bg-gray-50 opacity-60'}`}>
           {categories.map((c) => (
             <button type="button" key={c.id} disabled={!on} onClick={() => toggleCategory(c.id)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed ${
                 (value ?? []).includes(c.id) ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}>
               {c.name}
@@ -891,7 +891,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4 overflow-y-auto py-8">
       {/* แถบสีอำพันด้านบน + ป้ายจำนวน = บอกให้รู้ทันทีว่าเป็นการแก้หลายรายการ ไม่ใช่ฟอร์มรายชิ้น */}
-      <div className="bg-white rounded-2xl p-6 w-full max-w-2xl shadow-xl border-t-4 border-amber-400">
+      <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl border-t-4 border-amber-400">
         <div className="flex items-center gap-2 mb-1">
           <h2 className="font-bold text-gray-800">แก้ไขหลายรายการ</h2>
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{count} รายการ</span>
@@ -956,9 +956,9 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
           </>}
 
           <div className="md:col-span-2 flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+            <button type="button" onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
             <button type="submit" disabled={loading}
-              className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {loading ? 'กำลังบันทึก…' : `บันทึก (${count} รายการ)`}
             </button>
           </div>
@@ -993,7 +993,7 @@ function RestockModal({ name, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl">
+      <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl">
         <h2 className="font-bold text-gray-800 mb-1">เพิ่มจำนวน</h2>
         <p className="text-sm text-gray-500 mb-4">{name}</p>
         {error && <p className="mb-3 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
@@ -1004,9 +1004,9 @@ function RestockModal({ name, onClose, onSave }) {
             className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
           <p className="mt-1 text-xs text-gray-400">ระบบจะบวกเข้ากับของเดิมให้เอง ไม่ต้องคำนวณยอดรวมใหม่เอง</p>
           <div className="flex gap-3 pt-4">
-            <button type="button" onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+            <button type="button" onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
             <button type="submit" disabled={loading}
-              className="flex-1 rounded-full bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
               {loading ? 'กำลังบันทึก…' : 'เพิ่ม'}
             </button>
           </div>
@@ -1321,7 +1321,7 @@ export default function EquipmentManagePage() {
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">จัดการอุปกรณ์</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">จัดการอุปกรณ์</h1>
           {/* ตารางยุบรุ่นเดียวกันเป็นแถวเดียว ตัวเลขแถวจึงไม่ใช่จำนวนของจริง — ต้องบอกจำนวน "ชิ้น" ควบคู่เสมอ
               ไม่งั้นอ่านว่า "187 รายการ" แล้วเข้าใจว่าคลังมีของแค่ 187 ชิ้น (8 ก.ย. 69) */}
           <p className="text-xs text-gray-500 mt-0.5">
@@ -1364,23 +1364,23 @@ export default function EquipmentManagePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setShowDocs((v) => !v)}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             เอกสารคลัง
           </button>
           <button onClick={() => setShowCats(true)}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             จัดการหมวดหมู่
           </button>
           <button onClick={() => setShowImport(true)}
-            className="rounded-full border border-primary-300 px-4 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50">
+            className="rounded-lg border border-primary-300 px-4 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50">
             นำเข้าจากไฟล์ทะเบียน
           </button>
           <button onClick={exportCsv} disabled={exporting || data.total === 0}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
             {exporting ? 'กำลังสร้างไฟล์…' : 'ส่งออก CSV'}
           </button>
           <button onClick={() => setModal('create')}
-            className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
             + เพิ่มอุปกรณ์
           </button>
         </div>
@@ -1404,11 +1404,11 @@ export default function EquipmentManagePage() {
                 className="mt-1 block rounded-lg border border-gray-300 px-3 py-2 text-sm" />
             </label>
             <button onClick={() => downloadDoc('receipt')}
-              className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
               ใบรับเข้าคลัง (ร่างเข้า)
             </button>
             <button onClick={() => downloadDoc('disposal')}
-              className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
               ใบปลดระวาง (ร่างออก)
             </button>
           </div>
@@ -1417,7 +1417,7 @@ export default function EquipmentManagePage() {
               บันทึกขออนุมัติซ่อมแซมครุภัณฑ์ — ออกจากครุภัณฑ์ที่สถานะชำรุด/กำลังซ่อมทั้งหมด (ลักษณะที่ชำรุดดึงจากตอนรับคืน)
             </p>
             <button onClick={downloadRepairDoc}
-              className="rounded-full bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+              className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
               ใบขออนุมัติซ่อมแซมครุภัณฑ์
             </button>
           </div>
@@ -1465,19 +1465,19 @@ export default function EquipmentManagePage() {
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-2.5">
           <span className="text-sm font-medium text-primary-800">เลือกอยู่ {selected.size} รายการ</span>
           <button onClick={() => setShowBulkEdit(true)}
-            className="rounded-full border border-primary-300 bg-white px-3 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100">
+            className="rounded-lg border border-primary-300 bg-white px-3 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100">
             แก้ไขหลายรายการ
           </button>
           <button onClick={() => setBulkAdjustStock(true)}
-            className="rounded-full border border-rose-300 bg-white px-3 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">
+            className="rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">
             ปรับยอดคงเหลือ
           </button>
           <button onClick={bulkRetireSelected}
-            className="rounded-full border border-orange-300 bg-white px-3 py-1 text-xs font-medium text-orange-600 hover:bg-orange-50">
+            className="rounded-lg border border-orange-300 bg-white px-3 py-1 text-xs font-medium text-orange-600 hover:bg-orange-50">
             ปลดระวางที่เลือก ({selected.size})
           </button>
           <button onClick={bulkDeleteSelected}
-            className="rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700">
+            className="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700">
             ลบถาวรที่เลือก ({selected.size})
           </button>
           <button onClick={() => setSelected(new Set())} className="text-xs text-gray-400 hover:underline">ยกเลิกการเลือก</button>
@@ -1488,6 +1488,7 @@ export default function EquipmentManagePage() {
         <EmptyState>กำลังโหลด…</EmptyState>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+          {/* ตัวอักษรคอม 16–17px ทำให้ 11 คอลัมน์บีบจนชื่อขึ้น 5 บรรทัด — ล็อกความกว้างขั้นต่ำชื่อ/หมวด + ปุ่มท้ายแถวไม่ตัดบรรทัด ที่เหลือบีบได้ */}
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
@@ -1518,7 +1519,7 @@ export default function EquipmentManagePage() {
                         {eq.code}
                         {(!grouped || eq.unit_count === 1) && eq.asset_number && <span className="block whitespace-nowrap text-[10px] text-gray-400">ครุภัณฑ์ {eq.asset_number}</span>}
                       </td>
-                      <td className="px-4 py-2.5 font-medium text-gray-800">
+                      <td className="min-w-[12rem] px-4 py-2.5 font-medium text-gray-800">
                         {eq.name}
                         {(!grouped || eq.unit_count === 1) && eq.asset_name && eq.asset_name !== eq.name && <span className="block text-[11px] font-normal text-gray-400">ทะเบียน: {eq.asset_name}</span>}
                         {grouped && (
@@ -1533,8 +1534,8 @@ export default function EquipmentManagePage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-gray-500 text-xs">{(eq.categories ?? []).map((c) => c.name).join(', ') || '—'}</td>
-                      <td className="px-4 py-2.5 text-gray-500">{TYPE_LABEL[eq.item_type] ?? eq.item_type}</td>
+                      <td className="min-w-[8rem] px-4 py-2.5 text-gray-500 text-xs">{(eq.categories ?? []).map((c) => c.name).join(', ') || '—'}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 text-gray-500">{TYPE_LABEL[eq.item_type] ?? eq.item_type}</td>
                       <td className="px-4 py-2.5 text-gray-600">{eq.quantity_available}/{eq.quantity_total} {eq.unit ?? ''}</td>
                       {/* การ์ดกลุ่มโชว์ค่าของหน่วยตัวแทน — หน่วยในกลุ่มอาจซื้อคนละล็อตคนละราคา กางดูรายหน่วยได้ */}
                       <td className="px-4 py-2.5 text-gray-500 text-xs whitespace-nowrap">{formatAge(eq.acquired_at)}</td>
@@ -1575,7 +1576,7 @@ export default function EquipmentManagePage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="min-w-[12rem] whitespace-nowrap px-4 py-2.5">
                         {grouped ? (
                           <div className="flex gap-3">
                             <button onClick={() => toggleExpand(eq.id)} className="text-xs text-primary-600 hover:underline">
@@ -1584,7 +1585,7 @@ export default function EquipmentManagePage() {
                             <button onClick={() => setRestock({ id: eq.id, name: eq.name })} className="text-xs text-emerald-600 hover:underline">+ เพิ่มจำนวน</button>
                           </div>
                         ) : (
-                          <div className="flex gap-3">
+                          <div className="flex max-w-[17rem] flex-wrap gap-x-3 gap-y-1">
                             <button onClick={() => setInfoId(eq.id)} className="text-xs text-primary-600 hover:underline">รายละเอียด</button>
                             <button onClick={() => setModal(eq)} className="text-xs text-primary-600 hover:underline">แก้ไข</button>
                             <button onClick={() => setQrTarget({ id: eq.id, name: eq.name })} className="text-xs text-gray-500 hover:underline">QR</button>
@@ -1593,7 +1594,7 @@ export default function EquipmentManagePage() {
                             <button onClick={() => setAdjustTarget({ id: eq.id, name: eq.name, available: eq.quantity_available, total: eq.quantity_total })} className="text-xs text-rose-600 hover:underline">ปรับยอดคงเหลือ</button>
                             {eq.item_type === 'material' && eq.unit_count === 1 && eq.quantity_total > 1 && eq.status !== 'retired' && (
                               <span className="inline-flex items-center gap-1">
-                                <button onClick={() => splitUnits(eq.id, eq.name, eq.quantity_total)} className="text-xs text-purple-600 hover:underline">แยกเป็นรายชิ้น</button>
+                                <button onClick={() => splitUnits(eq.id, eq.name, eq.quantity_total)} className="text-xs text-primary-600 hover:underline">แยกเป็นรายชิ้น</button>
                                 <Tooltip text={'แยกของที่เก็บเป็นแถวเดียวจำนวนรวม ให้เป็นรายชิ้น คนละรหัส — ทำแล้วยืมหลายชิ้นพร้อมกันจะแยกรายการให้อัตโนมัติ และแก้สถานที่เก็บทีละชิ้นได้ (ย้อนกลับไม่ได้)'} />
                               </span>
                             )}
@@ -1773,7 +1774,7 @@ export default function EquipmentManagePage() {
 
       {bulkResult && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
             <h2 className="font-bold text-gray-800 mb-3">{bulkResult.title}</h2>
             <p className="text-sm text-green-700 mb-2">สำเร็จ {bulkResult.succeeded.length} รายการ</p>
             {bulkResult.failed.length > 0 && (
@@ -1787,7 +1788,7 @@ export default function EquipmentManagePage() {
               </div>
             )}
             <button onClick={() => setBulkResult(null)}
-              className="mt-2 w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+              className="mt-2 w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700">
               ปิด
             </button>
           </div>
@@ -1924,11 +1925,11 @@ function ImportModal({ categories, onClose, onDone }) {
               <input type="file" accept=".xlsx,.pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                 className="flex-1 text-sm" />
               <button type="button" onClick={async () => downloadBlob(await equipmentApi.importTemplate(), 'แม่แบบนำเข้าอุปกรณ์.xlsx')}
-                className="rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                 ดาวน์โหลดแม่แบบ
               </button>
               <button onClick={upload} disabled={!file || busy}
-                className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                 {busy ? 'กำลังอ่านไฟล์…' : 'อ่านไฟล์'}
               </button>
             </div>
@@ -2154,18 +2155,18 @@ function ImportModal({ categories, onClose, onDone }) {
 
         <div className="flex justify-between gap-2 border-t border-gray-200 px-6 py-4">
           <button onClick={step === 'draft' ? () => setStep('summary') : onClose} disabled={busy}
-            className="rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
             {step === 'draft' ? '← กลับไปแก้' : 'ปิด'}
           </button>
           {step === 'summary' && (
             <button onClick={() => setStep('draft')} disabled={rows.length === 0}
-              className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               ตรวจร่างเอกสาร →
             </button>
           )}
           {step === 'draft' && (
             <button onClick={commit} disabled={busy || selected.length === 0}
-              className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+              className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {busy ? 'กำลังบันทึก…' : `ยืนยันบันทึกเข้าระบบ (${selected.length})`}
             </button>
           )}
@@ -2202,7 +2203,7 @@ function CategoryModal({ categories, onClose, onChanged }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
         <h2 className="font-bold text-gray-800 mb-4">จัดการหมวดหมู่</h2>
         {error && <p className="mb-3 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
@@ -2210,7 +2211,7 @@ function CategoryModal({ categories, onClose, onChanged }) {
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="ชื่อหมวดหมู่ใหม่"
             className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
           <button type="submit" disabled={busy}
-            className="rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">เพิ่ม</button>
+            className="rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">เพิ่ม</button>
         </form>
 
         <div className="max-h-72 overflow-y-auto divide-y divide-gray-100">
@@ -2235,7 +2236,7 @@ function CategoryModal({ categories, onClose, onChanged }) {
           {categories.length === 0 && <p className="text-center text-gray-400 py-6 text-sm">ยังไม่มีหมวดหมู่</p>}
         </div>
 
-        <button onClick={onClose} className="mt-4 w-full rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
+        <button onClick={onClose} className="mt-4 w-full rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ปิด</button>
       </div>
     </div>
   )

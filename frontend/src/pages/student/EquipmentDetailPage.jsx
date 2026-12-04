@@ -53,7 +53,7 @@ export default function EquipmentDetailPage() {
         ← กลับ
       </button>
 
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         {images.length > 0 && (
           <div>
             <div className="relative bg-gray-50">
@@ -90,7 +90,7 @@ export default function EquipmentDetailPage() {
         )}
         <div className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-xl font-light text-gray-800">{eq.name}</h1>
+            <h1 className="text-xl font-semibold text-gray-900">{eq.name}</h1>
             <span className={`shrink-0 text-sm px-3 py-1 rounded-full font-medium ${
               available ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
             }`}>
@@ -179,7 +179,7 @@ export default function EquipmentDetailPage() {
               if (bundle) addBundle(bundle)
               navigate('/borrow')
             }}
-            className="w-full rounded-full py-2.5 text-sm font-semibold transition-colors
+            className="w-full rounded-lg py-2.5 text-sm font-semibold transition-colors
               disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed
               enabled:bg-primary-600 enabled:text-white enabled:hover:bg-primary-700"
           >

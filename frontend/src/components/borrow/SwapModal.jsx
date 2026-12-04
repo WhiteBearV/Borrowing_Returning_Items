@@ -67,7 +67,7 @@ export default function SwapModal({ item, req, onClose, onDone }) {
   const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500'
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
         <h2 className="font-bold text-gray-800">เปลี่ยนตัวระหว่างยืม</h2>
         <p className="text-sm text-gray-500">
           {item.equipment_name} · หน่วยเดิม <span className="font-mono">{item.equipment_code}</span>
@@ -108,9 +108,9 @@ export default function SwapModal({ item, req, onClose, onDone }) {
         </div>
         {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+          <button onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">ยกเลิก</button>
           <button onClick={submit} disabled={loading || uploading}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             {loading ? 'กำลังบันทึก…' : 'เปลี่ยนตัว'}
           </button>
         </div>

@@ -59,7 +59,7 @@ export default function ImageSearchModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4 py-6 overflow-y-auto">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">ค้นหาด้วยรูป</h2>
         <p className="text-sm text-gray-500">ถ่ายรูปของที่อยากยืมให้เห็นชัด ๆ ระบบจะหารุ่นในคลังที่หน้าตาหรือชื่อใกล้เคียงที่สุด 5 รุ่น</p>
 
@@ -110,7 +110,7 @@ export default function ImageSearchModal({ onClose }) {
         </p>
 
         <button type="button" onClick={onClose}
-          className="w-full rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+          className="w-full rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
           ปิด
         </button>
       </div>

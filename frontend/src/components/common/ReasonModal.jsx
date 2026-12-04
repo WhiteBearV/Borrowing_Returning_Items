@@ -34,7 +34,7 @@ export default function ReasonModal({
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">{title}</h2>
         {message && <p className="text-sm text-gray-500 whitespace-pre-line">{message}</p>}
 
@@ -62,11 +62,11 @@ export default function ReasonModal({
         {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">
+          <button onClick={onCancel} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">
             ปิด
           </button>
           <button onClick={submit} disabled={loading || !reason.trim()}
-            className={`flex-1 rounded-full py-2 text-sm font-semibold text-white disabled:opacity-50
+            className={`flex-1 rounded-lg py-2 text-sm font-semibold text-white disabled:opacity-50
               ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-primary-600 hover:bg-primary-700'}`}>
             {loading ? 'กำลังบันทึก…' : confirmLabel}
           </button>

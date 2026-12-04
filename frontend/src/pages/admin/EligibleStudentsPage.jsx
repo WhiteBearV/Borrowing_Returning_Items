@@ -72,17 +72,17 @@ export default function EligibleStudentsPage() {
     <div className="px-6 py-8">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">รายชื่อนักศึกษาที่รับรอง</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">รายชื่อนักศึกษาที่รับรอง</h1>
           <p className="text-xs text-gray-500 mt-1 max-w-2xl leading-relaxed">
             ใช้ตรวจตอนสมัครใช้งาน — <b>ชื่อและสาขาของผู้สมัครจะถูกยึดตามรายชื่อนี้ ไม่ใช่ตามที่กรอกเอง</b>
             {' '}· คนที่ไม่อยู่ในรายชื่อยังสมัครได้ แต่ต้องรอเจ้าหน้าที่อนุมัติที่หน้า "จัดการผู้ใช้"
           </p>
         </div>
         <button type="button" onClick={async () => downloadBlob(await eligibleStudentsApi.template(), 'แม่แบบรายชื่อนักศึกษา.xlsx')}
-          className="shrink-0 rounded-full border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+          className="shrink-0 rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
           ดาวน์โหลดแม่แบบ
         </button>
-        <label className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-white text-center
+        <label className={`shrink-0 rounded-lg px-4 py-2 text-sm font-semibold text-white text-center
           ${uploading ? 'bg-gray-400' : 'bg-primary-600 hover:bg-primary-700 cursor-pointer'}`}>
           {uploading ? 'กำลังนำเข้า…' : '+ นำเข้าไฟล์รายชื่อ'}
           <input type="file" accept=".xls,.xlsx,.csv,.pdf" className="hidden" disabled={uploading}

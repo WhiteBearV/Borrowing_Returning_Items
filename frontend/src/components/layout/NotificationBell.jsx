@@ -108,12 +108,15 @@ export default function NotificationBell() {
     <div className="relative" ref={boxRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-        aria-label="การแจ้งเตือน"
+        className="relative rounded-lg p-2 text-primary-100 hover:bg-white/10 hover:text-white"
+        aria-label={unread > 0 ? `การแจ้งเตือน ยังไม่อ่าน ${unread}` : 'การแจ้งเตือน'}
       >
-        🔔
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+          strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
+          <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />
+        </svg>
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+          <span className="absolute top-0.5 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-sun-400 text-primary-950 text-[11px] font-bold leading-none flex items-center justify-center ring-2 ring-primary-900">
             {unread > 9 ? '9+' : unread}
           </span>
         )}

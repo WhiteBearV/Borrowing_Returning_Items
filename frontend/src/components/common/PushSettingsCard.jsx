@@ -35,7 +35,7 @@ export default function PushSettingsCard() {
   }
 
   return (
-    <div className="mt-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-3">
+    <div className="mt-6 bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-gray-800">แจ้งเตือนบนเครื่องนี้</p>

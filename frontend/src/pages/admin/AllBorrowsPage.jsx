@@ -143,16 +143,10 @@ export default function AllBorrowsPage() {
 
   return (
     <div className="px-6 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-light text-gray-800">ประวัติการยืมทั้งหมด</h1>
-        <div className="flex flex-col sm:flex-row gap-3 sm:w-auto">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-          placeholder="ค้นหาชื่อ/รหัสนักศึกษา/ชื่ออุปกรณ์…"
-          className="w-full sm:w-64 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-        />
+      {/* หัวข้อ+ปุ่มแถวบน · ค้นหา+ตัวกรองแถวล่าง — เดิมอัด 7 ชิ้นแถวเดียว ช่องค้นหาถูกบีบจนอ่านคำค้นไม่ออก */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-gray-900">ประวัติการยืมทั้งหมด</h1>
+        <div className="flex gap-2">
         <button type="button" onClick={() => setScanning(true)}
           className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
           สแกนรับคืน
@@ -161,6 +155,17 @@ export default function AllBorrowsPage() {
           className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
           {exporting ? 'กำลังสร้างไฟล์…' : 'ส่งออก CSV'}
         </button>
+        </div>
+      </div>
+      {/* มือถือ: ค้นหาเต็มแถว + ตัวกรอง 3 ตัวแถวเดียว (เดิมเรียงลง 4 แถว ดันรายการลงไปครึ่งจอ) */}
+      <div className="mb-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+          placeholder="ค้นหาชื่อ/รหัสนักศึกษา/ชื่ออุปกรณ์…"
+          className="col-span-3 w-full min-w-0 sm:min-w-[18rem] sm:flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+        />
         <select
           value={overdueOnly ? 'overdue' : filterStatus}
           onChange={(e) => {
@@ -169,25 +174,24 @@ export default function AllBorrowsPage() {
             setFilterStatus(v === 'overdue' ? '' : v)
             setPage(1)
           }}
-          className="w-full sm:w-48 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="w-full min-w-0 sm:w-48 shrink-0 rounded-lg border border-gray-300 px-2 py-2 sm:px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">ทุกสถานะ</option>
           {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           <option value="overdue">เกินกำหนด</option>
         </select>
         <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
-          className="w-full sm:w-44 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          className="w-full min-w-0 sm:w-44 shrink-0 rounded-lg border border-gray-300 px-2 py-2 sm:px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกหมวดหมู่</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setPage(1) }}
-          className="w-full sm:w-40 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          className="w-full min-w-0 sm:w-40 shrink-0 rounded-lg border border-gray-300 px-2 py-2 sm:px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกประเภท</option>
           <option value="durable">ครุภัณฑ์</option>
           <option value="material">วัสดุใช้ซ้ำ</option>
           <option value="consumable">วัสดุสิ้นเปลือง</option>
         </select>
-        </div>
       </div>
 
       {scanning && <QrScanModal title="สแกนอุปกรณ์ที่รับคืน" onResult={handleScan} onClose={() => setScanning(false)} />}
@@ -206,11 +210,12 @@ export default function AllBorrowsPage() {
               className={`bg-white rounded-xl border shadow-sm overflow-hidden ${req.id === highlightId ? 'border-primary-400 ring-2 ring-primary-100' : 'border-gray-200'}`}>
               <button
                 onClick={() => setExpanded(expanded === req.id ? null : req.id)}
-                className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 text-left"
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 text-left"
               >
                 <div className="flex flex-col gap-1 min-w-0">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm font-semibold text-gray-700">{req.request_code}</span>
+                  {/* เลขคำขอห้ามตัดกลางเลข (มือถือเคยขึ้น "REQ-2026-" แล้วขึ้นบรรทัดใหม่) — ป้ายตกบรรทัดแทน */}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="whitespace-nowrap font-mono text-sm font-semibold text-gray-700">{req.request_code}</span>
                     <BorrowStatusBadge status={req.status} />
                     {req.is_overdue && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-medium">เกินกำหนด</span>}
                   </div>
@@ -218,8 +223,8 @@ export default function AllBorrowsPage() {
                     ผู้ยืม: {req.student_name ?? '—'}{req.student_number ? ` (${req.student_number})` : ''}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  {req.due_date && <span className="text-xs text-gray-400">ครบ {formatDate(req.due_date)}</span>}
+                <div className="flex shrink-0 items-center gap-3">
+                  {req.due_date && <span className="whitespace-nowrap text-xs text-gray-400">ครบ {formatDate(req.due_date)}</span>}
                   <span className="text-xs text-gray-400">{expanded === req.id ? '▲' : '▼'}</span>
                 </div>
               </button>

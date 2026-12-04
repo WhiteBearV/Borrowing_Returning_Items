@@ -41,7 +41,7 @@ export default function FeedbackButton() {
   return (
     <>
       <button onClick={() => setOpen(true)} title="แจ้งปัญหา / ข้อเสนอแนะ" aria-label="แจ้งปัญหา / ข้อเสนอแนะ"
-        className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100">
+        className="p-2 rounded-lg text-primary-100 hover:bg-white/10 hover:text-white">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M12 7v4M12 14h.01" />
@@ -49,12 +49,12 @@ export default function FeedbackButton() {
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={close}>
-          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             {done ? (
               <div className="text-center space-y-3">
                 <p className="text-lg font-semibold text-gray-800">ส่งเรียบร้อยแล้ว ขอบคุณครับ/ค่ะ</p>
                 <p className="text-sm text-gray-500">ผู้พัฒนาจะตรวจสอบและติดต่อกลับทางอีเมลของคุณหากต้องการข้อมูลเพิ่ม</p>
-                <button onClick={close} className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white">ปิด</button>
+                <button onClick={close} className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">ปิด</button>
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-3">
@@ -96,9 +96,9 @@ export default function FeedbackButton() {
                 <p className="text-xs text-gray-400">ระบบจะแนบชื่อ อีเมล และหน้าที่คุณเปิดอยู่ไปด้วย เพื่อให้ติดต่อกลับได้</p>
                 {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={close} className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">ยกเลิก</button>
+                  <button type="button" onClick={close} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">ยกเลิก</button>
                   <button type="submit" disabled={sending || !detail.trim()}
-                    className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                    className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                     {sending ? 'กำลังส่ง…' : 'ส่ง'}
                   </button>
                 </div>

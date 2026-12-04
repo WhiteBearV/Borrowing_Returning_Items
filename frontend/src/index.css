@@ -1,3 +1,21 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ขนาดตัวอักษร (ใช้ผ่าน text-xs/sm/base/... ใน tailwind.config.js)
+   มือถือ = ค่าเดิม · จอกว้างขยายตามที่ผู้ใช้ตัดสิน 3 ธ.ค. 69 (ตาราง/เนื้อหาส่วนใหญ่ใช้ text-sm → 16px) */
+:root {
+  --fs-xs: 12px; --fs-sm: 14px; --fs-base: 16px; --fs-lg: 18px; --fs-xl: 20px; --fs-2xl: 24px;
+}
+@media (min-width: 1024px) {
+  :root { --fs-xs: 14px; --fs-sm: 16px; --fs-base: 17px; --fs-lg: 19px; --fs-xl: 21px; --fs-2xl: 28px; }
+}
+
+@layer base {
+  /* ภาษาไทย: ห้ามบีบช่องไฟ (สระบน/ล่างชนกัน) */
+  body { @apply bg-gray-50 text-gray-900; letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+  ::selection { background: #ffcb2e; color: #12233a; }
+  :focus-visible { outline: 2px solid #0070d1; outline-offset: 2px; }
+  a { text-underline-offset: 3px; }
+  * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+}

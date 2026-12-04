@@ -50,15 +50,15 @@ export default function PushPromptBanner() {
       <div className="mt-3 flex flex-wrap gap-2">
         {support === 'ok' ? (
           <button type="button" onClick={enable} disabled={busy}
-            className="rounded-full bg-primary-600 px-4 py-1.5 text-white font-semibold hover:bg-primary-700 disabled:opacity-50">
+            className="rounded-lg bg-primary-600 px-4 py-1.5 text-white font-semibold hover:bg-primary-700 disabled:opacity-50">
             {busy ? 'กำลังเปิด…' : 'เปิดแจ้งเตือน'}
           </button>
         ) : (
-          <Link to="/profile" className="rounded-full bg-primary-600 px-4 py-1.5 text-white font-semibold hover:bg-primary-700">
+          <Link to="/profile" className="rounded-lg bg-primary-600 px-4 py-1.5 text-white font-semibold hover:bg-primary-700">
             ดูวิธีเปิดบน iPhone
           </Link>
         )}
-        <button type="button" onClick={dismiss} className="rounded-full px-4 py-1.5 text-primary-700 hover:bg-primary-100">
+        <button type="button" onClick={dismiss} className="rounded-lg px-4 py-1.5 text-primary-700 hover:bg-primary-100">
           ไม่ตอนนี้
         </button>
       </div>

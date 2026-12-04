@@ -22,7 +22,7 @@ export default function DidYouMean({ query, onPick, className }) {
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         {items.map((s) => (
           <button key={`${s.name}|${s.item_type}`} type="button" onClick={() => onPick(s.name)}
-            className="rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-sm text-primary-700 hover:bg-primary-100">
+            className="rounded-lg border border-primary-200 bg-primary-50 px-3 py-1 text-sm text-primary-700 hover:bg-primary-100">
             {s.name}
           </button>
         ))}

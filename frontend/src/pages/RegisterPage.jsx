@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { authApi } from '../api/authApi.js'
+import PublicBrand from '../components/layout/PublicBrand.jsx'
 
 const MAJORS = [
   { value: 'comp_eng', label: 'วิศวกรรมคอมพิวเตอร์' },
@@ -75,11 +76,12 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+        <PublicBrand />
+        <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8 text-center">
           {/* บอกขั้นถัดไปตามสถานะจริงของบัญชี — เดิมบอกให้เช็คอีเมลเสมอ ผู้สมัครที่ต้องรออนุมัติไม่รู้ตัว (R5-02) */}
           <div className="text-4xl mb-4">{success.email_verified ? '✅' : '📧'}</div>
-          <h2 className="text-xl font-light text-gray-800 mb-2">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
             {success.email_verified ? 'ลงทะเบียนสำเร็จ' : 'ตรวจสอบอีเมลของคุณ'}
           </h2>
           {!success.email_verified && (
@@ -112,10 +114,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8">
-        <h1 className="text-2xl font-light text-gray-800 mb-1">ลงทะเบียน</h1>
-        <p className="text-sm text-gray-500 mb-6">ระบบยืม-คืนอุปกรณ์</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4 py-12">
+      <PublicBrand />
+      <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-6">ลงทะเบียน</h1>
 
         {error && (
           <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
@@ -347,7 +349,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
+            className="w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
           >
             {loading ? 'กำลังลงทะเบียน…' : 'ลงทะเบียน'}
           </button>

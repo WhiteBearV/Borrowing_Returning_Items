@@ -1,28 +1,79 @@
+// ไล่ระดับรอบสีสถานะใน DESIGN.md (100 = พื้นป้าย · 700 = ตัวป้าย) — ตัวขาวบน 600 ผ่าน 4.5:1 ทุกชุด
+const OK = { 50: '#eef8f2', 100: '#e6f4ec', 200: '#c3e5d0', 300: '#94cfab', 400: '#4fae78', 500: '#2b8a55', 600: '#1f7a48', 700: '#17703f', 800: '#115a32', 900: '#0c4024' }
+const BAD = { 50: '#fef5f4', 100: '#fdeceb', 200: '#f8cdc9', 300: '#f1a39c', 400: '#e5675c', 500: '#d0362a', 600: '#b42318', 700: '#9a1d14', 800: '#7a1710', 900: '#5c110c' }
+const WAIT = { 50: '#fffaea', 100: '#fff3cc', 200: '#fde59a', 300: '#f9d26a', 400: '#f0b72d', 500: '#c98d00', 600: '#9a6700', 700: '#7d5200', 800: '#634100', 900: '#4d3300' }
+const INFO = { 50: '#eef5fc', 100: '#e6f0fb', 200: '#b3d3f1', 300: '#75b7ed', 400: '#3897e2', 500: '#0070d1', 600: '#0070d1', 700: '#005fb2', 800: '#004b8d', 900: '#0b3560' }
+
 /** @type {import('tailwindcss').Config} */
+// ดีไซน์ฟ้า-เหลือง (3 ธ.ค. 69) — ค่าทั้งหมดมาจาก DESIGN.md / Plans/design-2026-12-03/bears.css
+// ฟ้า = ลงมือทำ (ปุ่มหลัก ลิงก์ โฟกัส) · เหลือง (sun) = "ถึงตาคุณ" เท่านั้น (ตัวนับคิว แถวที่ถึงเวลา เครื่องหมาย BEARS)
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      // PlayStation Blue (#0070d1) reskin — primary-600/700/800 line up with the
-      // app's existing bg-*-600/hover:bg-*-700 pattern so `blue` → `primary` is a
-      // safe rename, not a restructure. See /home/maeb/Downloads/DESIGN-playstation.md
       colors: {
         primary: {
-          50: '#e8f3fc',
-          100: '#d1e7f9',
-          200: '#a3cff3',
+          50: '#eef5fc',
+          100: '#d9e9f8',
+          200: '#b3d3f1',
           300: '#75b7ed',
           400: '#3897e2',
-          500: '#0070d1', // {colors.primary}
-          600: '#0070d1', // default CTA background (matches old bg-blue-600 usage)
-          700: '#0064b7', // {colors.primary-pressed} — hover/pressed
-          800: '#004d8d', // {colors.primary-active} — deep pressed
-          900: '#003a6b',
+          500: '#0070d1',
+          600: '#0070d1', // ปุ่มหลัก (ตัวขาว 4.9:1)
+          700: '#005fb2', // hover/กด
+          800: '#004b8d',
+          900: '#0b3560', // แถบบน
+          950: '#072443',
+        },
+        sun: { 50: '#fffaea', 100: '#fff4cc', 400: '#ffcb2e', ink: '#5c4300' },
+        // ป้ายสถานะ: ตัวเข้มบนพื้นอ่อน + จุดนำหน้า (components/*/StatusBadge.jsx)
+        st: {
+          ok: '#17703f', 'ok-bg': '#e6f4ec', bad: '#b42318', 'bad-bg': '#fdeceb',
+          wait: '#8a5a00', 'wait-bg': '#fff3cc', info: '#005fb2', 'info-bg': '#e6f0fb',
+          off: '#556171', 'off-bg': '#eef1f5',
+        },
+        // gray เดิมทั้งแอป (1,200+ จุด) เปลี่ยนเป็นเทาอมฟ้า — ไม่ต้องไล่แก้ทีละหน้า · 500 ขึ้นไปผ่าน 4.5:1 บนพื้นขาว
+        // ชุดสีเดิมของ Tailwind ที่หน้าเก่าใช้กันเองเกือบ 500 จุด — map เข้าชุดสถานะ st-* (4 ธ.ค. 69 ผู้ใช้สั่งใช้ดีไซน์ใหม่ทุกหน้า)
+        // แทนการไล่แก้ทีละ class: เขียว = ปกติ · แดง = ปัญหา · เหลือง/อำพัน = รอ · ฟ้า = ข้อมูล
+        // ส้มคงสีเดิมโดยตั้งใจ — ป้าย "ย้ายมาจากห้องอื่น" ในหน้าตรวจครุภัณฑ์ต้องต่างจากสีรอ
+        green: OK, emerald: OK, red: BAD, rose: BAD, amber: WAIT, yellow: WAIT,
+        blue: INFO, sky: INFO,
+        gray: {
+          50: '#f6f8fb',
+          100: '#eef2f7',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#8593a6',
+          500: '#56657b',
+          600: '#44546b',
+          700: '#2f3e54',
+          800: '#1c2c43',
+          900: '#12233a',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"IBM Plex Sans Thai"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
+      // ขนาดตัวอักษรเป็นตัวแปร: มือถือ = ค่าเดิมของ Tailwind · จอกว้าง (≥1024px) ใหญ่ขึ้น (ผู้ใช้บอกว่าเล็กอ่านยาก) — ค่าอยู่ใน index.css
+      fontSize: {
+        xs: ['var(--fs-xs)', { lineHeight: '1.55' }],
+        sm: ['var(--fs-sm)', { lineHeight: '1.6' }],
+        base: ['var(--fs-base)', { lineHeight: '1.6' }],
+        lg: ['var(--fs-lg)', { lineHeight: '1.55' }],
+        xl: ['var(--fs-xl)', { lineHeight: '1.5' }],
+        '2xl': ['var(--fs-2xl)', { lineHeight: '1.4' }],
+      },
+      boxShadow: {
+        // ของที่ลอย (ป๊อปอัป ลิ้นชัก เมนู) — เงาอมฟ้าบาง ๆ · กล่องธรรมดาใช้เส้นขอบแทนเงา
+        DEFAULT: '0 1px 2px rgba(18,35,58,.05)',
+        sm: '0 1px 2px rgba(18,35,58,.05)',
+        md: '0 2px 6px rgba(18,35,58,.06), 0 6px 16px -4px rgba(18,35,58,.10)',
+        lg: '0 2px 6px rgba(18,35,58,.06), 0 10px 28px -6px rgba(18,35,58,.16)',
+        xl: '0 2px 6px rgba(18,35,58,.06), 0 16px 40px -8px rgba(18,35,58,.20)',
+        '2xl': '0 4px 10px rgba(18,35,58,.08), 0 24px 56px -12px rgba(18,35,58,.28)',
+      },
+      transitionTimingFunction: { DEFAULT: 'cubic-bezier(.2,0,0,1)' },
+      transitionDuration: { DEFAULT: '180ms' },
     },
   },
   plugins: [],

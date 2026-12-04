@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { authApi } from '../api/authApi.js'
+import PublicBrand from '../components/layout/PublicBrand.jsx'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -23,9 +24,10 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow p-8">
-        <h1 className="text-2xl font-light text-gray-800 mb-1">ลืมรหัสผ่าน</h1>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
+      <PublicBrand />
+      <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-1">ลืมรหัสผ่าน</h1>
         <p className="text-sm text-gray-500 mb-5">
           กรอกอีเมลที่ใช้ลงทะเบียน ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้
         </p>
@@ -56,7 +58,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
+              className="w-full rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50 transition-colors"
             >
               {loading ? 'กำลังส่ง…' : 'ส่งลิงก์ตั้งรหัสผ่านใหม่'}
             </button>

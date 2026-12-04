@@ -132,7 +132,7 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4 py-6 overflow-y-auto">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">{title}</h2>
 
         {!error && (
@@ -152,7 +152,7 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
         {error && error !== 'insecure' && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">{error}</p>}
         {children}
 
-        <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary-600 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50">
+        <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-primary-600 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50">
           ถ่ายรูป / เลือกรูป QR
           <input type="file" accept="image/*" capture="environment" onChange={onPhoto} className="hidden" />
         </label>
@@ -163,13 +163,13 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
             placeholder="หรือพิมพ์/ยิงบาร์โค้ดรหัสอุปกรณ์"
             className="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
           <button type="submit" disabled={!manual.trim()}
-            className="rounded-full bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50">
+            className="rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50">
             ค้นหา
           </button>
         </form>
 
         <button type="button" onClick={onClose}
-          className="w-full rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+          className="w-full rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
           ปิด
         </button>
       </div>

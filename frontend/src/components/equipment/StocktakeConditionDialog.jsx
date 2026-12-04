@@ -44,7 +44,7 @@ export default function StocktakeConditionDialog({ item, roomName, onSave, onUnd
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6">
-      <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-xl">
         <div>
           <h2 className="font-bold text-gray-800">สภาพครุภัณฑ์</h2>
           <p className="text-sm text-gray-700">{item.equipment_name}</p>
@@ -83,18 +83,18 @@ export default function StocktakeConditionDialog({ item, roomName, onSave, onUnd
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         {scanned && onUndo && (
           <button type="button" onClick={undo} disabled={busy}
-            className="w-full rounded-full border border-red-300 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
+            className="w-full rounded-lg border border-red-300 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
             ยกเลิกการสแกน{item.result === 'moved_here' ? ` (ย้ายกลับห้อง ${item.from_location || 'เดิม'})` : ' (กลับเป็นยังไม่ตรวจ)'}
           </button>
         )}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose}
-            className="flex-1 rounded-full border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            className="flex-1 rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
             ไว้ทีหลัง
           </button>
           <button type="button" onClick={save} disabled={!canSave || busy}
-            className="flex-1 rounded-full bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+            className="flex-1 rounded-lg bg-primary-600 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             บันทึก
           </button>
         </div>

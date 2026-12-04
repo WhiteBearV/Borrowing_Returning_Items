@@ -93,14 +93,14 @@ export default function FinesPage() {
     <div className="px-6 py-8">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-2xl font-light text-gray-800">ค่าปรับ</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">ค่าปรับ</h1>
           <p className="text-xs text-gray-500 mt-1">
             ค่าปรับล่าช้าคิดจากอัตราต่อวันใน "การตั้งค่า" · ค่าเสียหายคิดจากมูลค่าตามบัญชี (ราคาทุนหักค่าเสื่อม)
             · <b>ยอดถูกบันทึกไว้ตั้งแต่วันรับคืน แก้อัตราทีหลังยอดเก่าจะไม่เปลี่ยน</b>
           </p>
         </div>
         <button onClick={exportCsv}
-          className="rounded-full border border-gray-300 px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
+          className="rounded-lg border border-gray-300 px-4 py-1.5 text-sm text-gray-600 hover:bg-gray-50">
           ดาวน์โหลด CSV
         </button>
       </div>
@@ -108,15 +108,15 @@ export default function FinesPage() {
       <div className="grid gap-3 sm:grid-cols-3 my-6">
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">ค้างชำระ ({data.unpaid_count} รายการ)</p>
-          <p className="text-2xl font-light text-red-600">{fineMoney(data.unpaid_total)} บาท</p>
+          <p className="text-2xl font-semibold tabular-nums text-red-600">{fineMoney(data.unpaid_total)} บาท</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">ชำระแล้ว ({data.paid_count} รายการ)</p>
-          <p className="text-2xl font-light text-emerald-600">{fineMoney(data.paid_total)} บาท</p>
+          <p className="text-2xl font-semibold tabular-nums text-emerald-600">{fineMoney(data.paid_total)} บาท</p>
         </div>
         <div className="bg-white rounded-xl border border-gray-200 px-4 py-3">
           <p className="text-xs text-gray-500">ยกเว้น ({data.waived_count} รายการ)</p>
-          <p className="text-2xl font-light text-amber-600">{fineMoney(data.waived_total)} บาท</p>
+          <p className="text-2xl font-semibold tabular-nums text-amber-600">{fineMoney(data.waived_total)} บาท</p>
         </div>
       </div>
 
@@ -153,7 +153,7 @@ export default function FinesPage() {
           <tbody className="divide-y divide-gray-100">
             {rows.map((r) => (
               <tr key={r.item_id} className="hover:bg-gray-50 align-top">
-                <td className="px-3 py-2 font-mono text-xs text-gray-500">{r.request_code}</td>
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-500">{r.request_code}</td>
                 <td className="px-3 py-2 text-gray-800">
                   {r.student_name}
                   <span className="block text-xs text-gray-400">{r.student_identifier}</span>
@@ -176,7 +176,7 @@ export default function FinesPage() {
                 <td className="px-3 py-2 text-right">{fineMoney(r.damage_amount)}</td>
                 <td className="px-3 py-2 text-right font-medium text-gray-800">{fineMoney(r.total)}</td>
                 <td className="px-3 py-2">
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${FINE_STATUS[r.status]?.cls}`}>
+                  <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${FINE_STATUS[r.status]?.cls}`}>
                     {FINE_STATUS[r.status]?.label ?? r.status}
                   </span>
                   {r.status === 'waived' && (
@@ -242,7 +242,7 @@ function FineDialog({ mode, row, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-xl space-y-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">{isPay ? 'ยืนยันรับชำระค่าปรับ' : isWaive ? 'ยกเว้นค่าปรับ' : 'แก้ยอดค่าปรับ'}</h2>
         <p className="text-sm text-gray-500">
           {row.request_code} · {row.equipment_name}
@@ -282,11 +282,11 @@ function FineDialog({ mode, row, onClose, onDone }) {
         </div>
         {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
         <div className="flex gap-3">
-          <button onClick={onClose} className="flex-1 rounded-full border py-2 text-sm text-gray-600 hover:bg-gray-50">
+          <button onClick={onClose} className="flex-1 rounded-lg border py-2 text-sm text-gray-600 hover:bg-gray-50">
             ยกเลิก
           </button>
           <button onClick={submit} disabled={loading}
-            className={`flex-1 rounded-full py-2 text-sm font-semibold text-white disabled:opacity-50
+            className={`flex-1 rounded-lg py-2 text-sm font-semibold text-white disabled:opacity-50
               ${isWaive ? 'bg-amber-600 hover:bg-amber-700' : isPay ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary-600 hover:bg-primary-700'}`}>
             {loading ? 'กำลังบันทึก…' : isPay ? 'ยืนยันรับชำระ' : 'ยืนยัน'}
           </button>

@@ -145,9 +145,9 @@ export default function PartsPanel({ equipmentId, equipmentValue, equipmentBookV
           )}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setAdding(false); setForm(EMPTY); setError('') }}
-              className="flex-1 rounded-full border border-gray-300 py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+              className="flex-1 rounded-lg border border-gray-300 py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
             <button type="button" onClick={submit} disabled={busy || !form.name || !form.acquired_at}
-              className="flex-1 rounded-full bg-primary-600 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-primary-600 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-50">
               {busy ? 'กำลังบันทึก…' : 'บันทึกชิ้นส่วน'}
             </button>
           </div>
@@ -194,9 +194,9 @@ export default function PartsPanel({ equipmentId, equipmentValue, equipmentBookV
             value={removeReason} onChange={(e) => setRemoveReason(e.target.value)} />
           <div className="flex gap-2">
             <button type="button" onClick={() => { setRemoveTarget(null); setRemoveReason('') }}
-              className="flex-1 rounded-full border border-gray-300 bg-white py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
+              className="flex-1 rounded-lg border border-gray-300 bg-white py-1.5 text-xs text-gray-600 hover:bg-gray-50">ยกเลิก</button>
             <button type="button" onClick={confirmRemove} disabled={!removeReason.trim()}
-              className="flex-1 rounded-full bg-orange-500 py-1.5 text-xs font-medium text-white hover:bg-orange-600 disabled:opacity-50">
+              className="flex-1 rounded-lg bg-orange-500 py-1.5 text-xs font-medium text-white hover:bg-orange-600 disabled:opacity-50">
               ยืนยันถอดออก
             </button>
           </div>
