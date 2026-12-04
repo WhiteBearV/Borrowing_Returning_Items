@@ -145,6 +145,9 @@ class EquipmentGroupResponse(EquipmentResponse):
     """
     unit_count: int
     locations: list[LocationCount] = []
+    # แถบสต็อกในหน้าจัดการอุปกรณ์ (4 ธ.ค. 69) — ชิ้นที่ถูกยืมออก / อยู่ในหน่วยที่ชำรุดหรือซ่อม
+    borrowed_count: int = 0
+    broken_count: int = 0
 
 
 class EquipmentTypeSummary(BaseModel):
@@ -163,6 +166,10 @@ class EquipmentListSummary(BaseModel):
     pieces: int
     available: int
     by_type: list[EquipmentTypeSummary] = []
+    # จำนวน "รุ่น" ที่ข้อมูลยังขาด — ชิป "ข้อมูลที่ยังขาด" บนหน้าจัดการอุปกรณ์ (นับตามตัวกรองปัจจุบัน)
+    missing_image: int = 0
+    missing_price: int = 0
+    missing_acquired: int = 0
 
 
 class PaginatedEquipmentGroup(BaseModel):

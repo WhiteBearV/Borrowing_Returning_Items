@@ -775,6 +775,8 @@ async def _apply_status_filter(db: AsyncSession, query, filter_status: str | Non
     # ของที่ยังไม่รู้ว่าได้มาเมื่อไหร่ — คำนวณอายุ/ค่าเสื่อมไม่ได้จนกว่าจะเติม
     if filter_status == "no_acquired_at":
         return query.where(Equipment.acquired_at.is_(None))
+    if filter_status == "no_image":
+        return query.where(Equipment.image_url.is_(None))
     # "available"/"unavailable" ต้องรวม is_borrowable เข้าไปด้วย ไม่ใช่แค่คอลัมน์ status ตรง ๆ — ของประจำห้อง
     # (is_borrowable=false) status ยังเป็น "available" อยู่ (import ไฟล์ทะเบียนใหม่ไม่แตะฟิลด์นี้) จึงต้องกรอง
     # ทั้งสองคอลัมน์ควบกันไม่งั้นของประจำห้องจะโผล่ปนกลุ่ม "พร้อมให้ยืม" และไม่โผล่ในกลุ่ม "ไม่อนุญาตให้ยืม" เลย
@@ -891,7 +893,11 @@ def _build_group_response(
     if eligible:
         base["is_borrowable"] = True
         base["status"] = "available"
-    resp = EquipmentGroupResponse(**base, unit_count=len(rows), locations=_location_breakdown(rows))
+    resp = EquipmentGroupResponse(
+        **base, unit_count=len(rows), locations=_location_breakdown(rows),
+        borrowed_count=sum(h.quantity for r in rows for h in holders_map.get(r.id, [])),
+        broken_count=sum(r.quantity_total for r in rows if r.status in ("damaged", "under_repair")),
+    )
     return hide_quality_for_viewer(resp, viewer)
 
 
@@ -938,6 +944,7 @@ async def list_equipment_grouped(
         light = select(
             Equipment.id, Equipment.name, Equipment.item_type, Equipment.quantity_total, Equipment.quantity_available,
             Equipment.is_borrowable, Equipment.status, Equipment.unit_value, Equipment.acquired_at,
+            Equipment.image_url,
         )
         if category_id:
             light = light.where(Equipment.categories.any(EquipmentCategory.id == category_id))
@@ -948,7 +955,7 @@ async def list_equipment_grouped(
             light = light.where(Equipment.item_type == item_type)
         # "borrowed"/"no_price"/"no_acquired_at" ต้องตัดสินที่ระดับ "กลุ่ม" ไม่ใช่ระดับแถว — ถ้ากรองที่แถว จะเหลือแค่หน่วย
         # ที่เข้าเงื่อนไขไปรวมยอดเป็นของทั้งกลุ่ม (Arduino-UNO-R3 42 หน่วย ยืมอยู่ 1 → เห็น "0/1" แทน "41/42")
-        group_level = filter_status in ("borrowed", "no_price", "no_acquired_at")
+        group_level = filter_status in ("borrowed", "no_price", "no_acquired_at", "no_image")
         light = await _apply_status_filter(db, light, None if group_level else filter_status)
         if search:
             light = light.where(_search_clause(search))
@@ -960,11 +967,13 @@ async def list_equipment_grouped(
 
         if group_level:
             keep = {
-                "borrowed": lambda m: m.id in holders_map,
-                "no_price": lambda m: m.unit_value is None,
-                "no_acquired_at": lambda m: m.acquired_at is None,
+                "borrowed": lambda ms: any(m.id in holders_map for m in ms),
+                "no_price": lambda ms: any(m.unit_value is None for m in ms),
+                "no_acquired_at": lambda ms: any(m.acquired_at is None for m in ms),
+                # การ์ดยืมรูปจากหน่วยไหนก็ได้ในรุ่น (_build_group_response) — ไม่มีรูป = ไม่มีสักหน่วย
+                "no_image": lambda ms: not any(m.image_url for m in ms),
             }[filter_status]
-            groups = {key: members for key, members in groups.items() if any(keep(m) for m in members)}
+            groups = {key: members for key, members in groups.items() if keep(members)}
 
         # ตัวเลขชุดเดียวกับที่ _build_group_response คำนวณ — พร้อมยืม = มีหน่วยที่ยืมได้และยังมีของเหลือ
         def avail(members: list) -> int:
@@ -984,6 +993,9 @@ async def list_equipment_grouped(
             available=sum(a["available"] for a in by_type.values()),
             by_type=[EquipmentTypeSummary(item_type=t, **a)
                      for t, a in sorted(by_type.items(), key=lambda kv: type_order.get(kv[0], 9))],
+            missing_image=sum(not any(m.image_url for m in ms) for ms in ordered),
+            missing_price=sum(any(m.unit_value is None for m in ms) for ms in ordered),
+            missing_acquired=sum(any(m.acquired_at is None for m in ms) for ms in ordered),
         )
         if cacheable:
             _GROUPED_CACHE.update(version=version, ordered=ordered, summary=summary)

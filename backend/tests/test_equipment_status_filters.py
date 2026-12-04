@@ -357,3 +357,30 @@ async def test_borrowed_filter_grouped_totals_reflect_whole_group_not_just_borro
         assert card["quantity_available"] == 1, "หน่วย eq_b ยังว่างอยู่ ต้องนับรวมด้วย"
     finally:
         await _cleanup(eq_a, eq_b, req_id=req_id)
+
+
+async def test_grouped_no_image_filter_and_missing_counts(client: AsyncClient, admin_token: str):
+    """หน้าจัดการอุปกรณ์ (4 ธ.ค. 69): ชิป "ยังไม่มีรูป" กรองระดับรุ่น + summary นับรุ่นที่ข้อมูลขาด + แถบสต็อกนับชิ้นชำรุด"""
+    h = auth(admin_token)
+    name = f"อุปกรณ์ทดสอบไม่มีรูป {uuid.uuid4().hex[:6]}"
+    a = await _make_equipment(client, h, name=name)
+    b = await _make_equipment(client, h, name=name)
+    try:
+        # ฟอร์มบังคับรูป+ราคา — ของเก่าจากไฟล์ทะเบียนไม่มี จำลองด้วยการแก้ตรงใน DB
+        from sqlalchemy import update
+        async with AsyncSessionLocal() as db:
+            ids = [uuid.UUID(a), uuid.UUID(b)]
+            await db.execute(update(Equipment).where(Equipment.id.in_(ids)).values(image_url=None, image_urls=[]))
+            await db.execute(update(Equipment).where(Equipment.id == ids[0]).values(unit_value=None))
+            await db.execute(update(Equipment).where(Equipment.id == ids[1]).values(status="damaged"))
+            await db.commit()
+        r = await client.get("/equipment/grouped", params={"status": "no_image", "search": name}, headers=h)
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert [i["name"] for i in body["items"]] == [name]
+        card = body["items"][0]
+        assert card["unit_count"] == 2 and card["broken_count"] == 1 and card["borrowed_count"] == 0
+        assert body["summary"]["missing_image"] == 1 and body["summary"]["missing_price"] == 1
+        assert body["summary"]["missing_acquired"] == 0
+    finally:
+        await _cleanup(a, b)

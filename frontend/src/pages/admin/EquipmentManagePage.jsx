@@ -16,6 +16,8 @@ import EmptyState from '../../components/common/EmptyState.jsx'
 import AuditTimeline from '../../components/audit/AuditTimeline.jsx'
 import PartsPanel from '../../components/equipment/PartsPanel.jsx'
 import EquipmentInfoModal from '../../components/equipment/EquipmentInfoModal.jsx'
+import EquipmentPanel, { EquipmentImage } from '../../components/equipment/EquipmentPanel.jsx'
+import Menu from '../../components/common/Menu.jsx'
 import { formatPlace } from '../../utils/location.js'
 import { fineRateApi } from '../../api/fineRateApi.js'
 import { openPdf } from '../../utils/openPdf.js'
@@ -26,6 +28,9 @@ import SearchSuggestInput from '../../components/common/SearchSuggestInput.jsx'
 import DidYouMean from '../../components/equipment/DidYouMean.jsx'
 
 const today = () => todayTH()
+
+// คลาสเต็ม (ไม่ประกอบสตริง) — Tailwind สร้าง CSS เฉพาะคลาสที่เห็นในซอร์ส
+const FLAG_TONE = { bad: 'bg-st-bad-bg text-st-bad', wait: 'bg-st-wait-bg text-st-wait', off: 'bg-st-off-bg text-st-off' }
 
 const TYPE_LABEL = { durable: 'ครุภัณฑ์', material: 'วัสดุใช้ซ้ำ', consumable: 'วัสดุสิ้นเปลือง' }
 
@@ -1016,21 +1021,6 @@ function RestockModal({ name, onClose, onSave }) {
   )
 }
 
-// ป้ายคุณภาพต่อหน่วย (เฟส 10) — "คุณภาพ n%" / "ยังไม่ประเมิน" / "ควรตรวจสภาพ" ไม่แสดงอะไรเลยถ้ารุ่นนี้
-// ไม่ได้เปิดติดตาม (eq.quality_tracked เป็น falsy) — ฟิลด์นี้มาจาก backend เฉพาะ viewer ที่เป็นเจ้าหน้าที่
-// อยู่แล้ว (หน้านี้ require_admin ทั้งหน้า) จึงไม่ต้องกรองซ้ำฝั่งนี้
-function QualityBadge({ eq }) {
-  if (!eq?.quality_tracked) return null
-  if (eq.current_quality == null) {
-    return <div className="mt-0.5 text-[11px] text-amber-600">ยังไม่ประเมิน</div>
-  }
-  return (
-    <div className={`mt-0.5 text-[11px] font-medium ${eq.quality_needs_inspection ? 'text-rose-600' : 'text-gray-400'}`}>
-      คุณภาพ {eq.current_quality}%{eq.quality_needs_inspection && ' · ควรตรวจสภาพ'}
-    </div>
-  )
-}
-
 export default function EquipmentManagePage() {
   // เข้าถึงหน้านี้พร้อมกรองประเภท/สถานะได้ทันทีผ่าน query string เช่น /admin/equipment?status=low_stock
   // (ลิงก์จาก "ภาพรวมคลังอุปกรณ์"/การ์ดแจ้งเตือนใน dashboard ใช้ path นี้) — อ่านแค่ตอน mount ครั้งแรกพอ ไม่ sync สองทาง
@@ -1064,7 +1054,7 @@ export default function EquipmentManagePage() {
 
   const reloadCategories = () => equipmentApi.listCategories().then(setCategories).catch(() => {})
 
-  // ยุบครุภัณฑ์รุ่นเดียวกันหลายหน่วยเป็นแถวเดียว (เหมือนหน้ายืมของนักศึกษา) — กางดูรายหน่วยได้ผ่าน expanded
+  // ยุบครุภัณฑ์รุ่นเดียวกันหลายหน่วยเป็นแถวเดียว (เหมือนหน้ายืมของนักศึกษา) — รายหน่วยอยู่ในแผงขวา (EquipmentPanel)
   // พิมพ์ค้นทีละตัว = ยิงหลายรอบ — รับเฉพาะคำตอบของรอบล่าสุด ไม่งั้นผลของคำค้นเก่าที่มาช้าทับผลที่ถูก
   const loadSeq = useRef(0)
   const load = () => {
@@ -1144,7 +1134,7 @@ export default function EquipmentManagePage() {
   const labelFor = (id) => {
     const top = data.items.find((e) => e.id === id)
     if (top) return `${top.name} (${top.code})`
-    for (const members of Object.values(expanded)) {
+    for (const members of Object.values(memberCache)) {
       const m = members.find((u) => u.id === id)
       if (m) return m.code
     }
@@ -1153,38 +1143,22 @@ export default function EquipmentManagePage() {
 
   const [historyTarget, setHistoryTarget] = useState(null)
   const [infoId, setInfoId] = useState(null) // ดูรายละเอียดครบทุกช่องของชิ้นนี้
-  // { [groupId]: EquipmentUnitSummary[] } — กลุ่มที่กำลัง "กางดู" หน่วยย่อยอยู่
-  const [expanded, setExpanded] = useState({})
-  // จำรายชื่อหน่วยของกลุ่มที่เคยโหลดแล้ว **ไม่ลบตอนยุบ** — สถานะติ๊กของแถวกลุ่มต้องรู้ว่ากลุ่มมีหน่วยอะไรบ้าง
-  // เดิมอ่านจาก expanded ตรง ๆ พอยุบกลุ่มแล้ว checkbox เลยกลับไปเป็นไม่ติ๊ก ทั้งที่ยังเลือกอยู่จริง (บั๊กที่ผู้ใช้เจอ)
+  // แผงขวา (4 ธ.ค. 69) แทนการกางรายหน่วยในตาราง — panelReload เพิ่มทีละ 1 = ให้แผงโหลดรายหน่วยใหม่หลังแก้ข้อมูล
+  const [panelId, setPanelId] = useState(null)
+  const [panelReload, setPanelReload] = useState(0)
+  // จำรายชื่อหน่วยของกลุ่มที่เคยโหลดแล้ว — สถานะติ๊กของแถวกลุ่มต้องรู้ว่ากลุ่มมีหน่วยอะไรบ้าง
   const [memberCache, setMemberCache] = useState({})
 
   const cacheMembers = (groupId, members) => {
     setMemberCache((m) => ({ ...m, [groupId]: members }))
     return members
   }
-
-  const toggleExpand = (groupId) => {
-    if (expanded[groupId]) {
-      setExpanded((e) => { const n = { ...e }; delete n[groupId]; return n })
-      return
-    }
-    if (memberCache[groupId]) {
-      setExpanded((e) => ({ ...e, [groupId]: memberCache[groupId] }))
-    }
-    equipmentApi.getGrouped(groupId).then((detail) => {
-      cacheMembers(groupId, detail.members)
-      setExpanded((e) => ({ ...e, [groupId]: detail.members }))
-    })
-  }
-
-  const refreshExpanded = (groupId) => {
-    if (!(groupId in expanded)) return
-    equipmentApi.getGrouped(groupId).then((detail) => {
-      cacheMembers(groupId, detail.members)
-      setExpanded((e) => ({ ...e, [groupId]: detail.members }))
-    })
-  }
+  const refreshPanel = () => { setMemberCache({}); setPanelReload((n) => n + 1) }
+  const selectMany = (ids, on) => setSelected((prev) => {
+    const next = new Set(prev)
+    ids.forEach((id) => (on ? next.add(id) : next.delete(id)))
+    return next
+  })
 
   // แก้ไขหน่วยเดียวในกลุ่ม — ต้องโหลดข้อมูลเต็มก่อน (การ์ดกลุ่มมีแค่ฟิลด์สรุป)
   const editMember = (id) => { equipmentApi.get(id).then(setModal) }
@@ -1204,7 +1178,7 @@ export default function EquipmentManagePage() {
         try {
           await equipmentApi.retire(id, reason.trim())
           load()
-          if (groupId) refreshExpanded(groupId)
+          refreshPanel()
         } catch (e) {
           alert(e.response?.data?.detail || 'ปลดระวางไม่สำเร็จ')
         }
@@ -1256,7 +1230,7 @@ export default function EquipmentManagePage() {
       try {
         await equipmentApi.deletePermanent(id)
         load()
-        if (groupId) refreshExpanded(groupId)
+        refreshPanel()
       } catch (e) {
         alert(e.response?.data?.detail || 'ลบไม่สำเร็จ')
       }
@@ -1278,7 +1252,7 @@ export default function EquipmentManagePage() {
         setBulkResult({ title: 'ผลการลบถาวรหลายรายการ', succeeded: result.deleted, failed: result.failed })
         setSelected(new Set())
         load()
-        Object.keys(expanded).forEach(refreshExpanded)
+        refreshPanel()
       } catch (e) {
         alert(e.response?.data?.detail || 'ลบไม่สำเร็จ')
       }
@@ -1302,7 +1276,7 @@ export default function EquipmentManagePage() {
           setBulkResult({ title: 'ผลการปลดระวางหลายรายการ', succeeded: result.retired, failed: result.failed })
           setSelected(new Set())
           load()
-          Object.keys(expanded).forEach(refreshExpanded)
+          refreshPanel()
         } catch (e) {
           alert(e.response?.data?.detail || 'ปลดระวางไม่สำเร็จ')
         }
@@ -1310,77 +1284,46 @@ export default function EquipmentManagePage() {
     })
   }
 
-  // equipment.status ฝั่ง backend คือสถานะ "ยืมได้ไหม" ของหน่วยเอง (available/damaged/...) ไม่ใช่ "ถูกยืมอยู่ไหม"
-  // (ดู _apply_status_filter) — หน่วยที่ถูกยืมออกไปสถานะยังเป็น available เหมือนเดิม แค่ quantity_available ลดลง
-  // เคยลอง derive "ถูกยืม" จาก quantity_available < quantity_total เฉยๆ แต่ผิด — ช่องว่างนั้นเกิดจากของ
-  // เสีย/สูญหายที่คืนไปแล้ว (ไม่คืนสต็อก) ได้ด้วย ไม่ได้แปลว่ามีคนถือของอยู่จริงเสมอไป ต้องใช้ flag จริงจาก
-  // backend (is_currently_borrowed มาจาก borrow_items ที่ยังไม่คืนจริง) แทน
-  const unitDisplayStatus = (u) => (u.status === 'available' && u.is_currently_borrowed ? 'borrowed' : u.status)
+
+  // ตัวจัดการเดิมของหน้า ส่งให้แผงขวาเรียก (แผงไม่ยิง API เปลี่ยนข้อมูลเอง)
+  const act = {
+    info: (id) => setInfoId(id),
+    edit: editMember,
+    qr: (id, name) => setQrTarget({ id, name }),
+    history: (id, name, code) => setHistoryTarget({ id, name, code }),
+    restock: (id, name) => setRestock({ id, name }),
+    adjust: (u, name) => setAdjustTarget({ id: u.id, name, available: u.quantity_available, total: u.quantity_total }),
+    retire: (id, name) => retire(id, name),
+    remove: (id, name) => deletePermanent(id, name),
+    split: splitUnits,
+  }
+  const panelEq = data.items.find((e) => e.id === panelId)
+  const s = data.summary
+  const typeTiles = s ? [['', 'ทั้งหมด', s.pieces, s.available, s.groups], ...s.by_type.map((t) => [t.item_type, TYPE_LABEL[t.item_type] ?? t.item_type, t.pieces, t.available, t.groups])] : []
+  const quickChips = s ? [
+    ['no_image', 'ยังไม่มีรูป', s.missing_image, true],
+    ['no_price', 'ยังไม่มีราคา', s.missing_price, true],
+    ['no_acquired_at', 'ไม่มีวันที่ได้มา', s.missing_acquired, true],
+    ['borrowed', 'ถูกยืมอยู่', null, false],
+    ['damaged', 'เสียหาย', null, false],
+  ] : []
+  const selectCls = 'h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500'
 
   return (
-    <div className="px-6 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">จัดการอุปกรณ์</h1>
-          {/* ตารางยุบรุ่นเดียวกันเป็นแถวเดียว ตัวเลขแถวจึงไม่ใช่จำนวนของจริง — ต้องบอกจำนวน "ชิ้น" ควบคู่เสมอ
-              ไม่งั้นอ่านว่า "187 รายการ" แล้วเข้าใจว่าคลังมีของแค่ 187 ชิ้น (8 ก.ย. 69) */}
-          <p className="text-xs text-gray-500 mt-0.5">
-            {data.summary
-              ? <>
-                  <b>{data.summary.pieces.toLocaleString('th-TH')} ชิ้น</b>
-                  {' '}จาก {data.total.toLocaleString('th-TH')} รุ่น ·
-                  {' '}ว่างให้ยืม {data.summary.available.toLocaleString('th-TH')} ชิ้น
-                  {(search || filterCategory || filterType || filterStatus) && ' (ตามตัวกรองปัจจุบัน)'}
-                </>
-              : <>ทั้งหมด {data.total.toLocaleString('th-TH')} รุ่น</>}
-          </p>
-          {data.summary?.by_type?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-1.5">
-              {data.summary.by_type.map((t) => (
-                <span key={t.item_type}
-                  className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600">
-                  {TYPE_LABEL[t.item_type] ?? t.item_type} {t.pieces.toLocaleString('th-TH')} ชิ้น
-                  <span className="text-gray-400"> ({t.groups} รุ่น · ว่าง {t.available.toLocaleString('th-TH')})</span>
-                </span>
-              ))}
-            </div>
-          )}
-          {/* สรุปคุณภาพ (เฟส 10) — นับจากรุ่นที่แสดงอยู่ในหน้านี้เท่านั้น (การ์ดยุบกลุ่มเห็นแค่หน่วยตัวแทน)
-              ตัวเลขทั้งระบบดูที่ Dashboard ซึ่งคำนวณจากทุกหน่วยจริง */}
-          {data.items?.some((c) => c.quality_tracked) && (
-            <div className="flex flex-wrap gap-1.5 mt-1.5">
-              {data.items.some((c) => c.quality_needs_inspection) && (
-                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs text-rose-700">
-                  ควรตรวจสภาพ {data.items.filter((c) => c.quality_needs_inspection).length} รุ่น (ในหน้านี้)
-                </span>
-              )}
-              {data.items.some((c) => c.quality_tracked && c.current_quality == null) && (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs text-amber-700">
-                  ยังไม่ประเมิน {data.items.filter((c) => c.quality_tracked && c.current_quality == null).length} รุ่น (ในหน้านี้)
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => setShowDocs((v) => !v)}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
-            เอกสารคลัง
-          </button>
-          <button onClick={() => setShowCats(true)}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">
-            จัดการหมวดหมู่
-          </button>
-          <button onClick={() => setShowImport(true)}
-            className="rounded-lg border border-primary-300 px-4 py-2 text-sm font-medium text-primary-700 hover:bg-primary-50">
-            นำเข้าจากไฟล์ทะเบียน
-          </button>
-          <button onClick={exportCsv} disabled={exporting || data.total === 0}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-            {exporting ? 'กำลังสร้างไฟล์…' : 'ส่งออก CSV'}
-          </button>
+    <div className="px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold text-gray-900">จัดการอุปกรณ์</h1>
+        <div className="flex gap-2">
+          <Menu label="เครื่องมือคลัง ▾" items={[
+            { label: 'นำเข้าจากไฟล์ทะเบียน', onClick: () => setShowImport(true) },
+            { label: exporting ? 'กำลังสร้างไฟล์ CSV…' : 'ส่งออก CSV', onClick: () => { if (!exporting && data.total) exportCsv() } },
+            '-',
+            { label: 'เอกสารคลัง (ร่างเข้า / ร่างออก)', onClick: () => setShowDocs((v) => !v) },
+            '-',
+            { label: 'จัดการหมวดหมู่', onClick: () => setShowCats(true) },
+          ]} buttonClassName="h-10 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50" />
           <button onClick={() => setModal('create')}
-            className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
+            className="h-10 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">
             + เพิ่มอุปกรณ์
           </button>
         </div>
@@ -1388,7 +1331,10 @@ export default function EquipmentManagePage() {
 
       {showDocs && (
         <div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
-          <h2 className="mb-1 text-sm font-bold text-gray-700">เอกสารคลัง (ร่างเข้า / ร่างออก)</h2>
+          <div className="mb-1 flex items-start justify-between gap-2">
+            <h2 className="text-sm font-bold text-gray-700">เอกสารคลัง (ร่างเข้า / ร่างออก)</h2>
+            <button onClick={() => setShowDocs(false)} aria-label="ปิด" className="text-gray-400 hover:text-gray-600">✕</button>
+          </div>
           <p className="mb-3 text-xs text-gray-500">ออกใบรับเข้าคลัง/ใบปลดระวางเป็น PDF ตามช่วงวันที่ที่นำเข้า/ปลดระวาง</p>
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-xs text-gray-600">
@@ -1424,259 +1370,165 @@ export default function EquipmentManagePage() {
         </div>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-3 mb-4">
+      {/* การ์ดประเภท = ตัวกรองประเภท · ตัวเลขเป็น "ชิ้น" เสมอ (รายการยุบรุ่น จำนวนแถวไม่ใช่จำนวนของจริง — 8 ก.ย. 69) */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        {typeTiles.map(([key, label, pieces, available, groups]) => (
+          <button key={key || 'all'} type="button" onClick={() => { setFilterType(key); setPage(1) }}
+            className={`rounded-xl border bg-white px-4 py-2.5 text-left hover:bg-gray-50 ${filterType === key ? 'border-primary-600 ring-1 ring-primary-600' : 'border-gray-200'}`}>
+            <p className="text-sm text-gray-500">{label}</p>
+            <p className="text-xl font-semibold tabular-nums text-gray-900">
+              {pieces.toLocaleString('th-TH')} <span className="text-sm font-normal text-gray-500">ชิ้น · ว่าง {available.toLocaleString('th-TH')}</span>
+            </p>
+            <p className="text-xs text-gray-400">{groups.toLocaleString('th-TH')} รุ่น</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="mb-2 grid grid-cols-2 gap-2 lg:flex">
         <SearchSuggestInput value={search} onChange={(v) => { setSearch(v); setPage(1) }}
-          placeholder="ค้นหาชื่อ (ไทย/อังกฤษ) รหัส เลขครุภัณฑ์ หรือห้อง…" className="flex-1 min-w-0" />
-        <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
-          className="w-full sm:w-44 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
-          <option value="">ทุกหมวดหมู่</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select value={filterLocation} onChange={(e) => { setFilterLocation(e.target.value); setPage(1) }}
-          className="w-full sm:w-44 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+          placeholder="ค้นหาชื่อ (ไทย/อังกฤษ) รหัส เลขครุภัณฑ์ หรือห้อง…" className="col-span-2 min-w-0 lg:flex-1" />
+        <select value={filterLocation} onChange={(e) => { setFilterLocation(e.target.value); setPage(1) }} className={`${selectCls} lg:w-44`} aria-label="ห้อง">
           <option value="">ทุกห้อง</option>
           {locations.map((l) => <option key={l.location} value={l.location}>{l.location} ({l.count})</option>)}
         </select>
-        <select value={filterType} onChange={(e) => { setFilterType(e.target.value); setPage(1) }}
-          className="w-full sm:w-40 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
-          <option value="">ทุกประเภท</option>
-          <option value="durable">ครุภัณฑ์</option>
-          <option value="material">วัสดุใช้ซ้ำ</option>
-          <option value="consumable">วัสดุสิ้นเปลือง</option>
+        <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }} className={`${selectCls} lg:w-48`} aria-label="หมวดหมู่">
+          <option value="">ทุกหมวดหมู่</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1) }}
-          className="w-full sm:w-40 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+        <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1) }} className={`${selectCls} col-span-2 lg:w-44`} aria-label="สถานะ">
           <option value="">ทุกสถานะ</option>
           <option value="available">พร้อมให้ยืม</option>
           <option value="unavailable">ไม่อนุญาตให้ยืม</option>
           <option value="damaged">เสียหาย</option>
           <option value="under_repair">ซ่อมอยู่</option>
           <option value="retired">ปลดระวาง</option>
-          {/* 2 ตัวนี้ derive จากเกณฑ์/ตารางอื่น ไม่ใช่ equipment.status ตรงๆ (ดู equipment_service._apply_status_filter)
-              เดิมดูได้แค่กดเข้ามาจาก dashboard เฉยๆ ไม่มี filter ให้กรองต่อ */}
+          {/* derive จากเกณฑ์/ตารางอื่น ไม่ใช่ equipment.status ตรงๆ (ดู equipment_service._apply_status_filter) */}
           <option value="low_stock">สต็อกต่ำ</option>
           <option value="borrowed">ถูกยืมอยู่</option>
-          <option value="no_price">⚠ ยังไม่มีราคา</option>
-          <option value="no_acquired_at">⚠ ยังไม่มีวันที่ได้มา</option>
+          <option value="no_image">ยังไม่มีรูป</option>
+          <option value="no_price">ยังไม่มีราคา</option>
+          <option value="no_acquired_at">ยังไม่มีวันที่ได้มา</option>
         </select>
       </div>
 
+      {/* ชิปทางลัด — ไล่เติมข้อมูลที่ขาดได้ทีละกอง · กดซ้ำ = เอาตัวกรองออก */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-gray-500">ทางลัด:</span>
+        {quickChips.map(([key, label, count, warn]) => (
+          (count === null || count > 0) && (
+            <button key={key} type="button" onClick={() => { setFilterStatus(filterStatus === key ? '' : key); setPage(1) }}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm ${filterStatus === key
+                ? 'border-primary-600 bg-primary-600 text-white'
+                : warn ? 'border-st-wait/30 bg-st-wait-bg text-st-wait' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}>
+              {count != null && <b className="font-semibold tabular-nums">{count.toLocaleString('th-TH')}</b>}
+              {count != null ? `รุ่น${label}` : label}
+              {filterStatus === key && <span aria-hidden="true">✕</span>}
+            </button>
+          )
+        ))}
+      </div>
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(26rem,32rem)]">
+        <div className="min-w-0">
+          {loading && !data.items.length ? (
+            <EmptyState>กำลังโหลด…</EmptyState>
+          ) : (
+            <div className={`overflow-hidden rounded-xl border border-gray-200 bg-white ${loading ? 'opacity-60' : ''}`}>
+              <ul className="divide-y divide-gray-100">
+                {data.items.map((eq) => {
+                  const grouped = eq.unit_count > 1
+                  const members = inRoom(memberCache[eq.id])
+                  const checked = grouped ? Boolean(members?.length) && members.every((m) => selected.has(m.id)) : selected.has(eq.id)
+                  const total = eq.quantity_total || 1
+                  const pct = (n) => `${Math.min(100, (n / total) * 100)}%`
+                  const flags = [
+                    eq.broken_count > 0 && ['bad', `ชำรุด/ซ่อม ${eq.broken_count}`],
+                    eq.status === 'retired' && ['off', 'ปลดระวาง'],
+                    !eq.is_borrowable && eq.status !== 'retired' && ['off', 'ของประจำห้อง'],
+                    eq.quality_needs_inspection && ['bad', 'ควรตรวจสภาพ'],
+                    eq.unit_value == null && ['wait', 'ยังไม่มีราคา'],
+                    !eq.acquired_at && ['wait', 'ไม่มีวันที่ได้มา'],
+                  ].filter(Boolean)
+                  return (
+                    <li key={eq.id} onClick={() => setPanelId(eq.id)}
+                      className={`grid cursor-pointer grid-cols-[20px_56px_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 sm:grid-cols-[20px_64px_minmax(0,1fr)_9.5rem] sm:px-4 ${panelId === eq.id ? 'bg-primary-50 shadow-[inset_3px_0_0_theme(colors.primary.600)]' : 'hover:bg-gray-50'}`}>
+                      <input type="checkbox" checked={checked} onClick={(e) => e.stopPropagation()} aria-label={`เลือก ${eq.name}`}
+                        onChange={() => (grouped ? toggleSelectGroup(eq) : toggleSelect(eq.id))} />
+                      <EquipmentImage url={eq.image_url} className="h-14 w-14 sm:h-16 sm:w-16" />
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-gray-900">{eq.name}</p>
+                        <p className="truncate text-sm text-gray-500">
+                          {[eq.code, (eq.categories ?? []).map((c) => c.name).join(', '), TYPE_LABEL[eq.item_type], grouped && `${eq.unit_count} หน่วย`].filter(Boolean).join(' · ')}
+                        </p>
+                        {eq.locations?.length > 1 && (
+                          <p className="truncate text-xs text-gray-400"><LocationIcon /> {eq.locations.map((l) => `${l.location} (${l.count})`).join(' · ')}</p>
+                        )}
+                        {flags.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {flags.map(([tone, label]) => <span key={label} className={`rounded-full px-2 text-xs ${FLAG_TONE[tone]}`}>{label}</span>)}
+                          </div>
+                        )}
+                        <p className="mt-1 text-sm text-gray-700 sm:hidden">ว่าง <b className="tabular-nums">{eq.quantity_available}</b> / {eq.quantity_total} {eq.unit ?? ''}</p>
+                      </div>
+                      <div className="hidden sm:block">
+                        <p className="text-sm text-gray-700">ว่าง <b className="font-semibold tabular-nums text-gray-900">{eq.quantity_available}</b> / {eq.quantity_total} {eq.unit ?? ''}</p>
+                        <div className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-gray-200"
+                          title={`ว่าง ${eq.quantity_available} · ถูกยืม ${eq.borrowed_count ?? 0} · ชำรุด/ซ่อม ${eq.broken_count ?? 0}`}>
+                          <i className="bg-st-ok" style={{ width: pct(eq.quantity_available) }} />
+                          <i className="bg-st-info" style={{ width: pct(eq.borrowed_count ?? 0) }} />
+                          <i className="bg-st-bad" style={{ width: pct(eq.broken_count ?? 0) }} />
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+              {data.items.length === 0 && (search
+                ? <DidYouMean query={search} onPick={(v) => { setSearch(v); setPage(1) }} className="py-10" />
+                : <EmptyState className="py-10">ไม่พบอุปกรณ์</EmptyState>)}
+            </div>
+          )}
+          <Pagination page={page} total={data.total} pageSize={15} onChange={setPage} />
+        </div>
+
+        {/* จอกว้าง = แผงขวาติดจอ · มือถือ = เปิดเต็มจอทับรายการ */}
+        {panelEq ? (
+          <div className="fixed inset-0 z-40 overflow-y-auto bg-white lg:sticky lg:inset-auto lg:top-4 lg:z-auto lg:max-h-[calc(100vh-2rem)] lg:rounded-xl lg:bg-transparent">
+            <EquipmentPanel eq={panelEq} reloadKey={panelReload} inRoom={inRoom} selected={selected}
+              onSelect={selectMany} onClose={() => setPanelId(null)} act={act} />
+          </div>
+        ) : (
+          <div className="hidden rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 lg:block">
+            กดรายการทางซ้ายเพื่อดูรายละเอียด รายหน่วย และผู้ยืม
+          </div>
+        )}
+      </div>
+
       {selected.size > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-primary-200 bg-primary-50 px-4 py-2.5">
-          <span className="text-sm font-medium text-primary-800">เลือกอยู่ {selected.size} รายการ</span>
-          <button onClick={() => setShowBulkEdit(true)}
-            className="rounded-lg border border-primary-300 bg-white px-3 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100">
+        <div className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-primary-900 px-4 py-2.5 text-white shadow-lg">
+          <span className="mr-1 text-sm font-semibold">เลือกอยู่ {selected.size} รายการ</span>
+          <button onClick={() => setShowBulkEdit(true)} className="h-8 rounded-lg bg-white px-3 text-sm font-medium text-primary-800 hover:bg-primary-50">
             แก้ไขหลายรายการ
           </button>
-          <button onClick={() => setBulkAdjustStock(true)}
-            className="rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50">
+          <button onClick={() => setBulkAdjustStock(true)} className="h-8 rounded-lg bg-white/10 px-3 text-sm font-medium hover:bg-white/20">
             ปรับยอดคงเหลือ
           </button>
-          <button onClick={bulkRetireSelected}
-            className="rounded-lg border border-orange-300 bg-white px-3 py-1 text-xs font-medium text-orange-600 hover:bg-orange-50">
-            ปลดระวางที่เลือก ({selected.size})
+          <button onClick={bulkRetireSelected} className="h-8 rounded-lg bg-white/10 px-3 text-sm font-medium hover:bg-white/20">
+            ปลดระวาง
           </button>
-          <button onClick={bulkDeleteSelected}
-            className="rounded-lg bg-red-600 px-3 py-1 text-xs font-semibold text-white hover:bg-red-700">
-            ลบถาวรที่เลือก ({selected.size})
+          <button onClick={bulkDeleteSelected} className="h-8 rounded-lg bg-red-600 px-3 text-sm font-semibold hover:bg-red-700">
+            ลบถาวร
           </button>
-          <button onClick={() => setSelected(new Set())} className="text-xs text-gray-400 hover:underline">ยกเลิกการเลือก</button>
+          <button onClick={() => setSelected(new Set())} className="ml-auto text-sm text-white/80 hover:underline">ยกเลิกการเลือก</button>
         </div>
       )}
-
-      {loading ? (
-        <EmptyState>กำลังโหลด…</EmptyState>
-      ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-          {/* ตัวอักษรคอม 16–17px ทำให้ 11 คอลัมน์บีบจนชื่อขึ้น 5 บรรทัด — ล็อกความกว้างขั้นต่ำชื่อ/หมวด + ปุ่มท้ายแถวไม่ตัดบรรทัด ที่เหลือบีบได้ */}
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                {['', 'รูป', 'รหัส', 'ชื่อ', 'หมวดหมู่', 'ประเภท', 'คงเหลือ', 'อายุ', 'มูลค่า (ทุน/บัญชี)', 'สถานะ', ''].map((h, i) => (
-                  <th key={i} className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {data.items.map((eq) => {
-                const grouped = eq.unit_count > 1
-                const members = inRoom(memberCache[eq.id])   // ใช้ cache ไม่ใช่ expanded — ยุบกลุ่มแล้วติ๊กต้องไม่หาย
-                return (
-                  <Fragment key={eq.id}>
-                    <tr className="hover:bg-gray-50">
-                      <td className="px-4 py-2">
-                        <input type="checkbox"
-                          checked={grouped ? Boolean(members?.length) && members.every((m) => selected.has(m.id)) : selected.has(eq.id)}
-                          onChange={() => (grouped ? toggleSelectGroup(eq) : toggleSelect(eq.id))} />
-                      </td>
-                      <td className="px-4 py-2">
-                        {eq.image_url
-                          ? <img src={imageSrc(eq.image_url)} alt="" className="w-10 h-10 rounded object-cover border border-gray-200" />
-                          : <div title="ยังไม่มีรูป — ควรเพิ่มรูปให้ครบ"
-                                 className="w-10 h-10 rounded bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-400">🖼</div>}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-gray-500">
-                        {eq.code}
-                        {(!grouped || eq.unit_count === 1) && eq.asset_number && <span className="block whitespace-nowrap text-[10px] text-gray-400">ครุภัณฑ์ {eq.asset_number}</span>}
-                      </td>
-                      <td className="min-w-[12rem] px-4 py-2.5 font-medium text-gray-800">
-                        {eq.name}
-                        {(!grouped || eq.unit_count === 1) && eq.asset_name && eq.asset_name !== eq.name && <span className="block text-[11px] font-normal text-gray-400">ทะเบียน: {eq.asset_name}</span>}
-                        {grouped && (
-                          <button onClick={() => toggleExpand(eq.id)} className="ml-2 text-xs font-normal text-primary-600 hover:underline">
-                            {expanded[eq.id] ? 'ซ่อนรายหน่วย ▲' : `${eq.unit_count} หน่วย ▾`}
-                          </button>
-                        )}
-                        {/* กระจายอยู่มากกว่า 1 สถานที่ (เช่นแยกเป็นรายชิ้นแล้วย้ายบางชิ้น) — โชว์สรุปแยกตามสถานที่ */}
-                        {eq.locations && eq.locations.length > 1 && (
-                          <div className="mt-0.5 text-xs font-normal text-gray-400">
-                            <LocationIcon /> {eq.locations.map((l) => `${l.location} (${l.count})`).join(' · ')}
-                          </div>
-                        )}
-                      </td>
-                      <td className="min-w-[8rem] px-4 py-2.5 text-gray-500 text-xs">{(eq.categories ?? []).map((c) => c.name).join(', ') || '—'}</td>
-                      <td className="whitespace-nowrap px-4 py-2.5 text-gray-500">{TYPE_LABEL[eq.item_type] ?? eq.item_type}</td>
-                      <td className="px-4 py-2.5 text-gray-600">{eq.quantity_available}/{eq.quantity_total} {eq.unit ?? ''}</td>
-                      {/* การ์ดกลุ่มโชว์ค่าของหน่วยตัวแทน — หน่วยในกลุ่มอาจซื้อคนละล็อตคนละราคา กางดูรายหน่วยได้ */}
-                      <td className="px-4 py-2.5 text-gray-500 text-xs whitespace-nowrap">{formatAge(eq.acquired_at)}</td>
-                      <td className="px-4 py-2.5 text-xs whitespace-nowrap">
-                        {eq.unit_value == null
-                          ? <span className="text-rose-500">ยังไม่มีราคา</span>
-                          : <span className="text-gray-600">{formatMoney(eq.unit_value)} / {formatMoney(eq.book_value)}</span>}
-                      </td>
-                      {/* การ์ดกลุ่มหลายหน่วย (grouped) สถานะ "available" มาจาก backend แปลว่ามีหน่วยว่างอย่างน้อย 1 ชิ้นอยู่แล้ว
-                          (ดู _build_group_response) ไม่ derive ซ้ำตรงนี้ — derive เฉพาะแถวเดี่ยว 1 หน่วยที่ค่า quantity เป็นของหน่วยนั้นจริง */}
-                      <td className="px-4 py-2.5">
-                        <StatusBadge status={grouped ? eq.status : unitDisplayStatus(eq)} isBorrowable={eq.is_borrowable} />
-                        {!grouped && <QualityBadge eq={eq} />}
-                        {/* โชว์ผู้ยืมทุกคนที่ถืออยู่พร้อมกันได้ (holders มาจาก get_holders_map ที่คืนได้หลายคน
-                            ต่อแถวเสมอ) — ไม่ gate ด้วย item_type: consumable ยืมพร้อมกันได้หลายคนคนละจำนวน
-                            อยู่แล้ว แต่ material ที่ยังไม่แยกเป็นรายชิ้น (quantity_total > 1 อยู่แถวเดียว) ก็มี
-                            หลายคนถือพร้อมกันได้เหมือนกัน ส่วน durable/หน่วยเดี่ยว holders จะมีแค่ 0-1 รายการ
-                            พอดีอยู่แล้ว โค้ดเดียวจึงครอบคลุมทุกกรณีโดยไม่ต้องมี path เดี่ยวแยกอีก */}
-                        {!grouped && eq.holders?.length > 0 && (
-                          <div className="font-normal text-gray-400 text-xs">
-                            {eq.holders.map((h, i) => {
-                              // เกินกำหนดกี่วัน — แอดมินต้องเห็นตรงรายการอุปกรณ์เลยว่า "ชิ้นนี้ค้างอยู่ที่ใครและช้าแค่ไหน"
-                              // ไม่ใช่ต้องไปไล่หาในหน้าประวัติการยืม (8 ก.ย. 69)
-                              const late = h.due_date
-                                ? daysSinceTH(h.due_date)
-                                : 0
-                              return (
-                                <div key={i}>
-                                  {h.holder_name}{h.student_number ? ` (${h.student_number})` : ''} ×{h.quantity}
-                                  {late > 0 ? (
-                                    <span className="ml-1 font-medium text-red-600">· เกินกำหนด {late} วัน</span>
-                                  ) : h.due_date && (
-                                    <span className="ml-1">· คืน {formatDate(h.due_date)}</span>
-                                  )}
-                                </div>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </td>
-                      <td className="min-w-[12rem] whitespace-nowrap px-4 py-2.5">
-                        {grouped ? (
-                          <div className="flex gap-3">
-                            <button onClick={() => toggleExpand(eq.id)} className="text-xs text-primary-600 hover:underline">
-                              {expanded[eq.id] ? 'ปิด' : 'ดูรายหน่วย'}
-                            </button>
-                            <button onClick={() => setRestock({ id: eq.id, name: eq.name })} className="text-xs text-emerald-600 hover:underline">+ เพิ่มจำนวน</button>
-                          </div>
-                        ) : (
-                          <div className="flex max-w-[17rem] flex-wrap gap-x-3 gap-y-1">
-                            <button onClick={() => setInfoId(eq.id)} className="text-xs text-primary-600 hover:underline">รายละเอียด</button>
-                            <button onClick={() => setModal(eq)} className="text-xs text-primary-600 hover:underline">แก้ไข</button>
-                            <button onClick={() => setQrTarget({ id: eq.id, name: eq.name })} className="text-xs text-gray-500 hover:underline">QR</button>
-                            <button onClick={() => setHistoryTarget({ id: eq.id, name: eq.name, code: eq.code })} className="text-xs text-gray-500 hover:underline">ประวัติ</button>
-                            <button onClick={() => setRestock({ id: eq.id, name: eq.name })} className="text-xs text-emerald-600 hover:underline">+ เพิ่มจำนวน</button>
-                            <button onClick={() => setAdjustTarget({ id: eq.id, name: eq.name, available: eq.quantity_available, total: eq.quantity_total })} className="text-xs text-rose-600 hover:underline">ปรับยอดคงเหลือ</button>
-                            {eq.item_type === 'material' && eq.unit_count === 1 && eq.quantity_total > 1 && eq.status !== 'retired' && (
-                              <span className="inline-flex items-center gap-1">
-                                <button onClick={() => splitUnits(eq.id, eq.name, eq.quantity_total)} className="text-xs text-primary-600 hover:underline">แยกเป็นรายชิ้น</button>
-                                <Tooltip text={'แยกของที่เก็บเป็นแถวเดียวจำนวนรวม ให้เป็นรายชิ้น คนละรหัส — ทำแล้วยืมหลายชิ้นพร้อมกันจะแยกรายการให้อัตโนมัติ และแก้สถานที่เก็บทีละชิ้นได้ (ย้อนกลับไม่ได้)'} />
-                              </span>
-                            )}
-                            {eq.status !== 'retired' && (
-                              <button onClick={() => retire(eq.id, eq.name)} className="text-xs text-orange-500 hover:underline">ปลดระวาง</button>
-                            )}
-                            {eq.status === 'retired' && (
-                              <button onClick={() => deletePermanent(eq.id, eq.name)} className="text-xs text-red-600 hover:underline font-medium">ลบถาวร</button>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-
-                    {grouped && inRoom(expanded[eq.id])?.map((u) => (
-                      <tr key={u.id} className="bg-gray-50/60">
-                        <td className="px-4 py-1.5">
-                          <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggleSelect(u.id)} />
-                        </td>
-                        <td className="px-4 py-1.5" />
-                        <td className="px-4 py-1.5 pl-8 font-mono text-xs text-gray-500">
-                          {u.code}
-                          {u.asset_number && <span className="block text-[10px] text-gray-400">ครุภัณฑ์ {u.asset_number}</span>}
-                        </td>
-                        <td className="px-4 py-1.5 text-xs text-gray-400" colSpan={3}>
-                          <LocationIcon /> {formatPlace(u.location, u.location_detail) || 'ไม่ระบุสถานที่'}
-                          {u.serial_number && <span className="ml-2">· SN: {u.serial_number}</span>}
-                          {u.asset_name && u.asset_name !== eq.name && <span className="block">ทะเบียน: {u.asset_name}</span>}
-                        </td>
-                        <td className="px-4 py-1.5 text-xs text-gray-500">{u.quantity_available}/{u.quantity_total}</td>
-                        {/* หน่วยในกลุ่มเดียวกันซื้อคนละล็อตคนละราคาได้ — ต้องเห็นอายุ/มูลค่าแยกรายหน่วย */}
-                        <td className="px-4 py-1.5 text-xs text-gray-400 whitespace-nowrap">{formatAge(u.acquired_at)}</td>
-                        <td className="px-4 py-1.5 text-xs whitespace-nowrap">
-                          {u.unit_value == null
-                            ? <span className="text-rose-500">ยังไม่มีราคา</span>
-                            : <span className="text-gray-400">{formatMoney(u.unit_value)} / {formatMoney(u.book_value)}</span>}
-                        </td>
-                        <td className="px-4 py-1.5">
-                          <StatusBadge status={unitDisplayStatus(u)} isBorrowable={u.is_borrowable} />
-                          <QualityBadge eq={u} />
-                          {u.holder && (
-                            <div className="font-normal text-gray-400">
-                              {u.holder.holder_name}{u.holder.student_number ? ` (${u.holder.student_number})` : ''}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-4 py-1.5">
-                          <div className="flex gap-3">
-                            <button onClick={() => setInfoId(u.id)} className="text-xs text-primary-600 hover:underline">รายละเอียด</button>
-                            <button onClick={() => editMember(u.id)} className="text-xs text-primary-600 hover:underline">แก้ไข</button>
-                            <button onClick={() => setQrTarget({ id: u.id, name: eq.name })} className="text-xs text-gray-500 hover:underline">QR</button>
-                            <button onClick={() => setHistoryTarget({ id: u.id, name: eq.name, code: u.code })} className="text-xs text-gray-500 hover:underline">ประวัติ</button>
-                            <button onClick={() => setAdjustTarget({ id: u.id, name: eq.name, available: u.quantity_available, total: u.quantity_total, groupId: eq.id })} className="text-xs text-rose-600 hover:underline">ปรับยอดคงเหลือ</button>
-                            {u.status !== 'retired' && (
-                              <button onClick={() => retire(u.id, eq.name, eq.id)} className="text-xs text-orange-500 hover:underline">ปลดระวาง</button>
-                            )}
-                            {u.status === 'retired' && (
-                              <button onClick={() => deletePermanent(u.id, eq.name, eq.id)} className="text-xs text-red-600 hover:underline font-medium">ลบถาวร</button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                )
-              })}
-            </tbody>
-          </table>
-          {data.items.length === 0 && (search
-            ? <DidYouMean query={search} onPick={(v) => { setSearch(v); setPage(1) }} className="py-10" />
-            : <EmptyState className="py-10">ไม่พบอุปกรณ์</EmptyState>)}
-        </div>
-      )}
-
-      <Pagination page={page} total={data.total} pageSize={15} onChange={setPage} />
 
       {modal && (
         <EquipmentModal
           initial={modal === 'create' ? null : modal}
           categories={categories}
           onClose={() => setModal(null)}
-          onSave={() => { setModal(null); load(); Object.keys(expanded).forEach(refreshExpanded) }}
+          onSave={() => { setModal(null); load(); refreshPanel() }}
         />
       )}
 
@@ -1699,7 +1551,7 @@ export default function EquipmentManagePage() {
             await equipmentApi.restock(restock.id, count)
             setRestock(null)
             load()
-            Object.keys(expanded).forEach(refreshExpanded)
+            refreshPanel()
           }}
         />
       )}
@@ -1716,7 +1568,7 @@ export default function EquipmentManagePage() {
             const groupId = adjustTarget.groupId
             setAdjustTarget(null)
             load()
-            if (groupId) refreshExpanded(groupId)
+            refreshPanel()
           }}
         />
       )}
@@ -1735,7 +1587,7 @@ export default function EquipmentManagePage() {
               setBulkResult({ title: 'ผลการปรับยอดคงเหลือหลายรายการ', succeeded: result.updated.map((u) => u.id), failed: result.failed })
             }
             load()
-            Object.keys(expanded).forEach(refreshExpanded)
+            refreshPanel()
           }}
         />
       )}
@@ -1767,7 +1619,7 @@ export default function EquipmentManagePage() {
               setBulkResult({ title: 'ผลการแก้ไขหลายรายการ', succeeded: result.updated.map((u) => u.id), failed: result.failed })
             }
             load()
-            Object.keys(expanded).forEach(refreshExpanded)
+            refreshPanel()
           }}
         />
       )}
