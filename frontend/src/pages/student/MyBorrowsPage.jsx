@@ -168,7 +168,7 @@ export default function MyBorrowsPage() {
         <select value={filterStatus} onChange={(e) => { setFilterStatus(e.target.value); setPage(1) }}
           className="w-full min-w-0 sm:w-40 rounded-lg border border-gray-300 px-2 py-2 text-sm bg-white sm:px-3 focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">ทุกสถานะ</option>
-          {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries({ ...STATUS_LABEL, approved: 'ยังไม่คืน (อนุมัติแล้ว)' }).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
         <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
           className="w-full min-w-0 sm:w-44 rounded-lg border border-gray-300 px-2 py-2 text-sm bg-white sm:px-3 focus:outline-none focus:ring-2 focus:ring-primary-500">

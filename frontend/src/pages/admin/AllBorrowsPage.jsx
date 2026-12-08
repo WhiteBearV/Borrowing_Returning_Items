@@ -177,7 +177,7 @@ export default function AllBorrowsPage() {
           className="w-full min-w-0 sm:w-48 shrink-0 rounded-lg border border-gray-300 px-2 py-2 sm:px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
         >
           <option value="">ทุกสถานะ</option>
-          {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries({ ...STATUS_LABEL, approved: 'ยังไม่คืน (อนุมัติแล้ว)' }).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           <option value="overdue">เกินกำหนด</option>
         </select>
         <select value={filterCategory} onChange={(e) => { setFilterCategory(e.target.value); setPage(1) }}
