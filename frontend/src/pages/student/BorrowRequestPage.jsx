@@ -181,7 +181,7 @@ export default function BorrowRequestPage() {
         <button onClick={() => navigate(-1)} className="mb-6 text-sm text-gray-500 hover:text-gray-700 hover:underline">
           ← ย้อนกลับ
         </button>
-        <p className="text-gray-400 mb-4">ตะกร้าว่างเปล่า</p>
+        <p className="text-gray-400 mb-4">ยังไม่มีของในตะกร้า</p>
         <Link to="/equipment" className="text-primary-600 hover:underline text-sm font-medium">
           ← เลือกอุปกรณ์
         </Link>
@@ -216,7 +216,7 @@ export default function BorrowRequestPage() {
           <div>
             <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-2">
               วัตถุประสงค์การยืม <span className="text-red-500">*</span>
-              <Tooltip text="เลือกหัวข้อสำเร็จรูปเพื่อเติมวันที่คาดว่าจะคืนให้อัตโนมัติ — แก้วันเองได้ก่อนกดส่ง" side="top" />
+              <Tooltip text="เลือกหัวข้อแล้วระบบจะเติมวันคืนให้ แก้วันเองได้ก่อนกดส่ง" side="top" />
             </label>
             <select
               value={activePreset ? activePreset.label : (customPurpose || purpose ? OTHER_PURPOSE : '')}
@@ -248,7 +248,7 @@ export default function BorrowRequestPage() {
           <div>
             <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
               วันที่คาดว่าจะคืน <span className="text-red-500">*</span>
-              <Tooltip text={'วันที่นี้จะกลายเป็นวันครบกำหนดคืนจริงทันทีที่แอดมินอนุมัติคำขอ — เลือกให้ตรงกับที่ตั้งใจใช้งานจริง'} side="top" />
+              <Tooltip text={'พอเจ้าหน้าที่อนุมัติ วันนี้จะเป็นวันครบกำหนดคืน เลือกวันที่คิดว่าจะใช้เสร็จจริง'} side="top" />
             </label>
             <DateInput
               type="date"
@@ -268,7 +268,7 @@ export default function BorrowRequestPage() {
                   className="rounded border-gray-300"
                 />
                 กำหนดวันคืนแยกรายชิ้น
-                <Tooltip text="ของแต่ละชิ้นไม่จำเป็นต้องคืนพร้อมกัน — ติ๊กแล้วเลือกวันคืนของแต่ละรายการได้เอง (ไม่เลือก = ใช้วันด้านบน)" side="top" />
+                <Tooltip text="ของแต่ละชิ้นคืนคนละวันได้ ติ๊กแล้วเลือกวันคืนของแต่ละรายการ ชิ้นที่ไม่ได้เลือกวันจะใช้วันด้านบน" side="top" />
               </label>
             )}
           </div>

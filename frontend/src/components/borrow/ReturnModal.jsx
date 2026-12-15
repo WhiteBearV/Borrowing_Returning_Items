@@ -81,7 +81,7 @@ export function ReturnModal({ item, req, requestId, onClose, onDone }) {
       return
     }
     if (needPhoto && photos.length === 0) {
-      setError('กรุณาถ่าย/แนบรูปหลักฐานอย่างน้อย 1 รูป')
+      setError('ถ่ายหรือแนบรูปหลักฐานอย่างน้อย 1 รูป')
       return
     }
     setLoading(true)
@@ -122,7 +122,7 @@ export function ReturnModal({ item, req, requestId, onClose, onDone }) {
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
             {qtyValid && qty < item.quantity && (
               <p className="mt-1 text-xs text-gray-500">
-                ที่เหลือ {item.quantity - qty} {item.equipment_unit ?? 'ชิ้น'} ยังค้างในรายการนี้ — กดรับคืนซ้ำได้ (เช่น สภาพอื่น หรือคืนวันหลัง)
+                อีก {item.quantity - qty} {item.equipment_unit ?? 'ชิ้น'} ยังค้างอยู่ในรายการนี้ กดรับคืนอีกรอบได้ ถ้าสภาพต่างกันหรือมาคืนวันหลัง
               </p>
             )}
           </div>
@@ -177,7 +177,7 @@ export function ReturnModal({ item, req, requestId, onClose, onDone }) {
             <p className="text-xs text-amber-700 leading-relaxed">
               {fine.daysLate > 0
                 ? `ล่าช้า ${fine.daysLate} วัน × ${fineMoney(fine.rate)} บาท = ${fineMoney(fine.lateAmount)} บาท`
-                : 'ไม่มีค่าปรับล่าช้า (คืนภายในกำหนด)'}
+                : 'คืนภายในกำหนด ไม่มีค่าปรับล่าช้า'}
               {fine.grace > 0 && ` · ผ่อนผัน ${fine.grace} วัน`}
               {fine.cap > 0 && ` · เพดาน ${fineMoney(fine.cap)} บาท`}
               {fine.alreadyCharged > 0 && ` · หักที่คิดไปแล้วตอนคืนบางส่วน ${fineMoney(fine.alreadyCharged)} บาท`}
@@ -200,7 +200,7 @@ export function ReturnModal({ item, req, requestId, onClose, onDone }) {
                   className="mt-1 w-full rounded-lg border border-amber-300 px-2 py-1 text-sm bg-white" />
               </label>
             </div>
-            <p className="text-[11px] text-amber-600">เว้นว่าง = ใช้ยอดที่ระบบคิดให้ · ยกเว้นค่าปรับทำได้ที่หน้า "ค่าปรับ"</p>
+            <p className="text-[11px] text-amber-600">เว้นว่างไว้ระบบจะใช้ยอดที่คิดให้ ถ้าจะยกเว้นค่าปรับ ไปที่หน้า "ค่าปรับ"</p>
           </div>
         )}
         {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}

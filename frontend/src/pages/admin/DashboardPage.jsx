@@ -183,7 +183,7 @@ export default function DashboardPage() {
             <Row to="/admin/equipment" label="รวม" value={summary.equipment_counts.total.toLocaleString()} strong />
             <Link to="/admin/equipment?status=borrowed" className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-gray-50">
               <span className="flex items-center gap-1.5">ถูกยืมอยู่ตอนนี้
-                <span onClick={(e) => e.preventDefault()}><Tooltip text={'จำนวนอุปกรณ์ที่มีคำขอ "อนุมัติแล้ว" และยังไม่รับคืน — ต่างจากจำนวนคำขอ ซึ่งนับเป็นคำขอ 1 ใบ อาจมีของหลายชิ้น'} side="top" /></span>
+                <span onClick={(e) => e.preventDefault()}><Tooltip text={'นับเป็นชิ้น เฉพาะของในคำขอที่อนุมัติแล้วและยังไม่รับคืน คำขอ 1 ใบมีของได้หลายชิ้น ตัวเลขนี้จึงไม่เท่ากับจำนวนคำขอ'} side="top" /></span>
               </span>
               <span className="tabular-nums">{summary.equipment_borrowed_out} ชิ้น · {summary.active_borrows} คำขอ</span>
             </Link>

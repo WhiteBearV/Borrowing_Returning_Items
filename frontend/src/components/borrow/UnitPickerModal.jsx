@@ -38,7 +38,7 @@ export default function UnitPickerModal({ item, selectedId, studentId, studentYe
         <div>
           <h2 className="font-bold text-gray-800">เลือกหน่วยที่จะจ่าย</h2>
           <p className="text-sm text-gray-500">
-            {item.equipment_name} — หน่วยแนะนำอยู่บนสุด ที่เหลือเรียงจากถูกใช้น้อยสุด
+            {item.equipment_name}: หน่วยที่แนะนำอยู่บนสุด ที่เหลือเรียงจากตัวที่ถูกใช้น้อยที่สุด
             {studentYearLabel && <span className="text-gray-400"> · ผู้ยืม: {studentYearLabel}</span>}
           </p>
         </div>

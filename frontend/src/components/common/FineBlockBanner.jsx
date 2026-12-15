@@ -12,7 +12,7 @@ export default function FineBlockBanner() {
       <p className="font-semibold">บัญชีของคุณถูกระงับการยืมชั่วคราว</p>
       <p className="mt-1">
         มีค่าปรับค้างชำระ {fineMoney(user.unpaid_fine_total)} บาท (ถึงเกณฑ์ {fineMoney(user.fine_block_threshold)} บาท)
-        กรุณาไปพบเจ้าหน้าที่เพื่อชำระค่าปรับหรือขอยกเว้นค่าปรับ จึงจะยืมอุปกรณ์ได้อีกครั้ง
+        ไปพบเจ้าหน้าที่เพื่อชำระหรือขอยกเว้นค่าปรับก่อน แล้วจึงยืมได้อีกครั้ง
       </p>
     </div>
   )

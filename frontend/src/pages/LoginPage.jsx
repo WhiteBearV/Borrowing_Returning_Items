@@ -24,7 +24,7 @@ export default function LoginPage() {
     setResending(true)
     try {
       const res = await authApi.resendVerification(form.identifier, form.password, newEmail.trim())
-      setResendMsg(`ส่งลิงก์ยืนยันไปที่ ${res.email} แล้ว — เปิดอีเมลนั้นแล้วกดลิงก์ (ลิงก์เก่าใช้ไม่ได้แล้ว)`)
+      setResendMsg(`ส่งลิงก์ยืนยันไปที่ ${res.email} แล้ว เปิดอีเมลแล้วกดลิงก์ล่าสุด ลิงก์ที่ส่งไปก่อนหน้านี้ใช้ไม่ได้แล้ว`)
       setNewEmail('')
     } catch (err) {
       setResendMsg(err.response?.data?.detail ?? 'ส่งไม่สำเร็จ')
@@ -50,7 +50,7 @@ export default function LoginPage() {
       const detail = err.response?.data?.detail
       if (err.response?.status === 403 && String(err.response?.data?.detail_en).startsWith('Email not verified')) {
         setUnverified(true)
-        setError('ยังไม่ได้ยืนยันอีเมล — เปิดอีเมลที่ใช้สมัครแล้วกดลิงก์ยืนยัน')
+        setError('ยังไม่ได้ยืนยันอีเมล เปิดอีเมลที่ใช้สมัครแล้วกดลิงก์ยืนยันก่อน')
       } else {
         setError(detail ?? 'เข้าสู่ระบบไม่สำเร็จ')
       }
@@ -74,7 +74,7 @@ export default function LoginPage() {
         {unverified && (
           <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 space-y-2">
             <p className="font-medium">ไม่ได้รับอีเมล หรือพิมพ์อีเมลผิดตอนสมัคร?</p>
-            <p className="text-xs">ใส่อีเมลที่ถูกต้อง (เว้นว่าง = ส่งไปอีเมลเดิมอีกครั้ง) แล้วกดส่งลิงก์ใหม่</p>
+            <p className="text-xs">ใส่อีเมลที่ถูกต้องแล้วกด "ส่งลิงก์ยืนยันใหม่" ถ้าเว้นว่างไว้ ระบบจะส่งไปที่อีเมลเดิม</p>
             <input
               type="email"
               value={newEmail}

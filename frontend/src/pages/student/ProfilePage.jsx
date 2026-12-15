@@ -118,7 +118,7 @@ export default function ProfilePage() {
               {MAJORS.find((m) => m.value === user?.major)?.label ?? '— ไม่ระบุ —'}
             </div>
             <p className="mt-1 text-xs text-gray-400">
-              สาขายึดตามรายชื่อที่สาขารับรอง — ถ้าไม่ถูกต้อง กรุณาแจ้งเจ้าหน้าที่ห้องพัสดุแก้ให้
+              สาขามาจากรายชื่อที่สาขาส่งให้ระบบ ถ้าไม่ถูก แจ้งเจ้าหน้าที่ห้องพัสดุแก้ให้ได้
             </p>
           </div>
           <button

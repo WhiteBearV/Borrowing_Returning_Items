@@ -21,7 +21,7 @@ export default function ReasonModal({
 
   const submit = async () => {
     const text = reason.trim()
-    if (!text) { setError('กรุณาระบุเหตุผล'); return }
+    if (!text) { setError('ใส่เหตุผลก่อน'); return }
     setError('')
     setLoading(true)
     try {

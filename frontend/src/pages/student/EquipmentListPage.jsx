@@ -58,7 +58,7 @@ export default function EquipmentListPage() {
   const handleAddBundle = (b) => {
     const skipped = addBundle(b)
     setBundleMsg(skipped.length
-      ? `เพิ่ม "${b.name}" ลงตะกร้าแล้ว — ยกเว้น ${skipped.join(', ')} (ยืมไม่ได้ตอนนี้)`
+      ? `เพิ่ม "${b.name}" ลงตะกร้าแล้ว แต่ ${skipped.join(', ')} ยืมไม่ได้ตอนนี้ จึงไม่ได้ใส่ให้`
       : `เพิ่ม "${b.name}" ลงตะกร้าแล้ว`)
   }
 

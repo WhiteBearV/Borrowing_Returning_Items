@@ -45,7 +45,7 @@ export default function PushPromptBanner() {
   return (
     <div className="mb-6 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-800">
       <p className="font-semibold">รับแจ้งเตือนบนมือถือไหม?</p>
-      <p className="mt-1">อนุมัติแล้ว ใกล้ครบกำหนดคืน หรือเกินกำหนด จะเด้งขึ้นที่เครื่องนี้ทันที ไม่ต้องคอยเปิดเว็บ</p>
+      <p className="mt-1">เวลาคำขออนุมัติ ใกล้ครบกำหนดคืน หรือเกินกำหนด เครื่องนี้จะเด้งแจ้งทันที ไม่ต้องคอยเปิดเว็บดู</p>
       {error && <p className="mt-2 text-red-600">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {support === 'ok' ? (

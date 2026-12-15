@@ -95,8 +95,8 @@ export default function FinesPage() {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">ค่าปรับ</h1>
           <p className="text-xs text-gray-500 mt-1">
-            ค่าปรับล่าช้าคิดจากอัตราต่อวันใน "การตั้งค่า" · ค่าเสียหายคิดจากมูลค่าตามบัญชี (ราคาทุนหักค่าเสื่อม)
-            · <b>ยอดถูกบันทึกไว้ตั้งแต่วันรับคืน แก้อัตราทีหลังยอดเก่าจะไม่เปลี่ยน</b>
+            ค่าปรับล่าช้าคิดจากอัตราต่อวันของอุปกรณ์แต่ละรุ่น ค่าเสียหายคิดจากมูลค่าตามบัญชี คือราคาทุนหักค่าเสื่อม
+            <b>ยอดบันทึกไว้ตั้งแต่วันรับคืน ถ้าแก้อัตราทีหลัง ยอดเก่าจะไม่เปลี่ยน</b>
           </p>
         </div>
         <button onClick={exportCsv}
@@ -224,7 +224,7 @@ function FineDialog({ mode, row, onClose, onDone }) {
   const [error, setError] = useState('')
 
   const submit = async () => {
-    if (!isPay && !reason.trim()) return setError('กรุณากรอกเหตุผล')
+    if (!isPay && !reason.trim()) return setError('ใส่เหตุผลก่อน')
     setLoading(true)
     setError('')
     try {

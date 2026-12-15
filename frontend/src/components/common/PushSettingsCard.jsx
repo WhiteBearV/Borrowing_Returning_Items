@@ -39,7 +39,7 @@ export default function PushSettingsCard() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-gray-800">แจ้งเตือนบนเครื่องนี้</p>
-          <p className="text-xs text-gray-500 mt-0.5">อนุมัติ · ใกล้ครบกำหนดคืน · เกินกำหนด ฯลฯ เด้งขึ้นแม้ไม่ได้เปิดเว็บ</p>
+          <p className="text-xs text-gray-500 mt-0.5">แจ้งเมื่อคำขออนุมัติ ใกล้ครบกำหนดคืน เกินกำหนด และเรื่องอื่น ๆ แม้ไม่ได้เปิดเว็บอยู่</p>
         </div>
         {support === 'ok' && (
           <button type="button" role="switch" aria-checked={on} disabled={busy} onClick={toggle}
@@ -59,7 +59,7 @@ export default function PushSettingsCard() {
       )}
       {support === 'insecure' && (
         <p className="text-sm text-amber-700">
-          เครื่องนี้ยังไม่เชื่อถือใบรับรองของเว็บ จึงเปิดแจ้งเตือนไม่ได้ — <Link to="/install-cert" className="underline">ติดตั้งใบรับรอง</Link>
+          เครื่องนี้ยังไม่เชื่อถือใบรับรองของเว็บ จึงเปิดแจ้งเตือนไม่ได้ <Link to="/install-cert" className="underline">ติดตั้งใบรับรอง</Link>
         </p>
       )}
       {support === 'denied' && (

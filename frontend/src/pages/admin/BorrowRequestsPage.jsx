@@ -111,9 +111,9 @@ export default function BorrowRequestsPage() {
   const decisionError = (req) => {
     for (const i of req.items) {
       const d = decisions[i.id]
-      if (d && !d.approved && !(d.rejection_reason ?? '').trim()) return 'กรุณาระบุเหตุผลของรายการที่ไม่อนุมัติ'
+      if (d && !d.approved && !(d.rejection_reason ?? '').trim()) return 'ใส่เหตุผลให้รายการที่ไม่อนุมัติด้วย'
       if ((d ? d.approved : true) && isPastDue(i, req) && !(d?.due_date && d.due_date >= todayTH())) {
-        return `วันคืนที่ขอของ "${i.equipment_name}" เลยมาแล้ว — กด "แก้วันคืน" แล้วเลือกวันใหม่ก่อนอนุมัติ`
+        return `วันคืนที่ขอของ "${i.equipment_name}" เลยมาแล้ว กด "แก้วันคืน" เลือกวันใหม่ก่อนอนุมัติ`
       }
     }
     return ''
@@ -381,7 +381,7 @@ export default function BorrowRequestsPage() {
                           {!ok && (
                             <input type="text" autoFocus value={d?.rejection_reason ?? ''}
                               onChange={(e) => setDecision(item.id, { rejection_reason: e.target.value })}
-                              placeholder="เหตุผลที่ไม่อนุมัติรายการนี้ (ผู้ยืมจะเห็นข้อความนี้)"
+                              placeholder="เหตุผลที่ไม่อนุมัติ ผู้ยืมจะเห็นข้อความนี้"
                               className="w-full rounded-lg border border-red-200 bg-white px-3 py-2 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-100" />
                           )}
                         </div>
@@ -498,7 +498,7 @@ export default function BorrowRequestsPage() {
           <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4">
             <h2 className="font-bold text-gray-800">นัดรับของ</h2>
             <p className="text-sm text-gray-500">
-              {pickupTarget.request_code} — ผู้ยืมจะเห็นวัน-เวลา-สถานที่นี้ในแจ้งเตือน อีเมล และใบยืม
+              {pickupTarget.request_code}: วัน เวลา และสถานที่นี้จะขึ้นในแจ้งเตือน อีเมล และใบยืมของผู้ยืม
             </p>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">วัน-เวลาที่ให้มารับ</label>
@@ -521,7 +521,7 @@ export default function BorrowRequestsPage() {
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
             </div>
             <div className="border-t pt-3">
-              <label className="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านของคุณ (ลงชื่อผู้อนุมัติในใบยืม)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านของคุณ ใช้ลงชื่อผู้อนุมัติในใบยืม</label>
               <input type="password" autoComplete="current-password" value={signPw}
                 onChange={(e) => { setSignPw(e.target.value); setSignErr('') }}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
@@ -546,7 +546,7 @@ export default function BorrowRequestsPage() {
       {rejectId && (
         <ReasonModal
           title="ปฏิเสธคำขอยืม"
-          message="เหตุผลนี้จะถูกส่งให้ผู้ยืมเห็นในหน้าคำขอของเขา และถูกบันทึกลงประวัติการใช้งาน"
+          message="ผู้ยืมจะเห็นเหตุผลนี้ในหน้าคำขอของตัวเอง และระบบจะบันทึกไว้ในประวัติการใช้งาน"
           presets={REJECT_REASONS}
           confirmLabel="ยืนยันปฏิเสธ"
           danger

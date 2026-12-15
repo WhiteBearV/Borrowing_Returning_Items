@@ -32,14 +32,14 @@ function cameraError(err) {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return 'insecure'
   switch (err?.name) {
     case 'NotAllowedError':
-      return 'ไม่ได้รับอนุญาตให้ใช้กล้อง — iPhone/iPad: ตั้งค่า > Safari > กล้อง > อนุญาต · Android: แตะไอคอนแม่กุญแจข้างช่อง URL > สิทธิ์ > กล้อง แล้วเปิดหน้านี้ใหม่'
+      return 'เว็บนี้ยังไม่ได้รับอนุญาตให้ใช้กล้อง บน iPhone/iPad ไปที่ ตั้งค่า > Safari > กล้อง > อนุญาต ส่วน Android แตะไอคอนแม่กุญแจข้างช่อง URL > สิทธิ์ > กล้อง จากนั้นเปิดหน้านี้ใหม่'
     case 'NotFoundError':
     case 'OverconstrainedError':
-      return 'ไม่พบกล้องบนเครื่องนี้ — ใช้ปุ่มถ่ายรูป/เลือกรูป QR หรือพิมพ์รหัสแทน'
+      return 'ไม่พบกล้องบนเครื่องนี้ ใช้ปุ่ม "ถ่ายรูป / เลือกรูป QR" หรือพิมพ์รหัสแทน'
     case 'NotReadableError':
-      return 'กล้องถูกแอปอื่นใช้อยู่ — ปิดแอปกล้อง/วิดีโอคอลก่อน แล้วเปิดหน้านี้ใหม่'
+      return 'มีแอปอื่นใช้กล้องอยู่ ปิดแอปกล้องหรือวิดีโอคอลก่อน แล้วเปิดหน้านี้ใหม่'
     default:
-      return 'เปิดกล้องไม่ได้ — ใช้ปุ่มถ่ายรูป QR หรือพิมพ์รหัสแทน'
+      return 'เปิดกล้องไม่ได้ ใช้ปุ่มถ่ายรูป QR หรือพิมพ์รหัสแทน'
   }
 }
 
@@ -95,7 +95,7 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
       })
       .catch((err) => {
         stream?.getTracks().forEach((t) => t.stop())
-        if (!stopped) setError(err?.name ? cameraError(err) : 'โหลดตัวอ่าน QR ไม่สำเร็จ — ตรวจการเชื่อมต่อแล้วเปิดใหม่ หรือพิมพ์รหัสแทน')
+        if (!stopped) setError(err?.name ? cameraError(err) : 'โหลดตัวอ่าน QR ไม่สำเร็จ ลองเช็กอินเทอร์เน็ตแล้วเปิดใหม่ หรือพิมพ์รหัสแทน')
       })
 
     return () => {
@@ -115,11 +115,11 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
       const detector = await getDetector()
       const [hit] = await detector.detect(await createImageBitmap(file))
       const parsed = hit && parseScan(hit.rawValue)
-      if (!parsed) { setPhotoMsg('อ่าน QR ในรูปไม่ได้ — ลองถ่ายใกล้ขึ้นให้ QR เต็มกรอบและไม่เบลอ'); return }
+      if (!parsed) { setPhotoMsg('อ่าน QR ในรูปไม่ได้ ลองถ่ายใกล้ขึ้นให้ QR เต็มกรอบและไม่เบลอ'); return }
       setPhotoMsg('')
       onResultRef.current(parsed)
     } catch {
-      setPhotoMsg('อ่านรูปไม่สำเร็จ — ลองถ่ายใหม่ หรือพิมพ์รหัสแทน')
+      setPhotoMsg('อ่านรูปไม่สำเร็จ ลองถ่ายใหม่หรือพิมพ์รหัสแทน')
     }
   }
 
@@ -144,9 +144,9 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
         )}
         {error === 'insecure' && (
           <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
-            เครื่องนี้ยังเปิดกล้องสดในหน้าเว็บไม่ได้ (ต้องเข้าผ่าน https ที่เครื่องเชื่อถือ) —{' '}
+            เครื่องนี้ยังเปิดกล้องสดไม่ได้ เพราะยังไม่เชื่อถือเว็บนี้{' '}
             <Link to="/install-cert" className="font-medium underline">ติดตั้งใบรับรองครั้งเดียว</Link>{' '}
-            หรือใช้ปุ่มถ่ายรูป QR ด้านล่างแทนได้เลย
+            หรือใช้ปุ่มถ่ายรูป QR ด้านล่างแทน
           </p>
         )}
         {error && error !== 'insecure' && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">{error}</p>}

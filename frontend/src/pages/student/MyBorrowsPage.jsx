@@ -158,7 +158,7 @@ export default function MyBorrowsPage() {
       {submitted && submitted.submitted !== cancelledCode && (
         <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <p className="font-semibold">ส่งคำขอ {submitted.submitted} แล้ว</p>
-          <p>รอเจ้าหน้าที่อนุมัติ (ระบบจะแจ้งเตือนเมื่ออนุมัติ) จากนั้นไปรับของที่ <b>{submitted.pickupPlace ?? 'ห้องพัสดุ'}</b></p>
+          <p>รอเจ้าหน้าที่อนุมัติ พออนุมัติแล้วระบบจะแจ้งเตือน ให้ไปรับของที่ <b>{submitted.pickupPlace ?? 'ห้องพัสดุ'}</b></p>
         </div>
       )}
 
@@ -188,7 +188,7 @@ export default function MyBorrowsPage() {
         <EmptyState>กำลังโหลด…</EmptyState>
       ) : loadError ? (
         <EmptyState>
-          โหลดรายการคำขอไม่สำเร็จ —{' '}
+          โหลดรายการคำขอไม่สำเร็จ{' '}
           <button type="button" onClick={() => load(true)} className="text-primary-600 hover:underline">ลองใหม่</button>
         </EmptyState>
       ) : data.items.length === 0 ? (
@@ -238,7 +238,7 @@ export default function MyBorrowsPage() {
                 <div className="border-t px-4 py-3 space-y-3">
                   {req.status === 'pending' && req.pickup_place && (
                     <div className="rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-sm text-gray-700">
-                      รอเจ้าหน้าที่อนุมัติ — เมื่ออนุมัติแล้วไปรับของที่ <b>{req.pickup_place}</b>
+                      รอเจ้าหน้าที่อนุมัติ อนุมัติแล้วไปรับของที่ <b>{req.pickup_place}</b>
                     </div>
                   )}
                   {(req.pickup_at || req.pickup_location) && req.status === 'approved' && (
@@ -252,7 +252,7 @@ export default function MyBorrowsPage() {
                   {['pending', 'approved'].includes(req.status) && !req.handover_at && !req.signed_form_file
                     && !isSigned(req, 'handover_borrower') && (
                     <div className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
-                      <span className="flex-1">ใบยืมยังไม่มีลายมือชื่อของคุณ — ลงชื่อด้วยรหัสผ่านได้ที่นี่ ไม่ต้องรอที่เคาน์เตอร์</span>
+                      <span className="flex-1">ใบยืมยังไม่มีลายมือชื่อของคุณ ลงชื่อด้วยรหัสผ่านตรงนี้ได้เลย ไม่ต้องไปที่เคาน์เตอร์</span>
                       <button onClick={() => setSignTarget({ req, phase: 'borrow' })}
                         className="rounded-lg bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700">
                         ลงชื่อใบยืม
@@ -293,7 +293,7 @@ export default function MyBorrowsPage() {
                               </span>
                             ) : item.return_requested ? (
                               <span className="ml-2 text-xs text-amber-700">
-                                รอ Admin ยืนยันคืน{item.return_appoint_at ? ` · นัด ${formatDateTime(item.return_appoint_at)}` : ''}
+                                รอเจ้าหน้าที่รับคืน{item.return_appoint_at ? ` · นัด ${formatDateTime(item.return_appoint_at)}` : ''}
                                 {item.return_appoint_location ? ` ที่ ${item.return_appoint_location}` : ''}
                               </span>
                             ) : (
@@ -330,7 +330,7 @@ export default function MyBorrowsPage() {
                             )}
                             {item.renew_requested ? (
                               <span className="ml-2 text-xs text-amber-600">
-                                รอ Admin อนุมัติต่อเวลา ({formatDate(item.renew_requested_date)})
+                                รอเจ้าหน้าที่อนุมัติต่อเวลา ({formatDate(item.renew_requested_date)})
                               </span>
                             ) : item.renew_rejected_reason && (
                               <span className="ml-2 text-xs text-red-500">ต่อเวลาถูกปฏิเสธ: {item.renew_rejected_reason}</span>
@@ -451,7 +451,7 @@ export default function MyBorrowsPage() {
                         )}
                         {lastReturnAt && (
                           <span className="text-xs text-gray-400">
-                            อัปเดตล่าสุด {formatDateTime(lastReturnAt)} (ของชิ้นล่าสุดที่รับคืน)
+                            รับคืนชิ้นล่าสุดเมื่อ {formatDateTime(lastReturnAt)}
                           </span>
                         )}
                       </div>

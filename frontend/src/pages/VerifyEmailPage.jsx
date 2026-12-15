@@ -16,7 +16,7 @@ export default function VerifyEmailPage() {
     const token = searchParams.get('token')
     if (!token) {
       setState('error')
-      setErrorMsg('ไม่พบ token ในลิงก์')
+      setErrorMsg('ลิงก์ยืนยันไม่ครบ ลองเปิดลิงก์จากอีเมลอีกครั้ง')
       return
     }
     authApi.verifyEmail(token)
@@ -44,7 +44,7 @@ export default function VerifyEmailPage() {
           <>
             <div className="text-4xl mb-4">✅</div>
             <h2 className="text-xl font-semibold text-gray-900 mb-2">ยืนยันอีเมลสำเร็จ</h2>
-            <p className="text-sm text-gray-500 mb-6">คุณสามารถเข้าสู่ระบบได้แล้ว</p>
+            <p className="text-sm text-gray-500 mb-6">เข้าสู่ระบบได้แล้ว</p>
             <Link
               to="/login"
               className="inline-block rounded-lg bg-primary-600 px-6 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition-colors"

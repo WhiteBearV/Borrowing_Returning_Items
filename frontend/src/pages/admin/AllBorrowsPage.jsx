@@ -84,7 +84,7 @@ export default function AllBorrowsPage() {
         .map((item) => ({ requestId: req.id, item, req })))
       if (hits.length === 1) return setReturnTarget(hits[0])
       setScanMsg(hits.length
-        ? `${eq.code} มีผู้ยืมค้างอยู่ ${hits.length} ใบ — เลือกใบที่จะรับคืนจากรายการด้านล่าง`
+        ? `${eq.code} มีผู้ยืมค้างอยู่ ${hits.length} ใบ เลือกใบที่จะรับคืนจากรายการด้านล่าง`
         : `${eq.code} (${eq.name}) ไม่มีรายการที่รอรับคืน`)
       setOverdueOnly(false)
       setFilterStatus('approved')
@@ -439,7 +439,7 @@ export default function AllBorrowsPage() {
       {hideTarget && (
         <ReasonModal
           title="ลบประวัติการยืม"
-          message={`ลบ "${hideTarget.code}" ออกจากทุกหน้าจอและสถิติ\nกู้คืนได้จาก "ดูประวัติที่ถูกลบ" ท้ายหน้านี้ · การลบบันทึกใน Audit พร้อมเหตุผล`}
+          message={`ลบ "${hideTarget.code}" ออกจากทุกหน้าจอและสถิติ\nกู้คืนได้ที่ "ดูประวัติที่ถูกลบ" ท้ายหน้านี้ ระบบจะบันทึกการลบพร้อมเหตุผลไว้ใน Audit`}
           presets={HIDE_PRESETS}
           confirmLabel="ลบ"
           danger

@@ -43,7 +43,7 @@ export default function ResetPasswordPage() {
         <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8 text-center">
           <div className="text-4xl mb-4">❌</div>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">ลิงก์ไม่ถูกต้อง</h2>
-          <p className="text-sm text-gray-500 mb-6">ไม่พบ token ในลิงก์ กรุณาขอลิงก์ใหม่</p>
+          <p className="text-sm text-gray-500 mb-6">ลิงก์นี้ไม่ครบ ขอลิงก์ใหม่อีกครั้ง</p>
           <Link to="/forgot-password" className="text-primary-600 hover:underline text-sm font-medium">
             ขอลิงก์ตั้งรหัสผ่านใหม่
           </Link>
@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
       <PublicBrand />
       <div className="w-full max-w-sm bg-white rounded-xl border border-gray-200 p-8">
         <h1 className="text-2xl font-semibold text-gray-900 mb-1">ตั้งรหัสผ่านใหม่</h1>
-        <p className="text-sm text-gray-500 mb-5">กรอกรหัสผ่านใหม่ของคุณ</p>
+        <p className="text-sm text-gray-500 mb-5">ใช้อย่างน้อย 8 ตัวอักษร</p>
 
         {done ? (
           <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">

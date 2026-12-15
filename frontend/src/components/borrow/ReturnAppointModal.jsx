@@ -30,7 +30,7 @@ export function ReturnAppointModal({ requestId, itemIds, defaultLocation, onClos
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4">
         <h2 className="font-bold text-gray-800">นัดคืนอุปกรณ์</h2>
-        <p className="text-sm text-gray-500">{itemIds.length} รายการ — เจ้าหน้าที่จะรอรับตามเวลาที่นัดไว้</p>
+        <p className="text-sm text-gray-500">{itemIds.length} รายการ เจ้าหน้าที่จะรอรับตามเวลาที่นัด</p>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">วัน-เวลาที่จะมาคืน</label>

@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
 
         {sent ? (
           <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700">
-            ถ้าอีเมลนี้มีอยู่ในระบบ เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้แล้ว กรุณาตรวจสอบกล่องจดหมาย
+            ถ้าอีเมลนี้มีบัญชีอยู่ ระบบส่งลิงก์ตั้งรหัสผ่านใหม่ไปแล้ว เปิดดูในกล่องจดหมายได้เลย
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">

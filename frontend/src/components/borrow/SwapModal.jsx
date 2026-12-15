@@ -39,8 +39,8 @@ export default function SwapModal({ item, req, onClose, onDone }) {
   }
 
   const submit = async () => {
-    if (!reason.trim()) { setError('กรุณาระบุเหตุผลที่เปลี่ยนตัว'); return }
-    if (needPhoto && !photos.length) { setError('กรุณาแนบรูปหลักฐานอย่างน้อย 1 รูป'); return }
+    if (!reason.trim()) { setError('ใส่เหตุผลที่เปลี่ยนตัวด้วย'); return }
+    if (needPhoto && !photos.length) { setError('แนบรูปหลักฐานอย่างน้อย 1 รูป'); return }
     setLoading(true)
     setError('')
     try {

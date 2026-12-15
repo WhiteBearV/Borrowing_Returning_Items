@@ -21,7 +21,7 @@ export const isSigned = (req, kind) =>
 const COPY = {
   handover: {
     title: 'จ่ายของ + ลงชื่อใบยืม',
-    hint: 'ผู้ยืมยังไม่ได้ลงชื่อใบยืม — ยื่นจอให้ผู้ยืมพิมพ์รหัสผ่านของตัวเอง',
+    hint: 'ผู้ยืมยังไม่ได้ลงชื่อใบยืม ยื่นจอให้ผู้ยืมพิมพ์รหัสผ่านของตัวเอง',
     borrower: 'รหัสผ่านผู้ยืม',
     staff: 'รหัสผ่านเจ้าหน้าที่ (เว้นได้)',
     submit: 'ลงนามและบันทึกการจ่ายของ',
@@ -29,7 +29,7 @@ const COPY = {
   },
   return: {
     title: 'ลงชื่อใบคืน',
-    hint: 'ใช้หลังสรุปสภาพอุปกรณ์แล้ว — ผู้คืนลงชื่อเองจากหน้า "การยืมของฉัน" ได้ ไม่ต้องลงที่นี่',
+    hint: 'ใช้หลังสรุปสภาพอุปกรณ์แล้ว ผู้คืนลงชื่อเองได้จากหน้า "คำขอของฉัน" ไม่จำเป็นต้องลงที่นี่',
     borrower: 'รหัสผ่านผู้คืน (เว้นได้)',
     staff: 'รหัสผ่านผู้รับคืน',
     submit: 'ลงนามและบันทึกการรับคืน',
@@ -58,7 +58,7 @@ export function SignatureModal({ requestId, requestCode, borrowerName, mode = 'h
   const submit = async (e) => {
     e.preventDefault()
     if (busy.current) return
-    if (mode === 'handover' && askBorrower && !borrowerPw) { setError('ผู้ยืมต้องพิมพ์รหัสผ่านก่อนจึงจะบันทึกได้'); return }
+    if (mode === 'handover' && askBorrower && !borrowerPw) { setError('ให้ผู้ยืมพิมพ์รหัสผ่านก่อน แล้วจึงบันทึก'); return }
     if (mode === 'return' && !borrowerPw && !staffPw) { setError('พิมพ์รหัสผ่านอย่างน้อย 1 ฝั่ง'); return }
     busy.current = true
     setLoading(true)
@@ -97,7 +97,7 @@ export function SignatureModal({ requestId, requestCode, borrowerName, mode = 'h
           </label>
         ) : <p className="text-sm text-emerald-700">✔ เจ้าหน้าที่ลงชื่อแล้ว</p>}
         <p className="text-xs text-gray-500">
-          ระบบไม่เก็บรหัสผ่านและไม่เก็บรูปลายเซ็น — บันทึกเฉพาะผู้ลงนาม เวลา และเลขอ้างอิงที่พิมพ์บนเอกสาร
+          ระบบไม่เก็บรหัสผ่านและรูปลายเซ็น เก็บแค่ชื่อผู้ลงนาม เวลา และเลขอ้างอิงที่พิมพ์บนเอกสาร
         </p>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
