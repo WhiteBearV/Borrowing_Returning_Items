@@ -3,6 +3,7 @@
 # แทน gen-self-signed-cert.sh — iPhone/iPad ไม่ยอมให้หน้าเว็บใช้กล้องถ้าใบรับรองไม่น่าเชื่อถือ
 #
 #   ./gen-lan-ca.sh 172.16.46.130            # Prod (VM)  → certs/
+#   ./gen-lan-ca.sh 172.16.142.104 certs bears.cdti.ac.th  # Prod + โดเมน (CA อนุญาต *.cdti.ac.th อยู่แล้ว)
 #   ./gen-lan-ca.sh 172.20.56.217 certs/dev  # Dev        → certs/dev/ (vite เปิด https เองเมื่อเจอไฟล์)
 #
 # ได้: <dir>/ca.crt (ใบรับรองหลักของคณะ — แจกให้มือถือติดตั้งผ่านหน้า /install-cert)
@@ -15,6 +16,8 @@ set -e
 
 IP="${1:?ใช้งาน: ./gen-lan-ca.sh <ip> [โฟลเดอร์ปลายทาง]}"
 DIR="${2:-certs}"
+HOST="${3:-}"  # ไม่บังคับ: ชื่อโดเมนใน *.cdti.ac.th
+SAN="IP:${IP}${HOST:+,DNS:${HOST}}"
 mkdir -p "$DIR"
 umask 077
 TMP=$(mktemp -d)
@@ -42,7 +45,7 @@ cat > "$TMP/ext.cnf" <<EOF
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
-subjectAltName=IP:${IP}
+subjectAltName=${SAN}
 EOF
 openssl x509 -req -in "$TMP/server.csr" -CA "$DIR/ca.crt" -CAkey "$DIR/ca.key" -CAcreateserial \
   -out "$TMP/server.crt" -days 800 -sha256 -extfile "$TMP/ext.cnf"
@@ -50,5 +53,5 @@ cat "$TMP/server.crt" "$DIR/ca.crt" > "$DIR/fullchain.pem"
 chmod 644 "$DIR/ca.crt" "$DIR/fullchain.pem"
 
 openssl verify -CAfile "$DIR/ca.crt" "$TMP/server.crt"
-echo "ใบเซิร์ฟเวอร์สำหรับ https://${IP} อายุ 800 วัน: $DIR/fullchain.pem, $DIR/privkey.pem"
+echo "ใบเซิร์ฟเวอร์สำหรับ ${SAN} อายุ 800 วัน: $DIR/fullchain.pem, $DIR/privkey.pem"
 echo "มือถือ: เปิด https://${IP}/install-cert (หรือ :5173 บน Dev) แล้วทำตามขั้นตอนบนหน้าเว็บ"
