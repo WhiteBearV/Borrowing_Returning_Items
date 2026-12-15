@@ -90,7 +90,7 @@ export default function EquipmentInfoModal({ id, onClose, onEdit }) {
               ['วันที่ได้มา', eq.acquired_at ? `${formatDate(eq.acquired_at)} (${formatAge(eq.acquired_at)})` : null],
               ['อายุการใช้งาน', eq.useful_life_years ? `${eq.useful_life_years} ปี` : 'ใช้ค่ากลางของระบบ'],
               ['มูลค่าตามบัญชี', eq.book_value == null
-                ? (eq.unit_value == null ? null : 'คำนวณไม่ได้ — ยังไม่มีวันที่ได้มา')
+                ? (eq.unit_value == null ? null : 'คำนวณไม่ได้ เพราะยังไม่มีวันที่ได้มา')
                 : `${formatMoney(eq.book_value)} บาท${eq.book_value_override != null ? ' (กรอกเอง)' : ''}`],
             ]} />
 

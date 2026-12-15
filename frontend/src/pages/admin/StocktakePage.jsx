@@ -191,10 +191,10 @@ export default function StocktakePage() {
           {finishing && !done && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2 text-sm">
               {unmarked > 0 && (
-                <p className="font-medium text-red-700">พบแล้วแต่ยังไม่ได้เลือกสภาพ {unmarked} รายการ — กด "เลือกสภาพ" ที่รายการก่อนปิดรอบ</p>
+                <p className="font-medium text-red-700">พบแล้วแต่ยังไม่ได้เลือกสภาพ {unmarked} รายการ กด "เลือกสภาพ" ที่รายการนั้นก่อนปิดรอบ</p>
               )}
               {pending > 0
-                ? <p className="text-amber-900">ยังไม่ได้สแกน {pending} รายการ — ปิดรอบแล้วบันทึกว่า <b>ยังไม่พบ</b> และ<b>เว้นช่องสภาพไว้</b> (เผื่อไปเจอที่อื่นภายหลัง)</p>
+                ? <p className="text-amber-900">ยังไม่ได้สแกน {pending} รายการ ถ้าปิดรอบตอนนี้ ระบบจะบันทึกว่า <b>ยังไม่พบ</b> และ<b>เว้นช่องสภาพไว้</b> เผื่อไปเจอที่ห้องอื่นภายหลัง</p>
                 : <p className="text-amber-900">สแกนครบทุกรายการแล้ว</p>}
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000}
                 placeholder="หมายเหตุ (ถ้ามี)"
@@ -218,7 +218,7 @@ export default function StocktakePage() {
                 </p>
                 {i.result === 'moved_here' && (
                   <span className="mt-1 inline-block rounded-md bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">
-                    ⚠ ไม่อยู่ในรายการห้องนี้ — ย้ายมาจาก {i.from_location || 'ไม่ระบุ'}
+                    ⚠ ไม่อยู่ในรายการห้องนี้ ย้ายมาจาก {i.from_location || 'ไม่ระบุ'}
                   </span>
                 )}
                 {i.note && <p className="text-xs text-gray-600">หมายเหตุ: {i.note}</p>}
@@ -247,7 +247,7 @@ export default function StocktakePage() {
             onSave={saveCondition} onUndo={undoScan} onClose={() => setMarking(null)} />
         )}
         {scanning && (
-          <QrScanModal continuous title={`สแกนครุภัณฑ์ — ${round.location}`} onResult={handleScan}
+          <QrScanModal continuous title={`สแกนครุภัณฑ์: ${round.location}`} onResult={handleScan}
             onClose={() => setScanning(false)}>
             <p className="text-sm text-gray-600">
               พบแล้ว {(round.counts.found ?? 0) + (round.counts.moved_here ?? 0)} · ยังไม่พบ {pending}
@@ -291,8 +291,8 @@ export default function StocktakePage() {
         </div>
       </div>
       <p className="text-sm text-gray-500">
-        ติด QR หน้าห้อง แล้วสแกนด้วยมือถือเพื่อเริ่มตรวจ หรือกดเริ่มจากรายการด้านล่าง · ตรวจเฉพาะ<b>ครุภัณฑ์</b> (ตามทะเบียนคุมทรัพย์สิน ไม่รวมวัสดุ) · ห้องมาจากช่อง "ห้อง" ของอุปกรณ์
-        (ชื่อต้องตรงกันทุกตัวอักษร · ตู้/ชั้นกรอกที่ช่อง "ตำแหน่งในห้อง" ไม่แยกเป็นห้องใหม่)
+        ติด QR หน้าห้องแล้วสแกนด้วยมือถือเพื่อเริ่มตรวจ หรือกดเริ่มจากรายการด้านล่าง ตรวจเฉพาะ<b>ครุภัณฑ์</b>ตามทะเบียนคุมทรัพย์สิน ไม่รวมวัสดุ
+        ห้องมาจากช่อง "ห้อง" ของอุปกรณ์ ชื่อต้องตรงกันทุกตัวอักษร ส่วนตู้หรือชั้นให้กรอกที่ช่อง "ตำแหน่งในห้อง" อย่าตั้งเป็นห้องใหม่
       </p>
       {error && <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
@@ -331,7 +331,7 @@ export default function StocktakePage() {
               {roomItems === null ? <p className="text-sm text-gray-500">กำลังโหลด…</p> : (
                 <>
                   <input value={itemQuery} onChange={(e) => setItemQuery(e.target.value)}
-                    placeholder="หาในห้องนี้ — ชื่อ / รหัส / เลขครุภัณฑ์ / SN"
+                    placeholder="หาในห้องนี้ด้วยชื่อ รหัส เลขครุภัณฑ์ หรือ SN"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
                   <p className="text-xs text-gray-500">
                     ตามทะเบียน {roomItems.length} รายการ · ถูกยืมอยู่ {roomItems.filter((i) => i.holder_name).length} ·

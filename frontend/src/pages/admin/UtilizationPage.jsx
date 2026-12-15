@@ -162,11 +162,11 @@ export default function UtilizationPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mt-5">
         {[
           { title: 'อัตราการใช้งาน', formula: `วันที่ถูกยืม${scope} ÷ วันที่อยู่ในระบบ${period ? 'ในช่วงนี้' : ''}`,
-            use: 'ออกไปใช้งานกี่ % ของเวลาที่อยู่ในระบบ (นับจากวันที่นำเข้าระบบ หรือวันที่ได้มาถ้าช้ากว่า) — ใช้ตัดสินป้ายประเมิน' },
+            use: 'สัดส่วนเวลาที่ของออกไปใช้งาน นับจากวันที่เข้าระบบ หรือวันที่ได้มาถ้าช้ากว่า ตัวเลขนี้ใช้ตัดสินป้ายประเมิน' },
           { title: 'ค่าเสื่อม/วัน', formula: `(ราคาที่ซื้อ − ซาก ${money(data.salvage_value)} บ.) ÷ อายุการใช้งาน`,
-            use: `ต้นทุนจริงต่อวันถ้าถูกใช้ทุกวัน (ตัวเทียบ) · อายุไม่ได้กรอก = ${data.depreciation_years_default} ปีตาม Settings · เส้นตรงตามหลักกรมบัญชีกลาง` },
+            use: `ต้นทุนต่อวันถ้ามีคนยืมทุกวัน ใช้เป็นตัวเทียบ คิดแบบเส้นตรงตามหลักกรมบัญชีกลาง ถ้าไม่ได้กรอกอายุจะใช้ ${data.depreciation_years_default} ปีตามการตั้งค่า` },
           { title: 'ต้นทุน/วันที่ใช้', formula: `ค่าเสื่อมช่วงที่อยู่ในระบบ${period ? 'ในช่วงนี้' : ''} ÷ วันที่ถูกยืม${scope}`,
-            use: 'ต้นทุนที่แท้จริงของการยืม 1 วัน รวมวันที่จอดเฉย ๆ ด้วย — ยิ่งห่างจากค่าเสื่อม/วันมาก ยิ่งไม่คุ้ม' },
+            use: 'ต้นทุนจริงของการยืม 1 วัน ซึ่งรวมวันที่ของวางเฉย ๆ ไว้ด้วย ยิ่งสูงกว่าค่าเสื่อม/วันมาก ยิ่งไม่คุ้ม' },
           { title: 'ป้ายประเมิน', formula: `คุ้มค่า ≥ ${Math.round(data.good_threshold * 100)}% · ปานกลาง ≥ ${Math.round(data.fair_threshold * 100)}%`,
             use: `ใช้งานน้อย = ถูกยืมแต่ต่ำกว่า ${Math.round(data.fair_threshold * 100)}% · ${idleLabel} = ไม่มีใครยืมเลย${period ? 'ในช่วงนี้' : ''}` },
         ].map((m) => (
@@ -191,7 +191,7 @@ export default function UtilizationPage() {
           <p className="text-xs text-gray-500">เฉลี่ยมีของอยู่นอกคลัง ({scope})</p>
           <p className="text-2xl font-semibold tabular-nums text-gray-800">{perDay(data.total_days_borrowed, data.span_days)} ชิ้น/วัน</p>
           <p className="mt-0.5 text-xs text-gray-400"
-            title="รวมทุกชิ้น ไม่ใช่วันตามปฏิทิน — ของ 10 ชิ้นออกไป 3 วัน = 30 ชิ้น-วัน">
+            title="นับรวมทุกชิ้น เช่น ของ 10 ชิ้นออกไป 3 วัน นับเป็น 30 ชิ้น-วัน">
             รวม {data.total_days_borrowed.toLocaleString('th-TH')} ชิ้น-วัน ÷ {data.span_days.toLocaleString('th-TH')} วัน
           </p>
         </div>
@@ -212,7 +212,7 @@ export default function UtilizationPage() {
                   <th className="px-3 py-2 text-left font-medium whitespace-nowrap">เดือน</th>
                   <th className="px-3 py-2 text-right font-medium whitespace-nowrap">ยืมใหม่ (ครั้ง)</th>
                   <th className="px-3 py-2 text-left font-medium whitespace-nowrap w-1/2"
-                    title="รวมทุกชิ้น ไม่ใช่วันตามปฏิทิน — ของ 10 ชิ้นออกไป 3 วัน = 30 ชิ้น-วัน">ชิ้น-วันที่อยู่นอกคลัง</th>
+                    title="นับรวมทุกชิ้น เช่น ของ 10 ชิ้นออกไป 3 วัน นับเป็น 30 ชิ้น-วัน">ชิ้น-วันที่อยู่นอกคลัง</th>
                   <th className="px-3 py-2 text-right font-medium whitespace-nowrap">เฉลี่ย (ชิ้น/วัน)</th>
                   <th className="px-3 py-2 text-right font-medium whitespace-nowrap">มูลค่าที่ถูกยืมออก (บาท)</th>
                 </tr>
@@ -250,8 +250,8 @@ export default function UtilizationPage() {
             </table>
           </div>
           <p className="mt-1.5 text-xs text-gray-400">
-            การยืมแต่ละครั้งนับขั้นต่ำ 1 วันในทุกเดือนที่ของอยู่นอกคลัง ยืมคร่อมเดือนจึงถูกนับในทั้งสองเดือน —
-            ผลรวมรายเดือนอาจมากกว่ายอดรวมด้านบนเล็กน้อย
+            การยืมแต่ละครั้งนับขั้นต่ำ 1 วันในทุกเดือนที่ของอยู่นอกคลัง ยืมคร่อมเดือนจึงถูกนับทั้งสองเดือน
+            ผลรวมรายเดือนเลยอาจมากกว่ายอดรวมด้านบนเล็กน้อย
           </p>
         </section>
       )}

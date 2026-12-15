@@ -52,7 +52,7 @@ function NewRequestModal({ onClose, onCreated }) {
         onClick={(e) => e.stopPropagation()}>
         <h2 className="font-bold text-gray-800">ขอให้ผู้ดูแลระบบแก้ไขข้อมูล</h2>
         <p className="text-xs text-gray-500">
-          คำขอนี้เก็บเป็นหลักฐานว่าใครขออะไรเพราะอะไร — ผู้ดูแลระบบสูงสุดจะเป็นผู้แก้ให้แล้วกลับมาปิดงาน
+          คำขอนี้เก็บเป็นหลักฐานว่าใครขออะไรและเพราะอะไร ผู้ดูแลระบบสูงสุดจะแก้ให้แล้วกลับมาปิดงาน
         </p>
         {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
 
@@ -124,7 +124,7 @@ function DecisionModal({ target, onClose, onDone }) {
         <p className="text-xs text-gray-500">
           {rejecting
             ? 'ผู้ยื่นจะเห็นเหตุผลนี้ในรายการคำขอของตัวเอง'
-            : 'กดยืนยันหลังจากแก้ข้อมูลจริงเรียบร้อยแล้ว — ระบบไม่ได้แก้ให้อัตโนมัติจากคำขอนี้'}
+            : 'กดยืนยันหลังแก้ข้อมูลจริงเสร็จแล้ว ระบบไม่ได้แก้ข้อมูลให้เองจากคำขอนี้'}
         </p>
         {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
         <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)}
@@ -167,7 +167,7 @@ export default function ChangeRequestsPage() {
           <h1 className="text-2xl font-semibold text-gray-900">คำขอแก้ไขข้อมูล</h1>
           <p className="text-xs text-gray-500 mt-1">
             {canDecide
-              ? 'คำขอจากผู้ดูแลคลังที่ต้องให้คุณแก้ให้ — แก้เสร็จแล้วกดปิดงานเพื่อเก็บเป็นหลักฐาน'
+              ? 'คำขอจากผู้ดูแลคลังที่รอคุณแก้ให้ แก้เสร็จแล้วกดปิดงานเพื่อเก็บไว้เป็นหลักฐาน'
               : 'เรื่องที่คุณแก้เองไม่ได้ ส่งให้ผู้ดูแลระบบสูงสุดทำให้ พร้อมบันทึกเป็นหลักฐาน'}
           </p>
         </div>

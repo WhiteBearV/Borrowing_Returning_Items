@@ -69,7 +69,7 @@ export default function QualityAssessField({
   return (
     <div>
       <label className="block text-xs font-medium text-gray-600 mb-1">
-        {label || `ประเมินคุณภาพใหม่${required ? '' : ' (ไม่บังคับ)'} — ปัจจุบัน ${currentQuality}%`}
+        {label || `ประเมินคุณภาพใหม่${required ? '' : ' (ไม่บังคับ)'} (ตอนนี้ ${currentQuality}%)`}
       </label>
       <div className="flex flex-wrap gap-1.5 mb-1.5">
         {!required && (

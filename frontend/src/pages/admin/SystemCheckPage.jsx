@@ -24,7 +24,7 @@ function linkCards(link) {
   if (!link) return [{ key: 'link', label: 'เวลาไป-กลับต่อ 1 คำขอ', status: 'ok', value: 'กำลังวัด…', hint: '' }]
   if (link.failed) {
     return [{ key: 'link', label: 'เวลาไป-กลับต่อ 1 คำขอ', status: 'error', value: 'ต่อหลังบ้านไม่ได้',
-      hint: `สำเร็จ ${link.done}/${PING_COUNT} ครั้ง — ตรวจว่า backend/nginx ยังทำงานอยู่ และเครือข่ายของเครื่องนี้` }]
+      hint: `สำเร็จ ${link.done}/${PING_COUNT} ครั้ง ตรวจว่า backend และ nginx ยังทำงานอยู่ แล้วเช็กเครือข่ายของเครื่องนี้` }]
   }
   const status = link.total >= LINK_ERROR_MS ? 'error' : link.total >= LINK_WARN_MS ? 'warn' : 'ok'
   const onTheWay = link.overhead >= link.server
@@ -35,8 +35,8 @@ function linkCards(link) {
       value: `${link.total.toFixed(0)} ms`,
       hint: `เร็วสุด ${link.min.toFixed(0)} · ช้าสุด ${link.max.toFixed(0)} ms`
         + (status === 'ok' ? '' : onTheWay
-          ? ' — ช้าระหว่างทาง ไม่ใช่ที่เซิร์ฟเวอร์: ตรวจ Wi-Fi/เครือข่ายของเครื่องนี้ หรือ nginx'
-          : ' — เซิร์ฟเวอร์ใช้เวลาประมวลผลนาน: ดูการ์ด "สถานะระบบ" ด้านล่าง') },
+          ? ' · เวลาส่วนใหญ่เสียระหว่างทาง ตรวจ Wi-Fi หรือเครือข่ายของเครื่องนี้ หรือ nginx'
+          : ' · เซิร์ฟเวอร์ใช้เวลาประมวลผลนาน ดูการ์ด "สถานะระบบ" ด้านล่าง') },
     { key: 'link_server', label: 'เวลาที่เซิร์ฟเวอร์ใช้ (รวมฐานข้อมูล)', status: link.server >= LINK_WARN_MS ? 'warn' : 'ok',
       value: `${link.server.toFixed(0)} ms`, hint: 'จาก header X-Process-Time ของคำขอเดียวกัน' },
     { key: 'link_overhead', label: 'เวลาที่เสียระหว่างทาง (เครือข่าย + nginx)',
@@ -61,16 +61,16 @@ function linkCards(link) {
 // หมวดของการ์ดฝั่งเซิร์ฟเวอร์ เรียงตามลำดับที่ใช้ไล่หาสาเหตุ: ช้าไหม → ฐานข้อมูล → เครื่อง → บริการ/งานค้าง
 const SERVER_SECTIONS = [
   { id: 'speed', short: 'ความเร็ว', title: 'ความเร็วและการตอบสนองของหลังบ้าน',
-    desc: 'ของผู้ใช้ทุกคนใน 5 นาทีล่าสุด — ช้าที่เซิร์ฟเวอร์เองหรือไม่ และช้าที่หน้าไหน',
+    desc: 'ของผู้ใช้ทุกคนใน 5 นาทีล่าสุด ดูว่าเซิร์ฟเวอร์ช้าเองหรือเปล่า และช้าที่หน้าไหน',
     keys: ['api_speed', 'api_errors', 'event_loop'] },
   { id: 'db', short: 'ฐานข้อมูล', title: 'ฐานข้อมูล',
-    desc: 'ต่อติดไหม · การเชื่อมต่อเต็มหรือไม่ · มีคำสั่งค้างหรือรอกันอยู่ไหม',
+    desc: 'ต่อติดไหม การเชื่อมต่อเต็มหรือยัง และมีคำสั่งค้างหรือรอกันอยู่ไหม',
     keys: ['database', 'db_pool', 'db_connections', 'db_activity', 'db_size', 'migration'] },
   { id: 'host', short: 'เครื่อง', title: 'ทรัพยากรของเครื่อง',
-    desc: 'CPU · หน่วยความจำ · ดิสก์ · สำรองข้อมูลนอกเครื่อง — ถ้าหมวดนี้เต็ม ทุกอย่างบนเครื่องจะช้าพร้อมกัน',
+    desc: 'CPU หน่วยความจำ ดิสก์ และสำรองข้อมูลนอกเครื่อง ถ้าหมวดนี้เต็ม ทุกอย่างบนเครื่องจะช้าพร้อมกัน',
     keys: ['cpu_load', 'memory', 'disk', 'uploads', 'uptime', 'offsite_backup', 'image_search'] },
   { id: 'service', short: 'บริการ', title: 'บริการและงานที่รอคน',
-    desc: 'งานแจ้งเตือนอัตโนมัติ · อีเมล · ผู้ใช้ที่ออนไลน์ · งานค้างรอเจ้าหน้าที่',
+    desc: 'งานแจ้งเตือนอัตโนมัติ อีเมล ผู้ใช้ที่ออนไลน์ และงานที่ค้างรอเจ้าหน้าที่',
     keys: ['scheduler', 'email', 'online_users', 'queue'] },
 ]
 
@@ -162,7 +162,7 @@ export default function SystemCheckPage() {
   const rest = (data.health ?? []).filter((h) => !grouped.has(h.key))
   const sections = [
     { id: 'link', short: 'การเชื่อมต่อ', title: 'การเชื่อมต่อหน้าบ้าน ↔ หลังบ้าน',
-      desc: 'วัดจากเบราว์เซอร์ของเครื่องนี้ — ถ้าช้าตรงนี้แต่หมวดอื่นปกติ ปัญหาอยู่ที่เครือข่ายของเครื่องนี้หรือ nginx', cards: linkCards(link) },
+      desc: 'วัดจากเบราว์เซอร์ของเครื่องนี้ ถ้าตรงนี้ช้าแต่หมวดอื่นปกติ ปัญหาอยู่ที่เครือข่ายของเครื่องนี้หรือ nginx', cards: linkCards(link) },
     ...SERVER_SECTIONS.map((g) => ({ ...g, cards: g.keys.map((k) => byKey[k]).filter(Boolean) })),
     ...(rest.length ? [{ id: 'other', short: 'อื่น ๆ', title: 'อื่น ๆ', desc: '', cards: rest }] : []),
   ].filter((sec) => sec.cards.length).map((sec, idx) => ({ ...sec, no: idx + 1 }))
@@ -264,7 +264,7 @@ export default function SystemCheckPage() {
       </Section>
 
       <Section sec={{ id: 'issues', no: sections.length + 2, title: 'ข้อมูลที่ควรตรวจสอบ',
-        desc: 'ความผิดปกติของข้อมูลที่ควรตามแก้ — ไม่กระทบความเร็วของระบบ' }}>
+        desc: 'ข้อมูลผิดปกติที่ควรตามแก้ ไม่กระทบความเร็วของระบบ' }}>
       {data.issues.length === 0 ? (
         <div className="bg-white rounded-xl border border-green-200 px-4 py-6 text-center text-sm text-green-700">
           ไม่พบความผิดปกติของข้อมูล

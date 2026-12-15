@@ -96,7 +96,7 @@ export default function SettingsPage() {
           <p className="text-sm font-medium text-gray-800">{s.description || s.key}</p>
           {locked && (
             <p className="text-xs text-amber-600 mt-0.5">
-              แก้ได้เฉพาะผู้ดูแลระบบสูงสุด — ต้องการเปลี่ยนให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
+              แก้ได้เฉพาะผู้ดูแลระบบสูงสุด ถ้าจะเปลี่ยน ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
             </p>
           )}
         </div>
@@ -144,7 +144,7 @@ export default function SettingsPage() {
     <div className="px-6 py-8">
       <h1 className="text-2xl font-semibold text-gray-900">การตั้งค่าระบบ</h1>
       <p className="text-xs text-gray-500 mt-1">
-        ค่าที่แก้มีผลกับการทำงาน<b>ครั้งถัดไป</b>เท่านั้น — ยอดค่าปรับ/มูลค่าที่บันทึกไปแล้วจะไม่เปลี่ยนตาม
+        ค่าที่แก้มีผลกับการทำงาน<b>ครั้งถัดไป</b>เท่านั้น ยอดค่าปรับหรือมูลค่าที่บันทึกไปแล้วจะไม่เปลี่ยนตาม
       </p>
       {error && <p className="mt-3 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 

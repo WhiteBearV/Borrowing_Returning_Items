@@ -35,7 +35,7 @@ export default function AdjustStockModal({ id, name, currentAvailable, currentTo
       return
     }
     if (!reason.trim()) {
-      setError('กรุณาระบุเหตุผล')
+      setError('ใส่เหตุผลก่อน')
       return
     }
     setLoading(true)

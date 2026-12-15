@@ -329,7 +329,7 @@ async def update_approval(
     db.add(Notification(
         user_id=user.id, type="registration_reviewed", channel="in_app",
         message=("บัญชีของคุณได้รับการอนุมัติแล้ว เข้าใช้งานระบบได้ทันที" if approve
-                 else f"คำขอสมัครใช้งานไม่ได้รับอนุมัติ{f' — {note.strip()}' if note and note.strip() else ''}"),
+                 else f"คำขอสมัครใช้งานไม่ได้รับอนุมัติ{f' เหตุผล: {note.strip()}' if note and note.strip() else ''}"),
     ))
     await db.commit()
     await db.refresh(user)

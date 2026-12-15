@@ -56,7 +56,7 @@ export default function StocktakeConditionDialog({ item, roomName, onSave, onUnd
         {item.result === 'moved_here' && (
           <div className="rounded-xl border-2 border-orange-400 bg-orange-50 px-3 py-2.5 text-sm text-orange-900">
             <p className="font-bold">⚠ ของนี้ไม่ได้อยู่ในรายการของห้องนี้</p>
-            <p>ทะเบียนเดิมอยู่ห้อง <b>{item.from_location || 'ไม่ระบุ'}</b> — ระบบย้ายมาห้อง <b>{roomName}</b> ให้แล้ว
+            <p>ทะเบียนเดิมอยู่ห้อง <b>{item.from_location || 'ไม่ระบุ'}</b> ระบบย้ายมาไว้ห้อง <b>{roomName}</b> ให้แล้ว
               ถ้าสแกนผิด กด <b>"ยกเลิกการสแกน"</b> จะย้ายกลับห้องเดิม</p>
           </div>
         )}

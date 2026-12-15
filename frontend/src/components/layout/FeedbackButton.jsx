@@ -32,7 +32,7 @@ export default function FeedbackButton() {
       await feedbackApi.send({ kind, detail, files })
       setDone(true)
     } catch (err) {
-      setError(err.response?.data?.detail ?? 'ส่งไม่สำเร็จ กรุณาลองใหม่')
+      setError(err.response?.data?.detail ?? 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง')
     } finally {
       setSending(false)
     }
@@ -52,7 +52,7 @@ export default function FeedbackButton() {
           <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             {done ? (
               <div className="text-center space-y-3">
-                <p className="text-lg font-semibold text-gray-800">ส่งเรียบร้อยแล้ว ขอบคุณครับ/ค่ะ</p>
+                <p className="text-lg font-semibold text-gray-800">ส่งเรียบร้อยแล้ว ขอบคุณที่แจ้งมา</p>
                 <p className="text-sm text-gray-500">ผู้พัฒนาจะตรวจสอบและติดต่อกลับทางอีเมลของคุณหากต้องการข้อมูลเพิ่ม</p>
                 <button onClick={close} className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white">ปิด</button>
               </div>

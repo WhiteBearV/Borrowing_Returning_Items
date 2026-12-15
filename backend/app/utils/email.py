@@ -89,7 +89,7 @@ async def send_verification_email(to: str, token: str) -> None:
     <a href="{verify_url}">{verify_url}</a>
     <p>ลิงก์นี้มีอายุ 24 ชั่วโมง</p>
     """
-    await send_email(to, "ยืนยันอีเมล — ระบบยืม-คืนอุปกรณ์", html)
+    await send_email(to, "ยืนยันอีเมลของระบบยืม-คืนอุปกรณ์", html)
 
 
 async def send_reset_password_email(to: str, token: str) -> None:
@@ -100,4 +100,4 @@ async def send_reset_password_email(to: str, token: str) -> None:
     <a href="{reset_url}">{reset_url}</a>
     <p>ลิงก์นี้มีอายุ 1 ชั่วโมง</p>
     """
-    await send_email(to, "ตั้งรหัสผ่านใหม่ — ระบบยืม-คืนอุปกรณ์", html)
+    await send_email(to, "ตั้งรหัสผ่านใหม่ของระบบยืม-คืนอุปกรณ์", html)

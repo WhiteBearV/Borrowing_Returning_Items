@@ -112,7 +112,7 @@ export default function EquipmentPanel({ eq, reloadKey, inRoom, selected, onSele
 
       <div className="flex flex-col gap-4 p-4 sm:flex-row">
         <div className="shrink-0">
-          <EquipmentImage url={images[img]} className="h-44 w-full sm:w-44" label="ยังไม่มีรูป · เพิ่มได้ที่ แก้ไข" />
+          <EquipmentImage url={images[img]} className="h-44 w-full sm:w-44" label='ยังไม่มีรูป เพิ่มได้ที่ปุ่ม "แก้ไข"' />
           {images.length > 1 && (
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {images.map((u, i) => (

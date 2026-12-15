@@ -70,7 +70,7 @@ async def _check_due_soon() -> None:
         for req in rows:
             _notif(db, req.student_id, "due_soon",
                    f"คำขอ {req.request_code} มีอุปกรณ์ครบกำหนดคืนในอีก "
-                   f"{(target_date - date.today()).days} วัน ({fmt_date(target_date)})",
+                   f"{(target_date - date.today()).days} วัน คือวันที่ {fmt_date(target_date)}",
                    borrow_request_id=req.id)
 
         if rows:
@@ -81,9 +81,9 @@ async def _check_due_soon() -> None:
             try:
                 await send_email(
                     req.student.email,
-                    f"ใกล้ครบกำหนดคืน — คำขอ {req.request_code}",
+                    f"ใกล้ครบกำหนดคืน: คำขอ {req.request_code}",
                     f"<p>คำขอยืม <b>{escape(req.request_code)}</b> มีอุปกรณ์ใกล้ครบกำหนดคืนแล้ว "
-                    f"(ภายในวันที่ {fmt_date(target_date)}) กรุณาเตรียมนำอุปกรณ์มาคืน</p>",
+                    f"ภายในวันที่ {fmt_date(target_date)} เตรียมนำอุปกรณ์มาคืนได้เลย</p>",
                 )
             except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้ job ล้ม
                 print(f"[email] แจ้งนักศึกษา {req.student.email} ไม่สำเร็จ: {e}")
@@ -129,7 +129,7 @@ async def _check_overdue(only_request_id: uuid.UUID | None = None) -> None:
         for req in rows:
             req.is_overdue = True
             _notif(db, req.student_id, "overdue",
-                   f"คำขอ {req.request_code} เกินกำหนดคืนแล้ว กรุณาคืนโดยด่วน",
+                   f"คำขอ {req.request_code} เกินกำหนดคืนแล้ว นำอุปกรณ์มาคืนโดยด่วน",
                    borrow_request_id=req.id)
             for admin in admins:
                 _notif(db, admin.id, "overdue",
@@ -143,9 +143,9 @@ async def _check_overdue(only_request_id: uuid.UUID | None = None) -> None:
             try:
                 await send_email(
                     req.student.email,
-                    f"เกินกำหนดคืน — คำขอ {req.request_code}",
+                    f"เกินกำหนดคืน: คำขอ {req.request_code}",
                     f"<p>คำขอยืม <b>{escape(req.request_code)}</b> เกินกำหนดคืนแล้ว "
-                    f"(ครบกำหนด {fmt_date(req.due_date)}) กรุณานำอุปกรณ์มาคืนโดยด่วน</p>",
+                    f"ครบกำหนดตั้งแต่ {fmt_date(req.due_date)} นำอุปกรณ์มาคืนโดยด่วน</p>",
                 )
             except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้ job ล้ม
                 print(f"[email] แจ้งนักศึกษา {req.student.email} ไม่สำเร็จ: {e}")
@@ -193,7 +193,7 @@ async def _check_inspection() -> None:
             ("ถึงรอบตรวจเช็ค", status["overdue"]),
             ("เปิดติดตามแล้วแต่ยังไม่เคยประเมิน", status["unassessed"]),
         ) if rows]
-        message = "อุปกรณ์ที่ควรตรวจสภาพ — " + " · ".join(f"{label} {len(rows)} ({codes(rows)})" for label, rows in lines)
+        message = "อุปกรณ์ที่ควรตรวจสภาพ: " + " · ".join(f"{label} {len(rows)} ({codes(rows)})" for label, rows in lines)
         admins = (await db.execute(
             select(User).where(User.role.in_(STAFF_ROLES), User.is_active == True))).scalars().all()
         for admin in admins:

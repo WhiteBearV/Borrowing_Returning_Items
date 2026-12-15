@@ -47,7 +47,7 @@ const sameKey = (a, b) => a && b && a.byteLength === b.byteLength && new Uint8Ar
 /** เปิดรับบนเครื่องนี้ — ต้องเรียกจากการกดปุ่มตรง ๆ (Safari ขออนุญาตได้เฉพาะใน user gesture จึงขอก่อน await อื่น) */
 export async function enablePush(userId) {
   const perm = await Notification.requestPermission()
-  if (perm !== 'granted') throw new Error('ไม่ได้รับอนุญาตให้แจ้งเตือน — เปิดได้ที่การตั้งค่าเบราว์เซอร์/มือถือ')
+  if (perm !== 'granted') throw new Error('ยังไม่ได้อนุญาตให้แจ้งเตือน เปิดได้ที่การตั้งค่าของเบราว์เซอร์หรือมือถือ')
   const key = toBytes(await pushApi.publicKey())
   let reg
   try {

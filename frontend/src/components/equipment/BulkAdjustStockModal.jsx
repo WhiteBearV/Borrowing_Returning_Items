@@ -13,11 +13,11 @@ export default function BulkAdjustStockModal({ count, onClose, onSave }) {
   const submit = async () => {
     const n = Number(delta)
     if (!Number.isInteger(n) || n === 0) {
-      setError('กรอกจำนวนที่จะบวก/ลบเป็นเลขจำนวนเต็ม ไม่เท่ากับ 0 (ใส่ค่าลบเพื่อลด)')
+      setError('กรอกเลขจำนวนเต็มที่ไม่ใช่ 0 ใส่ค่าบวกเพื่อเพิ่ม ค่าลบเพื่อลด')
       return
     }
     if (!reason.trim()) {
-      setError('กรุณาระบุเหตุผล')
+      setError('ใส่เหตุผลก่อน')
       return
     }
     setError('')
@@ -42,9 +42,9 @@ export default function BulkAdjustStockModal({ count, onClose, onSave }) {
             placeholder="เช่น -2 (ลด 2) หรือ 5 (เพิ่ม 5)"
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
           <p className="mt-1 text-xs text-gray-400 leading-relaxed">
-            <b>ของที่แยกเป็นรายชิ้นแล้ว</b> (1 แถว = 1 ชิ้น เช่นครุภัณฑ์): −3 คือปิด 3 ชิ้นแรกที่ยังว่าง ·
-            +3 คือเปิดคืน 3 ชิ้นที่ปิดอยู่ — ไม่ใช่ลบ 3 จากทุกชิ้น<br />
-            <b>ของที่นับเป็นก้อน</b> (วัสดุสิ้นเปลือง): บวก/ลบกับจำนวนคงเหลือของแถวนั้นตรง ๆ ·
+            <b>ของที่แยกเป็นรายชิ้นแล้ว</b> เช่นครุภัณฑ์ (1 แถวคือ 1 ชิ้น): −3 จะปิด 3 ชิ้นแรกที่ยังว่าง
+            +3 จะเปิดคืน 3 ชิ้นที่ปิดไว้ ไม่ได้ลดทุกชิ้นลงชิ้นละ 3<br />
+            <b>ของที่นับเป็นก้อน</b> เช่นวัสดุสิ้นเปลือง: บวกหรือลบกับจำนวนคงเหลือของแถวนั้นตรง ๆ
             ชิ้นที่มีคนยืมอยู่จะไม่ถูกแตะ
           </p>
         </div>

@@ -347,7 +347,7 @@ async def create_request(
     # บอกผู้ยืมทันทีว่าขั้นต่อไปคืออะไร/ไปรับที่ไหน — เดิมส่งแล้วเงียบ ผู้ยืมไม่รู้ต้องรอหรือต้องไปไหน (24 ก.ย. 69)
     pickup_place = await _default_pickup_location(db)
     await _notify(db, current_user.id, "request_submitted",
-                  f"ส่งคำขอ {req.request_code} แล้ว — รอเจ้าหน้าที่อนุมัติ แล้วไปรับของที่ {pickup_place}",
+                  f"ส่งคำขอ {req.request_code} แล้ว รอเจ้าหน้าที่อนุมัติ จากนั้นไปรับของที่ {pickup_place}",
                   borrow_request_id=req.id)
 
     # เก็บชื่ออุปกรณ์ลง detail ตั้งแต่ตอนเขียน (ไม่ join ทีหลัง) — ของอาจถูกลบถาวรได้ ประวัติต้องยังอ่านออก
@@ -373,7 +373,7 @@ async def create_request(
                 admin.email,
                 f"คำขอยืมใหม่ {req.request_code}",
                 f"<p>{safe_name} ส่งคำขอยืม <b>{safe_code}</b> เข้ามา "
-                f"กรุณาเข้าระบบเพื่อตรวจสอบและอนุมัติ/ปฏิเสธ</p>",
+                f"เข้าระบบเพื่อตรวจและกดอนุมัติหรือปฏิเสธ</p>",
             )
         except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้สร้างคำขอไม่สำเร็จ
             print(f"[email] แจ้ง admin {admin.email} ไม่สำเร็จ: {e}")
@@ -381,8 +381,8 @@ async def create_request(
         await send_email(
             current_user.email,
             f"ส่งคำขอยืม {req.request_code} แล้ว",
-            f"<p>ระบบได้รับคำขอยืม <b>{safe_code}</b> แล้ว กรุณารอเจ้าหน้าที่อนุมัติ "
-            f"(ระบบจะแจ้งเตือนเมื่ออนุมัติ) จากนั้นไปรับของที่ <b>{escape(pickup_place)}</b></p>",
+            f"<p>ระบบได้รับคำขอยืม <b>{safe_code}</b> แล้ว ตอนนี้รอเจ้าหน้าที่อนุมัติ "
+            f"ระบบจะแจ้งเตือนเมื่ออนุมัติแล้ว จากนั้นไปรับของที่ <b>{escape(pickup_place)}</b></p>",
         )
     except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้สร้างคำขอไม่สำเร็จ
         print(f"[email] แจ้งผู้ยืม {current_user.email} ไม่สำเร็จ: {e}")
@@ -788,15 +788,15 @@ async def approve_request(
         # อ่านวันรายชิ้นผ่าน effective_due_date เสมอ
         req.due_date = max(due_by_item.values())
         req.rejection_reason = reject_summary or None
-        msg = (f"คำขอ {req.request_code} ได้รับการอนุมัติแล้ว กรุณาคืนภายใน {fmt_date(req.due_date)}"
+        msg = (f"คำขอ {req.request_code} ได้รับการอนุมัติแล้ว คืนภายใน {fmt_date(req.due_date)}"
                if not rejected else
                f"คำขอ {req.request_code} อนุมัติ {len(approved)} จาก {len(req.items)} รายการ "
-               f"(กำหนดคืนไม่เกิน {fmt_date(req.due_date)}) — ไม่อนุมัติ: {reject_summary}")
+               f"กำหนดคืนไม่เกิน {fmt_date(req.due_date)} ส่วนที่ไม่อนุมัติ: {reject_summary}")
         # นัดรับของต้องอยู่ในแจ้งเตือนบรรทัดเดียวกัน ผู้ยืมจะได้ไม่ต้องเปิดหาว่าไปรับที่ไหนตอนไหน
         if pickup_text:
-            msg += f" — รับของ {pickup_text}"
+            msg += f" · รับของ {pickup_text}"
         if resign_needed:
-            msg += " — วันคืนถูกปรับจากที่ขอ กรุณาลงชื่อใบยืมใหม่ที่หน้า \"การยืมของฉัน\""
+            msg += " · วันคืนถูกปรับจากที่ขอ ลงชื่อใบยืมใหม่ได้ที่หน้า \"คำขอของฉัน\""
         await _notify(db, req.student_id, "approved", msg, borrow_request_id=req.id)
     else:
         # ไม่มีของออกจากคลังสักชิ้น = ปฏิเสธทั้งใบ (ไม่งั้นใบนี้จะค้างเป็น approved ที่ไม่มีอะไรให้คืน)
@@ -842,11 +842,11 @@ async def approve_request(
                 f"คำขอ {req.request_code} ได้รับการอนุมัติ",
                 f"<h2>สวัสดี {escape(req.student.full_name)}</h2>"
                 # อนุมัติครบทุกชิ้น (กรณีปกติ) ใช้ข้อความเดิม — บอก "N จาก M" เฉพาะตอนที่ไม่ครบจริง ๆ
-                + (f"<p>มีรายการอุปกรณ์ถูกยืมในชื่อของคุณ ซึ่งคุณได้รับการอนุมัติเรียบร้อยแล้ว "
-                   f"กรุณาคืนภายในวันที่ {fmt_date(req.due_date)} รายละเอียดอุปกรณ์อยู่ด้านล่าง</p>"
+                + (f"<p>คำขอยืมของคุณได้รับการอนุมัติแล้ว "
+                   f"คืนภายในวันที่ {fmt_date(req.due_date)} รายการอุปกรณ์อยู่ด้านล่าง</p>"
                    if not rejected else
                    f"<p>คำขอของคุณได้รับการอนุมัติ {len(approved)} จาก {len(req.items)} รายการ "
-                   f"กรุณาคืนภายในวันที่ที่ระบุในแต่ละรายการ (ช้าสุด {fmt_date(req.due_date)})</p>")
+                   f"คืนตามวันที่ของแต่ละรายการ ช้าสุดคือ {fmt_date(req.due_date)}</p>")
                 + '<p style="padding:10px;background:#fffbeb;border-radius:8px;">'
                   "<b>อย่าลืม:</b> ดาวน์โหลดใบยืมจากหน้า &quot;การยืมของฉัน&quot; "
                   "แล้วปริ้นลงลายเซ็นผู้ยืม นำมาแสดงตอนรับของ "
@@ -958,7 +958,7 @@ async def request_renew_item(
         # ข้อความนี้ถึงนักศึกษาตรง ๆ — เดิมเป็นภาษาอังกฤษ และไม่บอกว่าถ้ากำหนดเดิมไกลกว่าเพดานนี้
         # (เช่น ยืมทำโปรเจกต์ 60 วัน) ต้องรอใกล้ครบกำหนดก่อน นักศึกษาเลยเข้าใจว่าระบบพัง (QA6-02, 5 พ.ย. 69)
         due = effective_due_date(item, req)
-        hint = (f" — กำหนดคืนเดิม ({due:%d/%m/%Y}) ยังไกลกว่านั้น ขอต่อเวลาได้เมื่อเหลือไม่เกิน {max_days_ahead} วันก่อนครบกำหนด"
+        hint = (f" กำหนดคืนเดิม {due:%d/%m/%Y} ยังไกลกว่านั้น ขอต่อเวลาได้เมื่อเหลือไม่เกิน {max_days_ahead} วันก่อนครบกำหนด"
                 if due >= latest else "")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -1002,7 +1002,7 @@ async def request_renew_item(
                 admin.email,
                 f"นักศึกษาแจ้งขอต่อเวลาคำขอ {req.request_code}",
                 f"<p>{safe_name} แจ้งขอต่อเวลา <b>{safe_item}</b> จากคำขอ <b>{safe_code}</b> "
-                f"ถึงวันที่ {fmt_date(requested_date)} กรุณาเข้าระบบเพื่อตรวจสอบและอนุมัติ/ปฏิเสธ</p>",
+                f"ถึงวันที่ {fmt_date(requested_date)} เข้าระบบเพื่อตรวจและกดอนุมัติหรือปฏิเสธ</p>",
             )
         except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้ยื่นคำขอไม่สำเร็จ
             print(f"[email] แจ้ง admin {admin.email} ไม่สำเร็จ: {e}")
@@ -1139,7 +1139,7 @@ async def request_return_items(
             continue
         await _notify(db, admin.id, "return_requested_admin",
                       f"{current_user.full_name} นัดคืนอุปกรณ์ {len(matched)} รายการ "
-                      f"จากคำขอ {req.request_code} — {appoint_text}",
+                      f"จากคำขอ {req.request_code} นัดไว้ {appoint_text}",
                       borrow_request_id=req.id)
     # log ระดับคำขอ (ไม่ใช่รายชิ้น) — แจ้งขอคืนทีเดียวหลายชิ้น เขียนแถวเดียวพอ
     await audit_service.log_action(db, current_user, "request_return", "borrow_requests", req.id, {
@@ -1162,7 +1162,7 @@ async def request_return_items(
                 f"นักศึกษานัดคืนอุปกรณ์ คำขอ {req.request_code}",
                 f"<p>{safe_name} แจ้งขอคืนอุปกรณ์ {len(matched)} รายการจากคำขอ <b>{safe_code}</b></p>"
                 f"<p><b>นัดคืน:</b> {escape(appoint_text)}</p>"
-                f"<p>กรุณาเข้าระบบเพื่อตรวจสอบและยืนยันรับคืน</p>",
+                f"<p>เข้าระบบเพื่อตรวจและยืนยันรับคืน</p>",
             )
         except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้แจ้งขอคืนไม่สำเร็จ
             print(f"[email] แจ้ง admin {admin.email} ไม่สำเร็จ: {e}")
@@ -1811,7 +1811,7 @@ async def swap_item(
     })
     await _notify(db, req.student_id, "item_swapped",
                   f"คำขอ {req.request_code}: เปลี่ยน {old.equipment_name} จาก {old.equipment_code} "
-                  f"เป็น {new.equipment_code} แล้ว (กำหนดคืนเดิม)"
+                  f"เป็น {new.equipment_code} แล้ว กำหนดคืนยังเป็นวันเดิม"
                   + (f" · ค่าเสียหายหน่วยเดิม {old.fine_total:,.2f} บาท" if old.fine_total > 0 else ""),
                   borrow_request_id=req.id)
     await db.commit()
@@ -2087,7 +2087,7 @@ async def send_manual_reminder(db: AsyncSession, request_id: uuid.UUID) -> None:
             req.student.email,
             f"แจ้งเตือน: คำขอ {req.request_code} ครบกำหนดคืน",
             f"<p>คำขอยืม <b>{escape(req.request_code)}</b> ครบกำหนดคืนวันที่ {fmt_date(due)} "
-            f"กรุณานำอุปกรณ์มาคืน</p>",
+            f"นำอุปกรณ์มาคืนตามกำหนด</p>",
         )
     except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้ส่ง reminder ล้ม
         print(f"[email] แจ้งนักศึกษา {req.student.email} ไม่สำเร็จ: {e}")
@@ -2106,8 +2106,8 @@ def _assert_not_own_fine(actor: User, req: BorrowRequest) -> None:
 
 # ยอดเป็น 0 ด้วยการแก้มือ = ยกเว้นค่าปรับทางอ้อม (สิทธิ์ superadmin) และแย่กว่าด้วย เพราะสถานะกลายเป็น "none"
 # หายจากหน้าค่าปรับ/รายงานเลย ขณะที่ "ยกเว้น" ยังเก็บยอดไว้ตรวจย้อนหลังได้ — บังคับให้ไปทางยกเว้นเสมอ
-_ZERO_FINE_DETAIL = ("แก้ยอดค่าปรับเป็น 0 ไม่ได้ — ถ้าไม่เรียกเก็บให้ใช้ \"ยกเว้นค่าปรับ\" (ผู้ดูแลระบบสูงสุด) "
-                     "เพื่อให้ยังตรวจสอบย้อนหลังได้")
+_ZERO_FINE_DETAIL = ("แก้ยอดค่าปรับเป็น 0 ไม่ได้ ถ้าจะไม่เรียกเก็บ ให้ผู้ดูแลระบบสูงสุดใช้ \"ยกเว้นค่าปรับ\" "
+                     "ยอดจะได้ยังตรวจสอบย้อนหลังได้")
 
 
 def _load_fine_item(req: BorrowRequest, item_id: uuid.UUID) -> BorrowItem:

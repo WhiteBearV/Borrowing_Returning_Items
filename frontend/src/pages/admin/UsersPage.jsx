@@ -64,7 +64,7 @@ export default function UsersPage() {
       ? `อนุมัติให้ "${user.full_name}" (${user.student_id ?? '—'}) ใช้งานระบบได้?\n`
         + `เหตุผลที่ระบบกันไว้: ${user.approval_note ?? '—'}`
       : `ปฏิเสธคำขอสมัครของ "${user.full_name}" (${user.student_id ?? '—'})?\n`
-        + 'บัญชีจะยังอยู่ในระบบแต่เข้าใช้งานไม่ได้ (ลบถาวรทำได้ทีหลัง)',
+        + 'บัญชีจะยังอยู่ในระบบแต่เข้าใช้งานไม่ได้ ถ้าจะลบถาวรค่อยทำทีหลังได้',
     confirmLabel: approve ? 'อนุมัติ' : 'ปฏิเสธ',
     danger: !approve,
     onConfirm: async () => {
@@ -164,7 +164,7 @@ export default function UsersPage() {
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
           <p className="text-sm font-medium text-amber-900">
             ผู้สมัครรออนุมัติ {pending.length} คน
-            <span className="font-normal text-amber-700"> — ไม่พบชื่อ/รหัสในรายชื่อที่สาขารับรอง</span>
+            <span className="font-normal text-amber-700"> ไม่พบชื่อหรือรหัสในรายชื่อที่สาขารับรอง</span>
           </p>
           <ul className="mt-2 divide-y divide-amber-200/70">
             {pending.map((u) => (
@@ -316,7 +316,7 @@ function StudyEditModal({ user, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!reason.trim()) { setError('กรุณาระบุเหตุผลที่แก้ไข'); return }
+    if (!reason.trim()) { setError('ใส่เหตุผลที่แก้ไขด้วย'); return }
     const payload = {
       enrollment_year: enrollmentYear === '' ? null : Number(enrollmentYear),
       is_transfer: isTransfer,
@@ -473,7 +473,7 @@ function AddUserModal({ onClose, onCreated }) {
           </>
         ) : (
           <div>
-            <input className={input} placeholder="รหัสประจำตัวอาจารย์/เจ้าหน้าที่ เช่น 01MNK01, KIT.SA06 (ใช้ล็อกอิน)"
+            <input className={input} placeholder="รหัสประจำตัวอาจารย์หรือเจ้าหน้าที่ที่ใช้ล็อกอิน เช่น 01MNK01, KIT.SA06"
               required pattern="(?=.*[A-Za-z])[A-Za-z0-9_.\-]{4,20}" title="4-20 ตัว ใช้ตัวอักษร ตัวเลข . - _ และต้องมีตัวอักษรอย่างน้อย 1 ตัว"
               value={form.username} onChange={set('username')} />
             <p className="text-xs text-gray-500 mt-1">

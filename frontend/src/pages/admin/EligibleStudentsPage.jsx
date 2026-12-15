@@ -74,7 +74,7 @@ export default function EligibleStudentsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">รายชื่อนักศึกษาที่รับรอง</h1>
           <p className="text-xs text-gray-500 mt-1 max-w-2xl leading-relaxed">
-            ใช้ตรวจตอนสมัครใช้งาน — <b>ชื่อและสาขาของผู้สมัครจะถูกยึดตามรายชื่อนี้ ไม่ใช่ตามที่กรอกเอง</b>
+            ใช้ตรวจตอนสมัครใช้งาน <b>ระบบจะใช้ชื่อและสาขาตามรายชื่อนี้แทนค่าที่ผู้สมัครกรอกเอง</b>
             {' '}· คนที่ไม่อยู่ในรายชื่อยังสมัครได้ แต่ต้องรอเจ้าหน้าที่อนุมัติที่หน้า "จัดการผู้ใช้"
           </p>
         </div>
@@ -92,7 +92,7 @@ export default function EligibleStudentsPage() {
 
       <p className="mt-2 text-xs text-gray-400">
         รองรับไฟล์ .xls (ไฟล์ที่ export จากสำนักทะเบียนโดยตรง) · .xlsx · .csv · .pdf —
-        ระบบอ่านสาขา/รุ่น/อาจารย์ที่ปรึกษาจากหัวกระดาษให้อัตโนมัติ นำเข้าไฟล์ของอาจารย์หลายคนต่อกันได้
+        ระบบอ่านสาขา รุ่น และอาจารย์ที่ปรึกษาจากหัวกระดาษให้เอง นำเข้าไฟล์ของอาจารย์หลายคนต่อกันได้
       </p>
 
       {error && <p className="mt-3 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
@@ -168,7 +168,7 @@ export default function EligibleStudentsPage() {
           </table>
           {data.items.length === 0 && (
             <EmptyState className="py-10">
-              ยังไม่มีรายชื่อในระบบ — กด "นำเข้าไฟล์รายชื่อ" เพื่อเริ่มต้น
+              ยังไม่มีรายชื่อในระบบ กด "นำเข้าไฟล์รายชื่อ" เพื่อเริ่ม
             </EmptyState>
           )}
         </div>

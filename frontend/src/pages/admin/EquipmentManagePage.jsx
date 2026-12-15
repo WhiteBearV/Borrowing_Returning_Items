@@ -302,22 +302,22 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
           {tab === 'identity' && <>
           {[
             { label: `รหัสอุปกรณ์${isEdit ? ' *' : ''}`, key: 'code', required: isEdit, disabled: false,
-              placeholder: isEdit ? undefined : 'เว้นว่าง = ระบบออกให้ (เช่น DT-D-00001)',
-              tip: 'รหัสที่ระบบใช้อ้างอิงอุปกรณ์ (ติดสติกเกอร์/QR) — คนละอย่างกับเลขครุภัณฑ์ราชการ ซึ่งกรอกที่แท็บ "ทะเบียน & การเงิน"' },
+              placeholder: isEdit ? undefined : 'เว้นว่างไว้ ระบบจะออกให้ เช่น DT-D-00001',
+              tip: 'รหัสที่ระบบใช้อ้างอิงอุปกรณ์ และพิมพ์บนสติกเกอร์ QR เลขครุภัณฑ์ราชการเป็นคนละเลข กรอกที่แท็บ "ทะเบียน & การเงิน"' },
             { label: 'ชื่ออุปกรณ์ *', key: 'name', required: true,
               placeholder: 'เช่น เซ็นเซอร์อุณหภูมิและความชื้น DHT11',
-              tip: 'ตั้งชื่อแบบ ประเภท + คุณสมบัติ + รุ่น เช่น «เซ็นเซอร์อุณหภูมิและความชื้น DHT11»\nไม่ใช่ «DHT11» เฉย ๆ — ไม่งั้นคนที่ไม่รู้จักรุ่นค้นหาไม่เจอ (ดู docs/naming-convention.md)' },
+              tip: 'ตั้งชื่อแบบ ประเภท + คุณสมบัติ + รุ่น เช่น «เซ็นเซอร์อุณหภูมิและความชื้น DHT11»\nถ้าตั้งแค่ «DHT11» คนที่ไม่รู้จักรุ่นจะค้นหาไม่เจอ' },
             { label: 'ผู้ผลิต', key: 'manufacturer', placeholder: 'เช่น Aosong, Dell (ไม่บังคับ)' },
             { label: 'รุ่น (Model)', key: 'model_number', placeholder: 'เช่น DHT11, Latitude 5400 (ไม่บังคับ)',
-              tip: 'ชื่อรุ่นที่เหมือนกันทุกชิ้นของรุ่นนี้ — คนละอย่างกับ SN (ไม่ซ้ำรายชิ้น) และรหัสอุปกรณ์ (ระบบออกให้)\nกรอกไว้แล้วค้นด้วยชื่อรุ่นก็เจอ แม้ชื่ออุปกรณ์จะเป็นภาษาไทย' },
+              tip: 'รุ่นเหมือนกันทุกชิ้น ส่วน SN ไม่ซ้ำกันรายชิ้น และรหัสอุปกรณ์ระบบออกให้\nกรอกไว้แล้วค้นด้วยชื่อรุ่นก็เจอ แม้ชื่ออุปกรณ์จะเป็นภาษาไทย' },
             { label: 'คำค้นเพิ่มเติม (ไทย/อังกฤษ)', key: 'search_keywords', placeholder: 'เช่น digital multimeter มิเตอร์วัดไฟ (ไม่บังคับ)',
-              tip: 'ชื่ออื่นที่คนอาจใช้เรียกของชิ้นนี้ ทั้งไทยและอังกฤษ ใช้กับช่องค้นหา (คำอังกฤษใช้กับปุ่มค้นด้วยรูปด้วย)\nชื่อไทยล้วนให้เติมคำอังกฤษ ชื่ออังกฤษล้วนให้เติมคำทับศัพท์ · มีผลทั้งรุ่น (กรอกที่หน่วยไหนก็ได้)' },
+              tip: 'ชื่ออื่นที่คนอาจใช้เรียกของชิ้นนี้ ทั้งไทยและอังกฤษ ใช้กับช่องค้นหา และคำอังกฤษใช้กับปุ่มค้นด้วยรูปด้วย\nชื่อไทยล้วนให้เติมคำอังกฤษ ชื่ออังกฤษล้วนให้เติมคำทับศัพท์ กรอกที่หน่วยไหนก็มีผลทั้งรุ่น' },
             { label: 'SN (Serial Number ผู้ผลิต)', key: 'serial_number', placeholder: 'เลขที่ผู้ผลิตติดมากับเครื่อง (ไม่บังคับ)',
-              tip: 'เลขประจำเครื่องจากผู้ผลิต ไม่ซ้ำกันรายชิ้น — คนละอย่างกับรหัสอุปกรณ์ (ระบบออกให้) เลขครุภัณฑ์ (ทะเบียนราชการ) และรุ่น (เหมือนกันทุกชิ้น)' },
+              tip: 'เลขประจำเครื่องจากผู้ผลิต แต่ละชิ้นไม่ซ้ำกัน ไม่ใช่รหัสอุปกรณ์ที่ระบบออกให้ ไม่ใช่เลขครุภัณฑ์ราชการ และไม่ใช่รุ่น' },
             { label: 'ห้อง', key: 'location', placeholder: 'เช่น 15312 (ไม่บังคับ)', list: 'room-options',
-              tip: 'เลขห้องอย่างเดียว — ใช้กรองตามห้อง/ตรวจครุภัณฑ์/QR ห้อง เลือกจากรายการได้ จะได้สะกดตรงกับของชิ้นอื่นในห้องเดียวกัน' },
+              tip: 'ใส่แค่เลขห้อง ระบบใช้ช่องนี้กรองตามห้อง ตรวจครุภัณฑ์ และทำ QR ห้อง เลือกจากรายการได้ จะได้สะกดตรงกับของชิ้นอื่นในห้องเดียวกัน' },
             { label: 'ตำแหน่งในห้อง', key: 'location_detail', placeholder: 'เช่น ตู้A ชั้น3 (ไม่บังคับ)',
-              tip: 'ตู้/ชั้น/มุม ที่วางของในห้อง — ย้ายห้องแล้วต้องกรอกใหม่ (ระบบล้างตำแหน่งเดิมให้ถ้าไม่ได้กรอก)' },
+              tip: 'ตู้ ชั้น หรือมุมที่วางของในห้อง ถ้าย้ายห้องแล้วไม่กรอกตำแหน่งใหม่ ระบบจะล้างตำแหน่งเดิมออก' },
           ].map(({ label, key, required, disabled, placeholder, tip, list }) => (
             <div key={key}>
               <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
@@ -417,7 +417,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
                 อัตราค่าปรับคืนเกินกำหนด
-                <Tooltip text={'มีผลกับทุกชิ้นในรุ่นนี้ (ชื่อเดียวกัน) · อัตราถูกล็อกตอนอนุมัติ ของที่ยืมอยู่ไม่เปลี่ยนตาม\nเพิ่ม/แก้ป้ายอัตราได้ที่หน้าการตั้งค่า (ผู้ดูแลระบบสูงสุด)'} />
+                <Tooltip text={'มีผลกับทุกชิ้นที่ชื่อเดียวกัน อัตราล็อกตอนอนุมัติ ของที่ยืมอยู่จึงไม่เปลี่ยนตาม\nผู้ดูแลระบบสูงสุดเพิ่มหรือแก้ป้ายอัตราได้ที่หน้าการตั้งค่า'} />
               </label>
               <select value={form.fine_rate_id ?? ''} onChange={set('fine_rate_id')}
                 className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
@@ -441,7 +441,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
               onChange={(e) => setForm({ ...form, is_borrowable: !e.target.checked })} />
             <span className="text-xs text-gray-600">
               <span className="font-medium text-gray-700">ของประจำห้อง — ห้ามยืมออก</span>
-              <br />เช่น โต๊ะ ตู้ ทีวี เครื่องที่ติดตั้งประจำที่ — นักศึกษาจะเห็นแต่ยืมไม่ได้
+              <br />เช่น โต๊ะ ตู้ ทีวี เครื่องที่ติดตั้งประจำที่ นักศึกษาเห็นในรายการแต่ยืมไม่ได้
             </span>
           </label>
 
@@ -528,7 +528,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
                   {/* ซ่อมเสร็จกลับมาพร้อมใช้ — เสนอประเมินพร้อมกันได้เลยในคำขอเดียว */}
                   {repairedToAvailable && (
                     <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
-                      <p className="text-xs font-medium text-emerald-800">สถานะกลับมาพร้อมใช้ — ประเมินคุณภาพพร้อมกันได้ (ไม่บังคับ)</p>
+                      <p className="text-xs font-medium text-emerald-800">สถานะกลับมาพร้อมใช้แล้ว จะประเมินคุณภาพไปด้วยเลยก็ได้</p>
                       <QualityAssessField
                         currentQuality={qualityInfo?.current_quality} defaultDrop={defaultDrop}
                         value={qualityAfterRepair} onChange={setQualityAfterRepair}
@@ -566,7 +566,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             {!canEditFinance && (
               <p className="md:col-span-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                 ตัวเลขทะเบียน/การเงินแก้ได้เฉพาะ<b>ผู้ดูแลระบบสูงสุด</b> เพราะกระทบค่าเสื่อม มูลค่าในใบยืมเก่า
-                และค่าเสียหายที่เรียกเก็บย้อนหลัง — ถ้าต้องแก้ ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
+                และค่าเสียหายที่เรียกเก็บย้อนหลัง ถ้าต้องแก้ ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
               </p>
             )}
             {/* เลขครุภัณฑ์มีเฉพาะครุภัณฑ์ — วัสดุไม่มีเลขทะเบียนราชการ ซ่อนช่องไว้ไม่ให้สับสน (ผู้ใช้ขอ 24 ก.ย. 69) */}
@@ -583,10 +583,10 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             {form.item_type === 'durable' && <div className="md:col-span-2">
               <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
                 เลขครุภัณฑ์
-                <Tooltip text={'เลขทะเบียนครุภัณฑ์ของราชการ 15 หลัก เช่น 63-214-237-001-0002 — แยกจากรหัสอุปกรณ์ที่ระบบออกให้\nช่องนี้มีเฉพาะประเภทครุภัณฑ์'} />
+                <Tooltip text={'เลขทะเบียนครุภัณฑ์ของราชการ 15 หลัก เช่น 63-214-237-001-0002 เป็นคนละเลขกับรหัสอุปกรณ์ที่ระบบออกให้\nช่องนี้มีเฉพาะประเภทครุภัณฑ์'} />
               </label>
               <input type="text" disabled={!canEditFinance} maxLength={50}
-                value={form.asset_number ?? ''} onChange={set('asset_number')} placeholder="เช่น 63-214-237-001-0002 — พิมพ์ติดกันได้ ระบบใส่ขีดให้"
+                value={form.asset_number ?? ''} onChange={set('asset_number')} placeholder="เช่น 63-214-237-001-0002 พิมพ์ติดกันได้ ระบบใส่ขีดให้"
                 className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-500" />
             </div>}
             <div>
@@ -598,7 +598,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
                 วันที่ได้มา *
-                <Tooltip text={'วันที่ได้รับของเข้าทะเบียนจริง (คนละอย่างกับวันที่บันทึกเข้าระบบ)\nใช้คำนวณอายุอุปกรณ์และค่าเสื่อมราคา'} />
+                <Tooltip text={'วันที่ได้รับของเข้าทะเบียนจริง ไม่ใช่วันที่บันทึกเข้าระบบ\nใช้คำนวณอายุอุปกรณ์และค่าเสื่อมราคา'} />
               </label>
               <DateInput type="date" disabled={!canEditFinance}
                 value={(form.acquired_at ?? '').slice(0, 10)} onChange={set('acquired_at')}
@@ -615,7 +615,7 @@ function EquipmentModal({ initial, categories, onClose, onSave }) {
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-gray-600 mb-1">
                 มูลค่าตามบัญชี (บาท)
-                <Tooltip text={'ปกติระบบคำนวณให้เองแบบเส้นตรงจากราคาที่ซื้อ + วันที่ได้มา + อายุการใช้งาน\nกรอกช่องนี้เมื่อต้องการใช้ตัวเลขจากงานบัญชีแทน — ลบค่าออกเพื่อกลับไปใช้ค่าที่คำนวณ'} />
+                <Tooltip text={'ปกติระบบคำนวณให้เองแบบเส้นตรงจากราคาที่ซื้อ วันที่ได้มา และอายุการใช้งาน\nกรอกช่องนี้เมื่อจะใช้ตัวเลขจากงานบัญชีแทน ลบค่าออกเมื่อจะกลับไปใช้ค่าที่คำนวณ'} />
               </label>
               <input type="number" min={0} step="0.01" disabled={!canEditFinance}
                 value={form.book_value_override ?? ''} onChange={set('book_value_override')}
@@ -646,7 +646,7 @@ const BULK_FIELDS = [
   { key: 'manufacturer', tab: 'identity', label: 'ผู้ผลิต', type: 'text', placeholder: 'เช่น Aosong, Dell' },
   { key: 'model_number', tab: 'identity', label: 'รุ่น (Model)', type: 'text', placeholder: 'เช่น DHT11' },
   { key: 'search_keywords', tab: 'identity', label: 'คำค้นเพิ่มเติม ไทย/อังกฤษ (มีผลทั้งรุ่น · เว้นว่าง = ล้าง)', type: 'text', placeholder: 'เช่น digital multimeter' },
-  { key: 'location', tab: 'identity', label: 'ห้อง', type: 'text', placeholder: 'เช่น 15312 (ไม่เลือกแก้ตำแหน่ง = แถวที่ย้ายห้องจะล้างตำแหน่งเดิม)' },
+  { key: 'location', tab: 'identity', label: 'ห้อง', type: 'text', placeholder: 'เช่น 15312 ถ้าไม่ได้แก้ตำแหน่งด้วย แถวที่ย้ายห้องจะถูกล้างตำแหน่งเดิม' },
   { key: 'location_detail', tab: 'identity', label: 'ตำแหน่งในห้อง', type: 'text', placeholder: 'เช่น ตู้A ชั้น3' },
   { key: 'category_ids', tab: 'identity', label: 'หมวดหมู่ (แทนที่ของเดิมทั้งหมด)', type: 'categories', full: true },
   { key: 'description', tab: 'identity', label: 'คำอธิบาย', type: 'textarea', full: true },
@@ -757,11 +757,11 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
   const submit = async (e) => {
     e.preventDefault()
     if (enabled.category_ids && (values.category_ids ?? []).length === 0) {
-      setTab('identity'); setError('เลือกหมวดหมู่อย่างน้อย 1 หมวด หรือไม่ติ๊กช่องนี้ถ้าไม่ต้องการแก้'); return
+      setTab('identity'); setError('เลือกหมวดหมู่อย่างน้อย 1 หมวด หรือเอาติ๊กช่องนี้ออกถ้าไม่ได้จะแก้'); return
     }
     // กันเผลอติ๊กแล้วส่งรายการว่าง = ลบรูปทุกรายการที่เลือก
     if (enabled.image_urls && (values.image_urls ?? []).length === 0) {
-      setTab('identity'); setError('อัปโหลดรูปอย่างน้อย 1 รูป หรือไม่ติ๊กช่องรูปภาพถ้าไม่ต้องการแก้'); return
+      setTab('identity'); setError('อัปโหลดรูปอย่างน้อย 1 รูป หรือเอาติ๊กช่องรูปภาพออกถ้าไม่ได้จะแก้'); return
     }
     if (uploading) { setError('รอรูปอัปโหลดให้เสร็จก่อน'); return }
     const update = {}
@@ -902,7 +902,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{count} รายการ</span>
         </div>
         <p className="mb-3 text-xs text-gray-500">
-          ติ๊ก <b>แก้ไข</b> เฉพาะช่องที่ต้องการเปลี่ยน — ค่าที่กรอกจะถูกตั้งให้<b>ทุกรายการที่เลือก</b>
+          ติ๊ก <b>แก้ไข</b> เฉพาะช่องที่จะเปลี่ยน ค่าที่กรอกจะใช้กับ<b>ทุกรายการที่เลือก</b>
           ช่องที่ไม่ติ๊กคงค่าเดิมของแต่ละรายการ
         </p>
         <div className="flex gap-1 border-b border-gray-200 mb-4">
@@ -923,7 +923,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
           {tab === 'identity' && <>
             {fieldsOf('identity')}
             <p className="md:col-span-2 text-xs text-gray-400">
-              รหัส · SN · จำนวน · รูปภาพ ไม่เหมือนกันรายชิ้น — แก้ได้จากปุ่ม "แก้ไข" ของแต่ละรายการ
+              รหัส SN และจำนวนต่างกันรายชิ้น แก้ได้จากปุ่ม "แก้ไข" ของแต่ละรายการ
             </p>
           </>}
 
@@ -954,7 +954,7 @@ function BulkEditModal({ count, categories, onClose, onSave }) {
             {!canEditFinance && (
               <p className="md:col-span-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                 ตัวเลขทะเบียน/การเงินแก้ได้เฉพาะ<b>ผู้ดูแลระบบสูงสุด</b> เพราะกระทบค่าเสื่อม มูลค่าในใบยืมเก่า
-                และค่าเสียหายที่เรียกเก็บย้อนหลัง — ถ้าต้องแก้ ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
+                และค่าเสียหายที่เรียกเก็บย้อนหลัง ถ้าต้องแก้ ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
               </p>
             )}
             {fieldsOf('finance')}
@@ -1170,7 +1170,7 @@ export default function EquipmentManagePage() {
     if (reason === null) return // กด Cancel
     setConfirm({
       title: 'ปลดระวางอุปกรณ์',
-      message: `ปลดระวาง "${name}" ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nอุปกรณ์จะไม่สามารถยืมได้อีก`,
+      message: `ปลดระวาง "${name}" ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nปลดระวางแล้วจะยืมไม่ได้อีก`,
       confirmLabel: 'ปลดระวาง',
       danger: true,
       onConfirm: async () => {
@@ -1188,11 +1188,11 @@ export default function EquipmentManagePage() {
 
   // ดาวน์โหลด PDF ใบรับเข้าคลัง (receipt) / ใบปลดระวาง (disposal) ตามช่วงวันที่
   const downloadDoc = async (kind) => {
-    if (!docRange.from || !docRange.to) { alert('กรุณาเลือกช่วงวันที่'); return }
+    if (!docRange.from || !docRange.to) { alert('เลือกช่วงวันที่ก่อน'); return }
     try {
       await openPdf(equipmentApi.stockDocument(kind, docRange.from, docRange.to))
     } catch (e) {
-      alert(e.response?.data?.detail || 'ไม่สามารถสร้างเอกสารได้')
+      alert(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
     }
   }
 
@@ -1200,14 +1200,14 @@ export default function EquipmentManagePage() {
     try {
       await openPdf(equipmentApi.repairDocument())
     } catch (e) {
-      alert(e.response?.data?.detail || 'ไม่สามารถสร้างเอกสารได้')
+      alert(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
     }
   }
 
   // แยกวัสดุก้อนเดียว (quantity_total>1) เป็นรายชิ้นคนละรหัส — ยืมจากรุ่นนี้จะแยกเป็นคนละรายการยืมอัตโนมัติหลังแยก
   const splitUnits = (id, name, count) => setConfirm({
     title: 'แยกเป็นรายชิ้น',
-    message: `แยก "${name}" (${count} ชิ้น) ให้เป็นคนละรหัสทั้งหมด ${count} รายการ?\nยืมของจากรุ่นนี้จะแยกเป็นคนละรายการยืมโดยอัตโนมัติหลังแยกแล้ว (ทำครั้งเดียว ย้อนกลับไม่ได้)`,
+    message: `แยก "${name}" (${count} ชิ้น) ให้เป็นคนละรหัสทั้งหมด ${count} รายการ?\nหลังแยกแล้ว การยืมของรุ่นนี้จะแยกเป็นคนละรายการยืมเอง ทำครั้งเดียวและย้อนกลับไม่ได้`,
     confirmLabel: 'แยกเป็นรายชิ้น',
     onConfirm: async () => {
       setConfirm(null)
@@ -1222,7 +1222,7 @@ export default function EquipmentManagePage() {
 
   const deletePermanent = (id, name, groupId) => setConfirm({
     title: 'ลบอุปกรณ์ถาวร',
-    message: `ลบ "${name}" ออกจากระบบถาวร?\n(ทำได้เฉพาะอุปกรณ์ที่ไม่มีประวัติการยืม)`,
+    message: `ลบ "${name}" ออกจากระบบถาวร?\nลบได้เฉพาะอุปกรณ์ที่ไม่เคยมีประวัติการยืม`,
     confirmLabel: 'ลบถาวร',
     danger: true,
     onConfirm: async () => {
@@ -1242,7 +1242,7 @@ export default function EquipmentManagePage() {
   const bulkDeleteSelected = () => setConfirm({
     title: 'ลบอุปกรณ์ถาวรหลายรายการ',
     message: `ลบอุปกรณ์ที่เลือกไว้ ${selected.size} รายการออกจากระบบถาวร?\n`
-      + 'ทำได้เฉพาะชิ้นที่ปลดระวางแล้วและไม่มีประวัติการยืมค้าง — ชิ้นที่ลบไม่ได้จะแสดงเหตุผลแยกให้เห็น ไม่กระทบชิ้นอื่น',
+      + 'ลบได้เฉพาะชิ้นที่ปลดระวางแล้วและไม่มีประวัติการยืมค้าง ชิ้นที่ลบไม่ได้จะขึ้นเหตุผลแยกไว้ ชิ้นอื่นยังลบได้ตามปกติ',
     confirmLabel: 'ลบถาวร',
     danger: true,
     onConfirm: async () => {
@@ -1266,7 +1266,7 @@ export default function EquipmentManagePage() {
     if (reason === null) return // กด Cancel
     setConfirm({
       title: 'ปลดระวางอุปกรณ์หลายรายการ',
-      message: `ปลดระวางอุปกรณ์ที่เลือกไว้ ${selected.size} รายการ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nอุปกรณ์จะไม่สามารถยืมได้อีก`,
+      message: `ปลดระวางอุปกรณ์ที่เลือกไว้ ${selected.size} รายการ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nปลดระวางแล้วจะยืมไม่ได้อีก`,
       confirmLabel: 'ปลดระวาง',
       danger: true,
       onConfirm: async () => {
@@ -1360,7 +1360,7 @@ export default function EquipmentManagePage() {
           </div>
           <div className="mt-4 border-t border-gray-200 pt-3">
             <p className="mb-2 text-xs text-gray-500">
-              บันทึกขออนุมัติซ่อมแซมครุภัณฑ์ — ออกจากครุภัณฑ์ที่สถานะชำรุด/กำลังซ่อมทั้งหมด (ลักษณะที่ชำรุดดึงจากตอนรับคืน)
+              บันทึกขออนุมัติซ่อมแซมครุภัณฑ์ ออกให้ครุภัณฑ์ทุกชิ้นที่สถานะชำรุดหรือกำลังซ่อม ลักษณะที่ชำรุดดึงมาจากตอนรับคืน
             </p>
             <button onClick={downloadRepairDoc}
               className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
@@ -1742,8 +1742,8 @@ function ImportModal({ categories, onClose, onDone }) {
           serial_number: r.serial_number || null,
         })),
       })
-      alert(`บันทึกเข้าระบบแล้ว — เพิ่ม ${applied.new} · แก้ไข ${applied.update} · ปลดระวาง ${applied.retire}\n`
-        + 'ออกใบรับเข้าคลัง/ใบปลดระวาง (PDF) ได้จากปุ่ม "เอกสารคลัง"')
+      alert(`บันทึกเข้าระบบแล้ว: เพิ่ม ${applied.new} · แก้ไข ${applied.update} · ปลดระวาง ${applied.retire}\n`
+        + 'ออกใบรับเข้าคลังหรือใบปลดระวาง (PDF) ได้ที่ปุ่ม "เอกสารคลัง"')
       onDone()
     } catch (err) {
       setError(errMsg(err, 'บันทึกไม่สำเร็จ'))
@@ -1760,12 +1760,12 @@ function ImportModal({ categories, onClose, onDone }) {
       <div className="flex max-h-[92vh] w-full max-w-6xl flex-col rounded-xl bg-white">
         <div className="border-b border-gray-200 px-6 py-4">
           <h2 className="text-lg font-bold text-gray-800">
-            {step === 'draft' ? 'ร่างเอกสารปรับปรุงคลัง — ตรวจก่อนบันทึก' : 'นำเข้าอุปกรณ์จากไฟล์ทะเบียน (Excel / รูปถ่าย / PDF)'}
+            {step === 'draft' ? 'ร่างเอกสารปรับปรุงคลัง ตรวจก่อนบันทึก' : 'นำเข้าอุปกรณ์จากไฟล์ทะเบียน (Excel / รูปถ่าย / PDF)'}
           </h2>
           <p className="mt-0.5 text-xs text-gray-500">
             {step === 'draft'
-              ? 'นี่คือรายการที่จะถูกบันทึกเข้าระบบและลง log — กด “แก้ไข” เพื่อเติมหมวดหมู่ รูป คำอธิบาย ประเภท/จำนวน ได้เหมือนเพิ่มทีละชิ้น'
-              : 'ไฟล์ Excel: อ่านชีต “คณะเทคโนฯดิจิทัล”, “ครุภัณฑ์ที่ได้รับพระราชทาน”, “วัสดุ” และ “SN” (ครุภัณฑ์จับคู่ด้วยเลขครุภัณฑ์) · รูปถ่าย/PDF ของทะเบียนวัสดุก็ได้ (โหมดทดลอง — อ่านด้วย OCR ต้องตรวจทุกแถวก่อนบันทึก)'}
+              ? 'รายการเหล่านี้จะถูกบันทึกเข้าระบบและลง log กด “แก้ไข” เพื่อเติมหมวดหมู่ รูป คำอธิบาย ประเภท หรือจำนวน ได้เหมือนตอนเพิ่มทีละชิ้น'
+              : 'ไฟล์ Excel: อ่านชีต “คณะเทคโนฯดิจิทัล”, “ครุภัณฑ์ที่ได้รับพระราชทาน”, “วัสดุ” และ “SN” โดยครุภัณฑ์จับคู่ด้วยเลขครุภัณฑ์ ใช้รูปถ่ายหรือ PDF ของทะเบียนวัสดุก็ได้ แต่ยังเป็นโหมดทดลองที่อ่านด้วย OCR ต้องตรวจทุกแถวก่อนบันทึก'}
           </p>
         </div>
 
@@ -1801,7 +1801,7 @@ function ImportModal({ categories, onClose, onDone }) {
 
               {meta.skipped.length > 0 && (
                 <p className="mb-3 rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-800">
-                  ข้าม {meta.skipped.length} รายการที่ไม่มีเลขครุภัณฑ์/รหัสในไฟล์ (ต้องออกเลขก่อนจึงนำเข้าได้)
+                  ข้าม {meta.skipped.length} รายการที่ไม่มีเลขครุภัณฑ์/รหัสในไฟล์ ต้องออกเลขก่อนจึงจะนำเข้าได้
                 </p>
               )}
 
@@ -1948,7 +1948,7 @@ function ImportModal({ categories, onClose, onDone }) {
                                   </div>
                                   {r.categories.length === 0 && (
                                     <p className="mt-1 text-gray-400">
-                                      {r.action === 'new' ? 'ยังไม่เลือก — จะเข้าหมวด “ไม่ระบุหมวดหมู่”' : 'ไม่เลือก = ใช้หมวดเดิมใน DB'}
+                                      {r.action === 'new' ? 'ถ้าไม่เลือก จะเข้าหมวด “ไม่ระบุหมวดหมู่”' : 'ถ้าไม่เลือก จะใช้หมวดเดิม'}
                                     </p>
                                   )}
                                 </div>
@@ -1998,7 +1998,7 @@ function ImportModal({ categories, onClose, onDone }) {
               </table>
 
               <p className="mt-4 border-t border-dashed border-gray-300 pt-3 text-xs text-gray-500">
-                จะบันทึกทั้งหมด {selected.length} รายการ — เพิ่ม {count('new')} · แก้ไข {count('update')} · ปลดระวาง {count('retire')}
+                จะบันทึกทั้งหมด {selected.length} รายการ: เพิ่ม {count('new')} · แก้ไข {count('update')} · ปลดระวาง {count('retire')}
                 <span className="block">ทุกบรรทัดจะถูกลง audit log ในชื่อ {user?.full_name ?? '—'} และนำไปออกใบรับเข้าคลัง/ใบปลดระวาง (PDF) ได้</span>
               </p>
             </div>

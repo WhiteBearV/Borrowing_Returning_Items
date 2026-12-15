@@ -185,7 +185,7 @@ export default function PartsPanel({ equipmentId, equipmentValue, equipmentBookV
       {removeTarget && (
         <div className="mt-2 rounded-lg border border-orange-200 bg-orange-50 p-3 space-y-2">
           <p className="text-xs text-orange-800">
-            ถอด <span className="font-medium">{removeTarget.name}</span> ออก — ประวัติจะยังถูกเก็บไว้
+            ถอด <span className="font-medium">{removeTarget.name}</span> ออก ประวัติของชิ้นนี้ยังเก็บไว้
           </p>
           <p className="text-xs text-orange-700/80">
             ระบบไม่ตัด/คืนสต็อกให้ ถ้าจะเอาของที่ถอดออกเข้าคลังให้ยืม ต้องเพิ่มเป็นวัสดุแยกเองที่หน้าจัดการอุปกรณ์

@@ -39,8 +39,8 @@ export default function FineRatesPanel({ canEdit }) {
     <section>
       <h2 className="text-sm font-semibold text-gray-600 mb-1">ป้ายอัตราค่าปรับคืนเกินกำหนด (รายรุ่น)</h2>
       <p className="mb-2 text-xs text-gray-500">
-        เจ้าหน้าที่เลือกป้ายให้อุปกรณ์ได้ที่ฟอร์มอุปกรณ์ (มีผลทั้งรุ่น) · อัตราถูกล็อกตอนอนุมัติ แก้ราคาป้ายแล้วมีผลกับการยืมครั้งถัดไปเท่านั้น
-        · รุ่นใหม่ได้ป้าย "ค่าเริ่มต้น"
+        เจ้าหน้าที่เลือกป้ายให้อุปกรณ์ในฟอร์มอุปกรณ์ เลือกที่หน่วยไหนก็มีผลทั้งรุ่น อัตราจะล็อกตอนอนุมัติ
+        ถ้าแก้ราคาป้าย การยืมที่อนุมัติไปแล้วยังใช้อัตราเดิม รุ่นใหม่จะได้ป้าย "ค่าเริ่มต้น"
       </p>
       {error && <p className="mb-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>}
       <div className="bg-white rounded-xl border border-gray-200 divide-y">

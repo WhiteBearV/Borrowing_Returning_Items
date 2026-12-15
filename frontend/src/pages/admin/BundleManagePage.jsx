@@ -131,7 +131,7 @@ function BundleForm({ initial, onClose, onSave }) {
 
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">
-              อุปกรณ์ตัวกระตุ้น <span className="text-gray-400">(กดเพิ่มตัวนี้ลงตะกร้าแล้วได้ทั้งชุด — ต้องไม่ใช่ของในรายการด้านบน)</span>
+              อุปกรณ์ตัวกระตุ้น <span className="text-gray-400">(เพิ่มตัวนี้ลงตะกร้าแล้วจะได้ทั้งชุด ต้องเป็นคนละชิ้นกับรายการด้านบน)</span>
             </label>
             {triggerEquipmentId ? (
               <div className="flex items-center gap-2 text-sm rounded-lg border border-gray-300 px-3 py-2">

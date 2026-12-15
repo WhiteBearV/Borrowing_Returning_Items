@@ -51,7 +51,7 @@ async def register(db: AsyncSession, body: RegisterRequest) -> dict[str, object]
     elif student_import_service.normalize_name(eligible.full_name) != \
             student_import_service.normalize_name(body.full_name):
         approval_status = "pending"
-        approval_note = f"ชื่อไม่ตรงกับรายชื่อของสาขา (ในรายชื่อคือ \"{eligible.full_name}\")"
+        approval_note = f"ชื่อไม่ตรงกับรายชื่อของสาขา ในรายชื่อเขียนว่า \"{eligible.full_name}\""
     else:
         # ตรงทั้งรหัสและชื่อ → ใช้ค่าจากรายชื่อเป็นหลัก (สาขาในไฟล์อ่านไม่ได้ค่อยใช้ที่ผู้สมัครเลือก)
         full_name = eligible.full_name
@@ -93,7 +93,7 @@ async def register(db: AsyncSession, body: RegisterRequest) -> dict[str, object]
         for admin in staff:
             db.add(Notification(
                 user_id=admin.id, type="registration_pending", channel="in_app",
-                message=f"มีผู้สมัครรออนุมัติ: {full_name} ({body.student_id}) — {approval_note}",
+                message=f"มีผู้สมัครรออนุมัติ: {full_name} ({body.student_id}) {approval_note}",
             ))
 
     token_str = secrets.token_urlsafe(32)
