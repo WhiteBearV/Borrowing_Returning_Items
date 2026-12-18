@@ -13,6 +13,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.database import warm_pool
 from app.dependencies import get_db
 from app.routers import (
     auth, audit, borrow, bundle, change_request, dashboard, eligible_students, equipment, feedback, fine_rates, stocktake,
@@ -47,6 +48,7 @@ def _warn_unsafe_config() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     _warn_unsafe_config()
+    await warm_pool()
     await start_scheduler()
     import_service.sweep_import_dir()
     # ตัววัด event loop lag ของหน้าตรวจสอบระบบ — task เดียววนทุกวินาที ยกเลิกตอนปิดเซิร์ฟเวอร์
