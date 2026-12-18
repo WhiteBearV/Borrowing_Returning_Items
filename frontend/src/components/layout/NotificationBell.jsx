@@ -39,7 +39,8 @@ export default function NotificationBell() {
         // รอบแรกที่โหลด: จำ backlog เดิมไว้เฉยๆ ไม่ดัง กันเสียงดังทันทีตอนเปิดหน้า
         seenIds.current = new Set(unreadIds)
       } else {
-        const hasNew = unreadIds.some((id) => !seenIds.current.has(id))
+        // ไม่ดังกับแจ้งเตือนจากสิ่งที่ผู้ใช้เพิ่งกดเอง (ส่งคำขอ) — เสียงไว้บอกเรื่องที่คนอื่นทำ (18 ธ.ค. 69)
+        const hasNew = list.some((n) => !n.is_read && !seenIds.current.has(n.id) && n.type !== 'request_submitted')
         if (hasNew) beep()
         seenIds.current = new Set(unreadIds)
       }
