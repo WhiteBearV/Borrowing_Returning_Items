@@ -867,7 +867,8 @@ def _location_breakdown(rows: list[Equipment]) -> list[LocationCount]:
 
 
 def _build_group_response(
-    rows: list[Equipment], holders_map: dict[uuid.UUID, list[HolderInfo]], viewer: User | None = None
+    rows: list, holders_map: dict[uuid.UUID, list[HolderInfo]], viewer: User | None = None,
+    rep: Equipment | None = None,
 ) -> EquipmentGroupResponse:
     """ประกอบการ์ดยุบกลุ่ม — field แสดงผลอื่น ๆ ใช้ของหน่วยรหัสต่ำสุด (rows เรียงมาแล้ว)
 
@@ -876,7 +877,8 @@ def _build_group_response(
     หน่วยตัวแทนมาใช้ (ไม่กระทบจริงเพราะมีแค่ consumable เท่านั้นที่ถือพร้อมกันได้หลายคนต่อแถว และ consumable
     ไม่เข้ามาที่นี่เลย เพราะ _group_key ไม่ยุบรวม consumable — unit_count เป็น 1 เสมออยู่แล้ว)
     """
-    rep = rows[0]
+    # rows = ทุกหน่วยในรุ่น (ORM หรือแถวคอลัมน์เบาก็ได้ — ใช้แค่ id/จำนวน/สถานะ/รูป/ห้อง) · rep = ORM เต็มของ rows[0]
+    rep = rep if rep is not None else rows[0]
     eligible = [r for r in rows if _is_eligible(r)]
     rep_holders = holders_map.get(rep.id, [])
     base = EquipmentResponse.model_validate(rep, from_attributes=True).model_dump()
@@ -999,7 +1001,7 @@ async def _grouped_page(
         light = select(
             Equipment.id, Equipment.name, Equipment.item_type, Equipment.quantity_total, Equipment.quantity_available,
             Equipment.is_borrowable, Equipment.status, Equipment.unit_value, Equipment.acquired_at,
-            Equipment.image_url,
+            Equipment.image_url, Equipment.image_urls, Equipment.location,
         )
         if category_id:
             light = light.where(Equipment.categories.any(EquipmentCategory.id == category_id))
@@ -1057,18 +1059,19 @@ async def _grouped_page(
 
     start = (page - 1) * page_size
     page_groups = ordered[start:start + page_size]
-    page_ids = [m.id for ms in page_groups for m in ms]
-    rows = list((await db.execute(
-        select(Equipment).where(Equipment.id.in_(page_ids))
-        .options(selectinload(Equipment.categories)).order_by(Equipment.code)
-    )).scalars().all()) if page_ids else []
-    await attach_book_values(db, rows)
-    await attach_quality_info(db, rows, viewer)
-    by_id = {r.id: r for r in rows}
-    # แถวที่ถูกลบไประหว่างสอง query ข้ามไป (ไม่ให้ทั้งหน้า 500)
+    # โหลด ORM เต็มเฉพาะหน่วยตัวแทน (รหัสต่ำสุด) ของแต่ละการ์ด — ยอดรวม/ห้อง/รูปของทั้งรุ่นคิดจากคอลัมน์เบาที่มีอยู่แล้ว
+    # (18 ธ.ค. 69 ทางแก้ B: เดิมโหลดทุกหน่วยของรุ่นในหน้า ~600 แถว ~45 ms CPU ต่อ 12 การ์ด แม้หน้าที่ค้น/กรองซึ่งแคชไม่ได้)
+    rep_ids = [ms[0].id for ms in page_groups]
+    reps = list((await db.execute(
+        select(Equipment).where(Equipment.id.in_(rep_ids)).options(selectinload(Equipment.categories))
+    )).scalars().all()) if rep_ids else []
+    await attach_book_values(db, reps)
+    await attach_quality_info(db, reps, viewer)
+    by_id = {r.id: r for r in reps}
+    # ตัวแทนที่ถูกลบไประหว่างสอง query ข้ามการ์ดนั้นไป (ไม่ให้ทั้งหน้า 500)
     page_items = [
-        _build_group_response(members, holders_map, viewer)
-        for members in ([by_id[m.id] for m in ms if m.id in by_id] for ms in page_groups) if members
+        _build_group_response(ms, holders_map, viewer, rep=by_id[ms[0].id])
+        for ms in page_groups if ms[0].id in by_id
     ]
     result = PaginatedEquipmentGroup(items=page_items, total=len(ordered), page=page, page_size=page_size,
                                      summary=summary)
