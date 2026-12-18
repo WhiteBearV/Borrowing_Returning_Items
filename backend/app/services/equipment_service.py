@@ -907,6 +907,7 @@ _GROUPED_CACHE: dict = {}
 
 # ponytail: แคชคำตอบทั้งหน้าใน process เดียว (worker เดียว) · หลาย worker ก็ยังถูก แค่แต่ละตัวคำนวณรอบแรกเอง
 _PAGE_CACHE: dict[tuple, PaginatedEquipmentGroup] = {}
+_PAGE_INFLIGHT: dict[tuple, asyncio.Future] = {}
 
 # ทุกตารางที่การ์ดหน้ารายการอ่าน: อุปกรณ์/หมวด · ผู้ถือของ (คำขอ/รายการ) · ป้ายค่าปรับ · settings (ค่าเสื่อม/ซ่อนชื่อผู้ยืม/คุณภาพ)
 # ponytail: ไม่ใส่ users — get_current_user เขียน last_seen_at ตลอด แคชจะหมดอายุทุกครั้งที่มีคนเข้า
@@ -961,6 +962,33 @@ async def list_equipment_grouped(
                     page, page_size)
         if (hit := _PAGE_CACHE.get(page_key)) is not None:
             return hit
+        # แคชเพิ่งหมดอายุ (มีคนอนุมัติ/คืนของ) แล้วคนเปิดพร้อมกัน — ให้คำขอแรกคำนวณ ที่เหลือรอผลเดียวกัน
+        # ไม่งั้นทุกคนคำนวณเองพร้อมกัน (Prod 10 คนตอนแคชว่าง รอ 1.2 วิ)
+        if (pending := _PAGE_INFLIGHT.get(page_key)) is not None:
+            return await asyncio.shield(pending)
+        fut = _PAGE_INFLIGHT[page_key] = asyncio.get_running_loop().create_future()
+        try:
+            result = await _grouped_page(db, page, page_size, viewer, page_key)
+        except BaseException as e:
+            fut.set_exception(e)
+            fut.exception()  # กัน "exception was never retrieved" ตอนไม่มีใครรอ
+            raise
+        else:
+            fut.set_result(result)
+            return result
+        finally:
+            _PAGE_INFLIGHT.pop(page_key, None)
+    return await _grouped_page(db, page, page_size, viewer, None, category_id, item_type, filter_status, search,
+                               location)
+
+
+async def _grouped_page(
+    db: AsyncSession, page: int, page_size: int, viewer: User | None, page_key: tuple | None,
+    category_id: uuid.UUID | None = None, item_type: str | None = None, filter_status: str | None = None,
+    search: str | None = None, location: str | None = None,
+) -> PaginatedEquipmentGroup:
+    """คำนวณหน้ารายการจริง (ส่วนที่แคชไว้ใน list_equipment_grouped) — page_key = None คือหน้าที่กรอง ไม่แคช"""
+    cacheable = page_key is not None
     holders_map = await get_holders_map(db, viewer=viewer)
     version = await _equipment_version(db) if cacheable else None
     if cacheable and _GROUPED_CACHE.get("version") == version:
@@ -1042,9 +1070,10 @@ async def list_equipment_grouped(
     ]
     result = PaginatedEquipmentGroup(items=page_items, total=len(ordered), page=page, page_size=page_size,
                                      summary=summary)
-    if cacheable:
-        if any(k[0] != page_key[0] or k[1] != page_key[1] for k in _PAGE_CACHE):
-            _PAGE_CACHE.clear()  # เวอร์ชัน/วันเปลี่ยน — ทิ้งหน้าเก่าทั้งหมด แคชจึงโตไม่เกินจำนวนหน้า × 2 บทบาท
+    # ไม่แคชหน้าว่าง/เกินหน้าสุดท้าย + เพดาน 200 คีย์ — กันยิง page/page_size สุ่มจนแคชโตไม่จำกัด
+    if cacheable and page_items:
+        if len(_PAGE_CACHE) >= 200 or any(k[0] != page_key[0] or k[1] != page_key[1] for k in _PAGE_CACHE):
+            _PAGE_CACHE.clear()  # เวอร์ชัน/วันเปลี่ยน — ทิ้งหน้าเก่าทั้งหมด
         _PAGE_CACHE[page_key] = result
     return result
 

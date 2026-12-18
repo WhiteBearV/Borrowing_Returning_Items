@@ -57,3 +57,36 @@ async def test_grouped_page_cache_per_role_and_tables(client: AsyncClient, stude
             await db.execute(text(f"UPDATE {table} SET {pk} = {pk} WHERE ctid = (SELECT min(ctid) FROM {table})"))
             await db.commit()
             assert await es._listing_version(db) != before, table
+
+
+async def test_grouped_page_cache_bounded(client: AsyncClient, student_token: str):
+    """หน้าเกินหน้าสุดท้ายไม่ถูกแคช — ยิง page สุ่มไปเรื่อย ๆ แคชต้องไม่โต (รีวิวความปลอดภัย 18 ธ.ค. 69)"""
+    from app.services import equipment_service as es
+
+    await client.get("/equipment/grouped", headers=auth(student_token))
+    size = len(es._PAGE_CACHE)
+    for p in range(9000, 9030):
+        r = await client.get("/equipment/grouped", params={"page": p}, headers=auth(student_token))
+        assert r.status_code == 200 and r.json()["items"] == []
+    assert len(es._PAGE_CACHE) == size
+
+
+async def test_grouped_page_single_flight(client: AsyncClient, student_token: str, monkeypatch):
+    """แคชว่างแล้ว 20 คนเปิดพร้อมกัน — คำนวณครั้งเดียว ที่เหลือรอผลเดียวกัน"""
+    import asyncio
+    from app.services import equipment_service as es
+
+    calls = 0
+    real = es._grouped_page
+
+    async def counting(*a, **k):
+        nonlocal calls
+        calls += 1
+        return await real(*a, **k)
+
+    monkeypatch.setattr(es, "_grouped_page", counting)
+    es._PAGE_CACHE.clear()
+    rs = await asyncio.gather(*(client.get("/equipment/grouped", headers=auth(student_token)) for _ in range(20)))
+    assert {r.status_code for r in rs} == {200}
+    assert len({r.text for r in rs}) == 1
+    assert calls == 1
