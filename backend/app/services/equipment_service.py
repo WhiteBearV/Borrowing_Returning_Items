@@ -957,6 +957,8 @@ async def list_equipment_grouped(
     # แคชทั้งหน้าคำตอบด้วย (18 ธ.ค. 69) — แคชแค่ผลจัดกลุ่มยังเหลือการโหลด ORM ~600 หน่วยของหน้านั้น ~45 ms/คำขอ
     # (Prod: 60 คนพร้อมกัน คนสุดท้ายรอ 5.5 วิ) · คีย์ = ทุกตารางที่การ์ดอ่าน + วันนี้ (มูลค่า/คุณภาพขยับรายวัน)
     # + เจ้าหน้าที่หรือไม่ (ค่าคุณภาพ/ชื่อผู้ยืมต่างกัน) · เขียนตารางไหนก็ตาม = เวอร์ชันเปลี่ยน แคชหมดอายุเอง
+    # ⚠ การ์ดขึ้นกับผู้ดูได้แค่ระดับบทบาท (get_holders_map/attach_quality_info/hide_quality_for_viewer ดูแค่ is_staff)
+    #   ถ้าเพิ่ม field รายคน (เช่น "ของที่ฉันยืม") ต้องใส่ viewer.id ในคีย์ หรือเติม field นั้นหลังดึงจากแคช
     if cacheable:
         page_key = (await _listing_version(db), datetime.now(TZ).date(), is_staff(viewer) if viewer else None,
                     page, page_size)
