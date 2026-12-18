@@ -954,36 +954,34 @@ async def list_equipment_grouped(
     การ์ดทุกรุ่นก่อนตัดเหลือ 24 ใบ ใช้ CPU ~85 ms ต่อคำขอ บน worker เดียวคน 60 คนเปิดพร้อมกันรอ 6 วินาที
     """
     # หน้ารายการแบบไม่กรอง (ทุกคนเปิด) แคชผลจัดกลุ่มไว้จนกว่าคลังจะเปลี่ยน — คำนวณใหม่ทุกคำขอใช้ CPU ~100 ms
-    # คนเปิดพร้อมกันจึงต่อคิวกัน (วัด Prod 30 พ.ย. 69: 60 คน รอ ~12 วิ) · ผลกรองยังคำนวณสดเหมือนเดิม
-    cacheable = not (category_id or location or item_type or filter_status or search)
+    # คนเปิดพร้อมกันจึงต่อคิวกัน (วัด Prod 30 พ.ย. 69: 60 คน รอ ~12 วิ)
+    # ค้น/กรองก็แคชด้วย (คีย์รวมตัวกรอง) — ทั้งห้องค้นคำเดียวกันได้ผลจากแคช · คำค้นไม่ซ้ำใครคำนวณสดครั้งเดียว
+    filters = (category_id, item_type, filter_status, (search or "").strip() or None, location)
     # แคชทั้งหน้าคำตอบด้วย (18 ธ.ค. 69) — แคชแค่ผลจัดกลุ่มยังเหลือการโหลด ORM ~600 หน่วยของหน้านั้น ~45 ms/คำขอ
     # (Prod: 60 คนพร้อมกัน คนสุดท้ายรอ 5.5 วิ) · คีย์ = ทุกตารางที่การ์ดอ่าน + วันนี้ (มูลค่า/คุณภาพขยับรายวัน)
     # + เจ้าหน้าที่หรือไม่ (ค่าคุณภาพ/ชื่อผู้ยืมต่างกัน) · เขียนตารางไหนก็ตาม = เวอร์ชันเปลี่ยน แคชหมดอายุเอง
     # ⚠ การ์ดขึ้นกับผู้ดูได้แค่ระดับบทบาท (get_holders_map/attach_quality_info/hide_quality_for_viewer ดูแค่ is_staff)
     #   ถ้าเพิ่ม field รายคน (เช่น "ของที่ฉันยืม") ต้องใส่ viewer.id ในคีย์ หรือเติม field นั้นหลังดึงจากแคช
-    if cacheable:
-        page_key = (await _listing_version(db), datetime.now(TZ).date(), is_staff(viewer) if viewer else None,
-                    page, page_size)
-        if (hit := _PAGE_CACHE.get(page_key)) is not None:
-            return hit
-        # แคชเพิ่งหมดอายุ (มีคนอนุมัติ/คืนของ) แล้วคนเปิดพร้อมกัน — ให้คำขอแรกคำนวณ ที่เหลือรอผลเดียวกัน
-        # ไม่งั้นทุกคนคำนวณเองพร้อมกัน (Prod 10 คนตอนแคชว่าง รอ 1.2 วิ)
-        if (pending := _PAGE_INFLIGHT.get(page_key)) is not None:
-            return await asyncio.shield(pending)
-        fut = _PAGE_INFLIGHT[page_key] = asyncio.get_running_loop().create_future()
-        try:
-            result = await _grouped_page(db, page, page_size, viewer, page_key)
-        except BaseException as e:
-            fut.set_exception(e)
-            fut.exception()  # กัน "exception was never retrieved" ตอนไม่มีใครรอ
-            raise
-        else:
-            fut.set_result(result)
-            return result
-        finally:
-            _PAGE_INFLIGHT.pop(page_key, None)
-    return await _grouped_page(db, page, page_size, viewer, None, category_id, item_type, filter_status, search,
-                               location)
+    page_key = (await _listing_version(db), datetime.now(TZ).date(), is_staff(viewer) if viewer else None,
+                page, page_size, filters)
+    if (hit := _PAGE_CACHE.get(page_key)) is not None:
+        return hit
+    # แคชเพิ่งหมดอายุ (มีคนอนุมัติ/คืนของ) แล้วคนเปิดพร้อมกัน — ให้คำขอแรกคำนวณ ที่เหลือรอผลเดียวกัน
+    # ไม่งั้นทุกคนคำนวณเองพร้อมกัน (Prod 10 คนตอนแคชว่าง รอ 1.2 วิ)
+    if (pending := _PAGE_INFLIGHT.get(page_key)) is not None:
+        return await asyncio.shield(pending)
+    fut = _PAGE_INFLIGHT[page_key] = asyncio.get_running_loop().create_future()
+    try:
+        result = await _grouped_page(db, page, page_size, viewer, page_key, *filters)
+    except BaseException as e:
+        fut.set_exception(e)
+        fut.exception()  # กัน "exception was never retrieved" ตอนไม่มีใครรอ
+        raise
+    else:
+        fut.set_result(result)
+        return result
+    finally:
+        _PAGE_INFLIGHT.pop(page_key, None)
 
 
 async def _grouped_page(
@@ -991,11 +989,11 @@ async def _grouped_page(
     category_id: uuid.UUID | None = None, item_type: str | None = None, filter_status: str | None = None,
     search: str | None = None, location: str | None = None,
 ) -> PaginatedEquipmentGroup:
-    """คำนวณหน้ารายการจริง (ส่วนที่แคชไว้ใน list_equipment_grouped) — page_key = None คือหน้าที่กรอง ไม่แคช"""
-    cacheable = page_key is not None
+    """คำนวณหน้ารายการจริง (ส่วนที่แคชไว้ใน list_equipment_grouped) — page_key = None = ไม่เก็บลงแคช (ใช้ในเทส/สคริปต์วัด)"""
+    unfiltered = not (category_id or location or item_type or filter_status or search)
     holders_map = await get_holders_map(db, viewer=viewer)
-    version = await _equipment_version(db) if cacheable else None
-    if cacheable and _GROUPED_CACHE.get("version") == version:
+    version = await _equipment_version(db) if unfiltered else None
+    if unfiltered and _GROUPED_CACHE.get("version") == version:
         ordered, summary = _GROUPED_CACHE["ordered"], _GROUPED_CACHE["summary"]
     else:
         light = select(
@@ -1036,13 +1034,15 @@ async def _grouped_page(
         def avail(members: list) -> int:
             return sum(m.quantity_available for m in members if m.is_borrowable and m.status == "available")
 
-        ordered = sorted(groups.values(), key=lambda ms: (avail(ms) <= 0, ms[0].name))
+        # avail ครั้งเดียวต่อรุ่น — เดิมคิดซ้ำทั้งตอนเรียงและตอนสรุป (Prod กรองวัสดุ ~10 ms CPU/คำขอ)
+        av = {id(ms): avail(ms) for ms in groups.values()}
+        ordered = sorted(groups.values(), key=lambda ms: (av[id(ms)] <= 0, ms[0].name))
         by_type: dict[str, dict[str, int]] = {}
         for ms in ordered:
             acc = by_type.setdefault(ms[0].item_type, {"groups": 0, "pieces": 0, "available": 0})
             acc["groups"] += 1
             acc["pieces"] += sum(m.quantity_total for m in ms)
-            acc["available"] += avail(ms)
+            acc["available"] += av[id(ms)]
         type_order = {"durable": 0, "material": 1, "consumable": 2}
         summary = EquipmentListSummary(
             groups=len(ordered),
@@ -1054,7 +1054,7 @@ async def _grouped_page(
             missing_price=sum(any(m.unit_value is None for m in ms) for ms in ordered),
             missing_acquired=sum(any(m.acquired_at is None for m in ms) for ms in ordered),
         )
-        if cacheable:
+        if unfiltered:
             _GROUPED_CACHE.update(version=version, ordered=ordered, summary=summary)
 
     start = (page - 1) * page_size
@@ -1076,7 +1076,7 @@ async def _grouped_page(
     result = PaginatedEquipmentGroup(items=page_items, total=len(ordered), page=page, page_size=page_size,
                                      summary=summary)
     # ไม่แคชหน้าว่าง/เกินหน้าสุดท้าย + เพดาน 200 คีย์ — กันยิง page/page_size สุ่มจนแคชโตไม่จำกัด
-    if cacheable and page_items:
+    if page_key is not None and page_items:
         if len(_PAGE_CACHE) >= 200 or any(k[0] != page_key[0] or k[1] != page_key[1] for k in _PAGE_CACHE):
             _PAGE_CACHE.clear()  # เวอร์ชัน/วันเปลี่ยน — ทิ้งหน้าเก่าทั้งหมด
         _PAGE_CACHE[page_key] = result

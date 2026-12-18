@@ -90,3 +90,28 @@ async def test_grouped_page_single_flight(client: AsyncClient, student_token: st
     assert {r.status_code for r in rs} == {200}
     assert len({r.text for r in rs}) == 1
     assert calls == 1
+
+
+async def test_grouped_search_cached_and_follows_writes(client: AsyncClient, student_token: str):
+    """หน้าค้น/กรองก็แคช (18 ธ.ค. 69) — คีย์แยกตามคำค้น และอุปกรณ์ใหม่ที่ตรงคำค้นต้องโผล่ทันที"""
+    tag = uuid.uuid4().hex[:8]
+
+    async def found(q: str) -> int:
+        r = await client.get("/equipment/grouped", params={"search": q}, headers=auth(student_token))
+        assert r.status_code == 200
+        return r.json()["total"]
+
+    assert await found(f"แคชค้น{tag}") == 0
+    eq = Equipment(id=uuid.uuid4(), code=f"TEST-SCACHE-{tag}", name=f"ทดสอบแคชค้น{tag}", item_type="durable",
+                   quantity_total=1, quantity_available=1, status="available")
+    async with AsyncSessionLocal() as db:
+        db.add(eq)
+        await db.commit()
+    try:
+        assert await found(f"แคชค้น{tag}") == 1           # แคชผลว่างเดิมต้องไม่ค้าง
+        assert await found(f"  แคชค้น{tag}  ") == 1       # ช่องว่างหัวท้ายใช้คีย์เดียวกัน
+        assert await found(f"แคชค้น{tag}x") == 0          # คำค้นต่างกัน คนละคีย์
+    finally:
+        async with AsyncSessionLocal() as db:
+            await db.execute(delete(Equipment).where(Equipment.id == eq.id))
+            await db.commit()
