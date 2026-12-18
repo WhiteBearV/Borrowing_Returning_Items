@@ -905,6 +905,23 @@ def _build_group_response(
 _GROUPED_CACHE: dict = {}
 
 
+# ponytail: แคชคำตอบทั้งหน้าใน process เดียว (worker เดียว) · หลาย worker ก็ยังถูก แค่แต่ละตัวคำนวณรอบแรกเอง
+_PAGE_CACHE: dict[tuple, PaginatedEquipmentGroup] = {}
+
+# ทุกตารางที่การ์ดหน้ารายการอ่าน: อุปกรณ์/หมวด · ผู้ถือของ (คำขอ/รายการ) · ป้ายค่าปรับ · settings (ค่าเสื่อม/ซ่อนชื่อผู้ยืม/คุณภาพ)
+# ponytail: ไม่ใส่ users — get_current_user เขียน last_seen_at ตลอด แคชจะหมดอายุทุกครั้งที่มีคนเข้า
+# แลกกับ: ผู้ยืมเปลี่ยนชื่อ การ์ดโชว์ชื่อเก่าจนกว่าจะมีการยืม/คืน/แก้อุปกรณ์ครั้งถัดไป (เกิดน้อย)
+_LISTING_TABLES = ("equipment", "equipment_category_links", "equipment_categories", "borrow_items",
+                   "borrow_requests", "fine_rates", "settings")
+
+
+async def _listing_version(db: AsyncSession) -> tuple:
+    """เหมือน _equipment_version แต่ครอบทุกตารางที่การ์ดหน้ารายการใช้ — query เดียว ~2–3 ms"""
+    sql = " UNION ALL ".join(
+        f"SELECT count(*), coalesce(sum(xmin::text::bigint), 0) FROM {t}" for t in _LISTING_TABLES)
+    return tuple(tuple(r) for r in (await db.execute(text(sql))).all())
+
+
 async def _equipment_version(db: AsyncSession) -> tuple:
     """ตัวบอกว่าตาราง equipment เปลี่ยนไหม — ทุก insert/update ได้ xmin ใหม่ (เลข transaction ที่มากขึ้นเสมอ) ลบแถว = count ลด
 
@@ -933,10 +950,18 @@ async def list_equipment_grouped(
     (2) โหลด ORM เต็ม + ประกอบการ์ดเฉพาะรุ่นของ "หน้านี้" — เดิมโหลด ORM ทั้งคลัง (1,550 แถว + หมวดหมู่) แล้วสร้าง
     การ์ดทุกรุ่นก่อนตัดเหลือ 24 ใบ ใช้ CPU ~85 ms ต่อคำขอ บน worker เดียวคน 60 คนเปิดพร้อมกันรอ 6 วินาที
     """
-    holders_map = await get_holders_map(db, viewer=viewer)
     # หน้ารายการแบบไม่กรอง (ทุกคนเปิด) แคชผลจัดกลุ่มไว้จนกว่าคลังจะเปลี่ยน — คำนวณใหม่ทุกคำขอใช้ CPU ~100 ms
     # คนเปิดพร้อมกันจึงต่อคิวกัน (วัด Prod 30 พ.ย. 69: 60 คน รอ ~12 วิ) · ผลกรองยังคำนวณสดเหมือนเดิม
     cacheable = not (category_id or location or item_type or filter_status or search)
+    # แคชทั้งหน้าคำตอบด้วย (18 ธ.ค. 69) — แคชแค่ผลจัดกลุ่มยังเหลือการโหลด ORM ~600 หน่วยของหน้านั้น ~45 ms/คำขอ
+    # (Prod: 60 คนพร้อมกัน คนสุดท้ายรอ 5.5 วิ) · คีย์ = ทุกตารางที่การ์ดอ่าน + วันนี้ (มูลค่า/คุณภาพขยับรายวัน)
+    # + เจ้าหน้าที่หรือไม่ (ค่าคุณภาพ/ชื่อผู้ยืมต่างกัน) · เขียนตารางไหนก็ตาม = เวอร์ชันเปลี่ยน แคชหมดอายุเอง
+    if cacheable:
+        page_key = (await _listing_version(db), datetime.now(TZ).date(), is_staff(viewer) if viewer else None,
+                    page, page_size)
+        if (hit := _PAGE_CACHE.get(page_key)) is not None:
+            return hit
+    holders_map = await get_holders_map(db, viewer=viewer)
     version = await _equipment_version(db) if cacheable else None
     if cacheable and _GROUPED_CACHE.get("version") == version:
         ordered, summary = _GROUPED_CACHE["ordered"], _GROUPED_CACHE["summary"]
@@ -1015,8 +1040,13 @@ async def list_equipment_grouped(
         _build_group_response(members, holders_map, viewer)
         for members in ([by_id[m.id] for m in ms if m.id in by_id] for ms in page_groups) if members
     ]
-    return PaginatedEquipmentGroup(items=page_items, total=len(ordered), page=page, page_size=page_size,
-                                   summary=summary)
+    result = PaginatedEquipmentGroup(items=page_items, total=len(ordered), page=page, page_size=page_size,
+                                     summary=summary)
+    if cacheable:
+        if any(k[0] != page_key[0] or k[1] != page_key[1] for k in _PAGE_CACHE):
+            _PAGE_CACHE.clear()  # เวอร์ชัน/วันเปลี่ยน — ทิ้งหน้าเก่าทั้งหมด แคชจึงโตไม่เกินจำนวนหน้า × 2 บทบาท
+        _PAGE_CACHE[page_key] = result
+    return result
 
 
 

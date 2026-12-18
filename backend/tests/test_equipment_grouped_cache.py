@@ -35,3 +35,25 @@ async def test_grouped_cache_follows_every_write(client: AsyncClient, student_to
             await db.execute(delete(Equipment).where(Equipment.id == eq.id))
             await db.commit()
     assert await summary() == base
+
+
+async def test_grouped_page_cache_per_role_and_tables(client: AsyncClient, student_token: str, admin_token: str):
+    """แคชทั้งหน้า (18 ธ.ค. 69): เจ้าหน้าที่กับผู้ยืมได้คนละชุด · เขียนตารางผู้ถือของ/ป้ายค่าปรับ/settings = หมดอายุ"""
+    from sqlalchemy import text
+    from app.services import equipment_service as es
+
+    staff = (await client.get("/equipment/grouped", headers=auth(admin_token))).json()
+    stu = (await client.get("/equipment/grouped", headers=auth(student_token))).json()
+    assert (await client.get("/equipment/grouped", headers=auth(student_token))).json() == stu
+    assert len(es._PAGE_CACHE) >= 2  # คนละคีย์ต่อบทบาท
+    # ผู้ยืมไม่เห็นค่าคุณภาพแม้เจ้าหน้าที่จะทำให้หน้านั้นถูกแคชไปก่อน
+    assert all(i.get("current_quality") is None for i in stu["items"])
+    assert stu["total"] == staff["total"]
+
+    for table, pk in (("borrow_items", "id"), ("borrow_requests", "id"), ("fine_rates", "id"), ("settings", "key")):
+        async with AsyncSessionLocal() as db:
+            before = await es._listing_version(db)
+            # no-op update (ค่าเดิม) — แถวได้ xmin ใหม่ ข้อมูลจริงไม่เปลี่ยน
+            await db.execute(text(f"UPDATE {table} SET {pk} = {pk} WHERE ctid = (SELECT min(ctid) FROM {table})"))
+            await db.commit()
+            assert await es._listing_version(db) != before, table
