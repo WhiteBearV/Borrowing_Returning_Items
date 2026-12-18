@@ -77,8 +77,8 @@ export default function BorrowRequestPage() {
   }
 
   const validate = () => {
-    if (!purpose.trim()) { setError('กรุณาระบุวัตถุประสงค์การยืม'); return false }
-    if (!dueDate) { setError('กรุณาระบุวันที่คาดว่าจะคืนก่อน'); return false }
+    if (!purpose.trim()) { setError('ระบุวัตถุประสงค์การยืมก่อน'); return false }
+    if (!dueDate) { setError('เลือกวันที่คาดว่าจะคืนก่อน'); return false }
     return true
   }
 
@@ -178,12 +178,12 @@ export default function BorrowRequestPage() {
   if (cart.length === 0) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
-        <button onClick={() => navigate(-1)} className="mb-6 text-sm text-gray-500 hover:text-gray-700 hover:underline">
-          ← ย้อนกลับ
-        </button>
-        <p className="text-gray-400 mb-4">ยังไม่มีของในตะกร้า</p>
-        <Link to="/equipment" className="text-primary-600 hover:underline text-sm font-medium">
-          ← เลือกอุปกรณ์
+        <h1 className="text-2xl font-semibold text-gray-900">ตะกร้า</h1>
+        <p className="mt-3 text-gray-500">ยังไม่มีของในตะกร้า</p>
+        <p className="text-sm text-gray-400">เลือกอุปกรณ์ที่จะยืมก่อน แล้วค่อยกลับมายื่นคำขอ</p>
+        <Link to="/equipment"
+          className="mt-6 inline-block rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700">
+          เลือกอุปกรณ์
         </Link>
       </div>
     )

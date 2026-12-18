@@ -56,6 +56,9 @@ services:
       SIGNING_CERT_PATH: /app/signing/cert.pem
       SIGNING_KEY_PATH: /app/signing/key.pem
       VISION_URL: http://vision:8001
+      # ตรวจวันหมดอายุใบรับรองที่ nginx เสิร์ฟจริงสำหรับโดเมนนี้ (การ์ดหน้าตรวจสอบระบบ + แจ้งเตือน superadmin)
+      PUBLIC_DOMAIN: ${SERVER_NAME:-}
+      CERT_CHECK_ADDR: frontend:443
     depends_on:
       db:
         condition: service_healthy
@@ -98,9 +101,17 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      # โดเมนหลัก (เช่น bears.cdti.ac.th) — ว่าง = โหมดปกติไม่ redirect · ตั้งแล้ว IP/ชื่ออื่นถูกพาไปโดเมน
+      # ต้องมีใบจริงใน ./certs/public/ (ติดตั้งด้วย ./install-public-cert.sh) ไม่มี = ถอยเป็นโหมดปกติเอง
+      SERVER_NAME: ${SERVER_NAME:-}
     volumes:
-      # cert จาก ./gen-lan-ca.sh (มี ca.crt ที่ nginx เสิร์ฟให้มือถือติดตั้งที่ /ca.crt) (หรือ certbot ทีหลัง) — ห้าม commit, ดู .gitignore
-      - ./certs:/etc/nginx/certs:ro
+      # ใบ CA คณะ (./gen-lan-ca.sh) ใช้กับ IP + ca.crt ให้ดาวน์โหลด — mount ทีละไฟล์ ไม่เอา ca.key เข้า nginx
+      - ./certs/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro
+      - ./certs/privkey.pem:/etc/nginx/certs/privkey.pem:ro
+      - ./certs/ca.crt:/etc/nginx/certs/ca.crt:ro
+      # ใบจริง *.cdti.ac.th สำหรับโดเมน (./install-public-cert.sh) — ห้าม commit (/certs/ อยู่ใน .gitignore)
+      - ./certs/public:/etc/nginx/certs/public:ro
     depends_on:
       - backend
     restart: unless-stopped

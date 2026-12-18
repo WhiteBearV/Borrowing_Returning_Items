@@ -95,3 +95,8 @@ backend/private_uploads/
 docs/repofficeradvisor*.xls
 # ระบบตัวอย่าง SKGRent (ฐานข้อมูลจริงของระบบภายนอก มีข้อมูลลูกค้า) — ห้ามขึ้น repo สาธารณะ
 docs/MNKPJ/
+
+# ใบรับรองจริง *.cdti.ac.th จาก IT (.pfx + รหัสผ่าน) — มีกุญแจของทั้ง cdti.ac.th ห้าม commit เด็ดขาด (repo public)
+*.pfx
+*.p12
+SSL-CDTI-*

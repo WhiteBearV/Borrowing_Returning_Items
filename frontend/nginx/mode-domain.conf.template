@@ -1,0 +1,91 @@
+# โหมดโดเมน (ตั้ง SERVER_NAME ใน .env) — 17 ธ.ค. 69
+# · พิมพ์ __SERVER_NAME__ = เว็บจริง ใช้ใบจริง *.cdti.ac.th (certs/public/) ทุกเครื่องเชื่อถือเอง
+# · พิมพ์ IP/ชื่ออื่น = หน้าตรวจทาง (_bears_probe.html) ลองแตะโดเมน 10 วิ ได้ = พาไปหน้าเดิมบนโดเมน
+#   ไม่ได้ (DNS ส่วนตัว/เน็ตมือถือ) = เปิดหน้า FAQ บน IP · /api = 307 ไปโดเมน (POST ยังเป็น POST)
+# · IP ยังใช้ใบ CA คณะ (ใบจริงออกให้ IP ไม่ได้) — คนที่มาทาง https://IP จากประวัติ/บุ๊กมาร์ก ต้องผ่าน TLS
+#   ก่อนถึง redirect ได้ · ยุบเหลือใบเดียวทีหลังพร้อมเปลี่ยน 302 → 301
+# __SERVER_NAME__ ถูกแทนตอนเริ่ม container โดย 40-bears-mode.sh
+
+# ── เว็บจริงบนโดเมน ───────────────────────────────────────────────
+server {
+    listen 80;
+    server_name __SERVER_NAME__;
+
+    location = /ca.crt {
+        alias /etc/nginx/certs/ca.crt;
+        default_type application/x-x509-ca-cert;
+        add_header Content-Disposition 'attachment; filename="cdti-borrow-ca.crt"' always;
+    }
+    location / {
+        return 301 https://__SERVER_NAME__$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name __SERVER_NAME__;
+
+    ssl_certificate     /etc/nginx/certs/public/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/public/privkey.pem;
+
+    include /etc/nginx/bears/app.conf;
+}
+
+# ── ชื่ออื่นทั้งหมด (IP) — http และ https ในบล็อกเดียว ───────────────
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+
+    root /usr/share/nginx/html;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # ใบรับรองหลัก CA คณะ — ยังโหลดได้ผ่าน IP (ไม่ redirect)
+    location = /ca.crt {
+        alias /etc/nginx/certs/ca.crt;
+        default_type application/x-x509-ca-cert;
+        add_header Content-Disposition 'attachment; filename="cdti-borrow-ca.crt"' always;
+    }
+
+    # หน้าปัญหาที่พบบ่อย — ต้องเปิดได้ตอนหาโดเมนไม่เจอ จึงไม่ redirect
+    location = /faq {
+        try_files /faq.html =404;
+    }
+    location = /faq.html {
+        add_header Cache-Control "no-cache" always;
+    }
+    # หน้าติดตั้งใบรับรองบน IP ต้องใช้แอป React ทั้งตัว (ล็อกอิน/API ข้าม origin ไม่ได้) → ส่งไปหัวข้อเดียวกันใน FAQ
+    location = /install-cert {
+        return 302 /faq#cert;
+    }
+
+    # service worker/manifest เดิมที่ลงทะเบียนไว้กับ IP — 404 = เบราว์เซอร์ถอน service worker เก่าเอง
+    location = /sw.js {
+        return 404;
+    }
+    location = /manifest.webmanifest {
+        return 404;
+    }
+
+    # API — โปรแกรม/แท็บค้างไม่รัน JavaScript ส่งต่อตรง ๆ · 307 = POST ยังเป็น POST
+    location /api/ {
+        return 307 https://__SERVER_NAME__$request_uri;
+    }
+
+    # หน้าเว็บทุก path — หน้าตรวจทาง (สร้างตอนเริ่ม container) ไม่แคช
+    location / {
+        add_header Cache-Control "no-store" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+        default_type text/html;
+        try_files /_bears_probe.html =503;
+    }
+}

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ปัญหาที่พบบ่อย · BEARS</title>
+<!-- หน้าปัญหาที่พบบ่อย (17 ธ.ค. 69) — HTML นิ่ง ไม่ต้องล็อกอิน ไม่เรียก API
+     เปิดได้ทั้ง bears.cdti.ac.th/faq และ 172.16.142.104/faq (nginx ไม่ redirect หน้านี้) เพราะต้องใช้ได้ตอนหาโดเมนไม่เจอ
+     หัวข้อเรียงจากที่เจอบ่อยสุด · ข้อความผ่านสกิล humanizer · ลิงก์ภายในใช้ path สัมพัทธ์ ห้ามฝังชื่อโดเมน -->
+<style>
+  :root { --blue: #0b4a8b; --ink: #1e293b; --muted: #475569; --line: #e2e8f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f7fb; color: var(--ink); line-height: 1.75; font-size: 17px;
+         font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Thonburi, Tahoma, sans-serif; }
+  header { background: #0b2545; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 10px; }
+  header .logo { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px;
+                 background: #facc15; color: #0b2545; font-weight: 700; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 18px 72px; }
+  h1 { font-size: 28px; margin: 4px 0 6px; color: #0b2545; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin-bottom: 22px; }
+  .toc ol { margin: 0; padding-left: 22px; }
+  .toc a { color: var(--blue); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 20px 14px;
+            margin-bottom: 14px; scroll-margin-top: 12px; }
+  section:target { border-color: #facc15; box-shadow: 0 0 0 3px #fef08a; }
+  h2 { font-size: 20px; margin: 14px 0 6px; color: #0b2545; }
+  p, li { margin: 6px 0; }
+  ul, ol { padding-left: 22px; }
+  b { background: #fef3c7; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+  .path { font-weight: 600; color: #0b2545; }
+  .note { background: #eff6ff; border: 1px solid #bfdbfe; padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
+  .addr { font-family: ui-monospace, Menlo, Consolas, monospace; background: #f1f5f9; padding: 1px 6px; border-radius: 4px;
+          white-space: nowrap; }
+  a.btn { display: inline-block; margin: 6px 0; padding: 10px 16px; border-radius: 8px; background: #0b63c5; color: #fff;
+          text-decoration: none; font-weight: 600; }
+  .top { position: fixed; right: 14px; bottom: 14px; background: #0b2545; color: #fff; border-radius: 999px;
+         padding: 8px 14px; font-size: 15px; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  footer { color: var(--muted); font-size: 15px; margin-top: 24px; }
+  @media (max-width: 480px) { body { font-size: 16px; } h1 { font-size: 24px; } section { padding: 4px 14px 12px; } }
+</style>
+</head>
+<body id="top">
+<header><span class="logo" aria-hidden="true">B</span><a href="/">BEARS ระบบยืม-คืนอุปกรณ์</a></header>
+<main>
+  <h1>ปัญหาที่พบบ่อย</h1>
+  <p class="lead">ที่อยู่ของเว็บคือ <span class="addr">bears.cdti.ac.th</span>
+    ถ้าเปิดชื่อนี้ไม่ได้ ให้เปิดหน้านี้ผ่าน <span class="addr">172.16.142.104/faq</span></p>
+
+  <nav class="toc" aria-label="สารบัญ"><ol>
+    <li><a href="#cant-open">เปิดเว็บไม่ได้ ตอนเปิดเน็ตมือถือคู่กับ Wi-Fi หรืออยู่นอกคณะ</a></li>
+    <li><a href="#dns">เปิดเว็บไม่ได้ ตอนใช้ DNS ส่วนตัว, iCloud Private Relay, VPN หรือแอปกันโฆษณา</a></li>
+    <li><a href="#forgot">ลืมรหัสผ่าน</a></li>
+    <li><a href="#relogin">ต้องเข้าสู่ระบบใหม่หลังเว็บเปลี่ยนที่อยู่</a></li>
+    <li><a href="#email">ไม่ได้รับอีเมลยืนยัน หรือพิมพ์อีเมลผิดตอนสมัคร</a></li>
+    <li><a href="#pending">สมัครแล้วเข้าไม่ได้ ขึ้นว่ารออนุมัติ</a></li>
+    <li><a href="#cant-borrow">กดยืมไม่ได้</a></li>
+    <li><a href="#push">แจ้งเตือนบนมือถือไม่เด้ง</a></li>
+    <li><a href="#camera">กล้องสแกน QR ไม่เปิด</a></li>
+    <li><a href="#cert">ขึ้นเตือนว่า "การเชื่อมต่อไม่เป็นส่วนตัว"</a></li>
+    <li><a href="#old-link">ลิงก์หรือ QR เก่าที่ขึ้นต้นด้วย 172.16.46.130 เปิดไม่ได้</a></li>
+  </ol></nav>
+
+  <section id="cant-open">
+    <h2>1. เปิดเว็บไม่ได้ ตอนเปิดเน็ตมือถือคู่กับ Wi-Fi หรืออยู่นอกคณะ</h2>
+    <p>เว็บนี้เปิดได้เฉพาะตอนต่อ Wi-Fi หรือสาย LAN ของคณะ ใช้เน็ตมือถือ (4G/5G) เปิดไม่ได้
+      บางเครื่องต่อ Wi-Fi อยู่แล้วก็ยังเปิดไม่ได้ เพราะมือถือสลับไปใช้เน็ตมือถือเอง</p>
+    <ol>
+      <li>ปิด <b>ข้อมูลมือถือ</b> ชั่วคราว แล้วเปิดเว็บใหม่</li>
+      <li>iPhone: <span class="path">ตั้งค่า → เซลลูลาร์</span> เลื่อนลงล่างสุดแล้วปิด <b>ผู้ช่วย Wi-Fi</b> (Wi-Fi Assist)</li>
+      <li>Android: <span class="path">ตั้งค่า → Wi-Fi → ขั้นสูง</span> แล้วปิดตัวเลือกที่ชื่อคล้าย
+        <b>สลับไปใช้ข้อมูลมือถือ</b> ชื่อเมนูต่างกันไปตามยี่ห้อ</li>
+      <li>ต่อ Wi-Fi ของคณะแล้วแต่ยังไม่ได้เข้าสู่ระบบ Wi-Fi ให้เปิดเว็บอื่นก่อน หน้าเข้าสู่ระบบ Wi-Fi จะขึ้นมาเอง</li>
+    </ol>
+    <p>ใช้เสร็จแล้วเปิดข้อมูลมือถือกลับได้ตามปกติ</p>
+  </section>
+
+  <section id="dns">
+    <h2>2. เปิดเว็บไม่ได้ ตอนใช้ DNS ส่วนตัว, iCloud Private Relay, VPN หรือแอปกันโฆษณา</h2>
+    <p>ชื่อ <span class="addr">bears.cdti.ac.th</span> รู้จักเฉพาะในเครือข่ายคณะ ถ้าเครื่องไปถามที่อื่น เช่น Google
+      หรือ Cloudflare จะได้คำตอบว่าไม่มีเว็บนี้ แล้วเบราว์เซอร์ขึ้นว่า "ไม่พบเว็บไซต์"</p>
+    <ul>
+      <li>Android: <span class="path">ตั้งค่า → การเชื่อมต่อ (หรือ เครือข่ายและอินเทอร์เน็ต) → DNS ส่วนตัว</span>
+        แล้วเลือก <b>อัตโนมัติ</b> หรือ <b>ปิด</b></li>
+      <li>iPhone: <span class="path">ตั้งค่า → ชื่อของคุณ → iCloud → รีเลย์ส่วนตัว</span> แล้วปิด
+        หรือ <span class="path">ตั้งค่า → Wi-Fi</span> กดปุ่ม ⓘ ข้าง Wi-Fi ของคณะ แล้วปิด <b>จำกัดการติดตามที่อยู่ IP</b></li>
+      <li>ปิด VPN และแอปอย่าง 1.1.1.1, AdGuard หรือ NextDNS ระหว่างใช้งาน</li>
+      <li>คอมพิวเตอร์ที่ตั้ง DNS เป็น 8.8.8.8 หรือ 1.1.1.1 เอง ให้เปลี่ยนกลับเป็นรับค่าอัตโนมัติ</li>
+    </ul>
+    <p class="note">ยังไม่อยากเปลี่ยนค่าในเครื่อง พิมพ์ <span class="addr">172.16.142.104</span> แทนได้
+      ระบบจะลองพาไปเว็บให้ ถ้าพาไปไม่ได้จะกลับมาที่หน้านี้</p>
+  </section>
+
+  <section id="forgot">
+    <h2>3. ลืมรหัสผ่าน</h2>
+    <ol>
+      <li>ที่หน้าเข้าสู่ระบบ กด <b>ลืมรหัสผ่าน?</b></li>
+      <li>กรอกอีเมลที่ใช้ลงทะเบียน แล้วกด <b>ส่งลิงก์ตั้งรหัสผ่านใหม่</b></li>
+      <li>เปิดอีเมลแล้วกดลิงก์ภายใน 1 ชั่วโมง ถ้าไม่เห็นอีเมล ให้ดูในโฟลเดอร์สแปมด้วย</li>
+    </ol>
+    <a class="btn" href="/forgot-password">ไปหน้าลืมรหัสผ่าน</a>
+  </section>
+
+  <section id="relogin">
+    <h2>4. ต้องเข้าสู่ระบบใหม่หลังเว็บเปลี่ยนที่อยู่</h2>
+    <p>เว็บย้ายจากเลข IP มาใช้ชื่อ <span class="addr">bears.cdti.ac.th</span> เบราว์เซอร์จึงนับเป็นเว็บใหม่
+      และให้เข้าสู่ระบบใหม่หนึ่งครั้ง ข้อมูลการยืมทุกอย่างยังอยู่ครบ</p>
+    <ul>
+      <li>ใครเคยเปิดแจ้งเตือนบนมือถือ ต้องเปิดใหม่ที่หน้าโปรไฟล์ (ดูหัวข้อ 8)</li>
+      <li>ใครเพิ่มเว็บไว้ที่หน้าจอโฮมของ iPhone ให้ลบไอคอนเดิม แล้วเพิ่มใหม่จาก <span class="addr">bears.cdti.ac.th</span></li>
+    </ul>
+  </section>
+
+  <section id="email">
+    <h2>5. ไม่ได้รับอีเมลยืนยัน หรือพิมพ์อีเมลผิดตอนสมัคร</h2>
+    <ol>
+      <li>ดูในโฟลเดอร์สแปมหรือโปรโมชันก่อน ลิงก์ยืนยันใช้ได้ 24 ชั่วโมง</li>
+      <li>ไม่เจอ หรือพิมพ์อีเมลผิด ให้เข้าสู่ระบบด้วยรหัสนักศึกษาและรหัสผ่านตามปกติ
+        ระบบจะขึ้นกล่องให้ใส่อีเมลที่ถูกต้อง แล้วกด <b>ส่งลิงก์ยืนยันใหม่</b></li>
+      <li>เปิดอีเมลแล้วกดลิงก์ล่าสุด ลิงก์ที่ส่งไปก่อนหน้านั้นใช้ไม่ได้แล้ว</li>
+    </ol>
+  </section>
+
+  <section id="pending">
+    <h2>6. สมัครแล้วเข้าไม่ได้ ขึ้นว่ารออนุมัติ</h2>
+    <p>ระบบเทียบชื่อและรหัสนักศึกษากับรายชื่อที่สาขาส่งมา ถ้าไม่ตรง (เช่น นักศึกษาใหม่ ย้ายสาขา หรือชื่อสะกดต่างกัน)
+      บัญชีจะรอเจ้าหน้าที่อนุมัติก่อน ติดต่อเจ้าหน้าที่ที่ห้องพัสดุ คณะเทคโนโลยีดิจิทัล
+      พอได้รับอนุมัติแล้วก็เข้าสู่ระบบได้ทันที</p>
+  </section>
+
+  <section id="cant-borrow">
+    <h2>7. กดยืมไม่ได้</h2>
+    <ul>
+      <li><b>มีค่าปรับค้างชำระ</b> ตั้งแต่ 200 บาทขึ้นไป ระบบจะหยุดให้ยืมจนกว่าจะชำระหรือได้รับการยกเว้น
+        หน้าหลักจะขึ้นแถบแจ้งไว้ ติดต่อเจ้าหน้าที่ที่ห้องพัสดุ</li>
+      <li><b>มีคำขอที่ยังไม่คืนครบจำนวนที่กำหนดแล้ว</b> คืนของหรือรอคำขอเดิมปิดก่อน แล้วค่อยยื่นใหม่</li>
+      <li><b>อุปกรณ์หมด</b> ของที่ไม่มีเหลือให้ยืมจะกดใส่ตะกร้าไม่ได้ ลองดูรุ่นอื่นที่ใช้แทนกันได้</li>
+    </ul>
+  </section>
+
+  <section id="push">
+    <h2>8. แจ้งเตือนบนมือถือไม่เด้ง</h2>
+    <ul>
+      <li>เข้า <span class="path">หน้าโปรไฟล์</span> แล้วเปิดสวิตช์ <b>แจ้งเตือนบนเครื่องนี้</b>
+        กดอนุญาตเมื่อเบราว์เซอร์ถาม</li>
+      <li>iPhone/iPad ต้องเป็น iOS 16.4 ขึ้นไป เปิดเว็บด้วย Safari กดปุ่มแชร์ เลือก <b>เพิ่มไปยังหน้าจอโฮม</b>
+        แล้วเปิดเว็บจากไอคอนบนหน้าจอโฮมก่อนเปิดสวิตช์</li>
+      <li>ตอนเปิดเว็บดูอยู่ แจ้งเตือนจะไม่เด้งเพราะกระดิ่งบนเว็บบอกอยู่แล้ว (ยกเว้น iPhone)</li>
+      <li>ถ้าเปิดโหมดโฟกัสหรือห้ามรบกวน แจ้งเตือนจะเงียบ</li>
+      <li>เคยกดบล็อกไว้ ให้เปิดสิทธิ์แจ้งเตือนของเว็บในตั้งค่าเบราว์เซอร์ แล้วกลับมาเปิดสวิตช์อีกครั้ง</li>
+      <li>ขึ้นว่า <b>ต่อบริการแจ้งเตือนของเบราว์เซอร์ไม่ได้</b> มักเป็นเพราะ Wi-Fi ที่ใช้อยู่บล็อกบริการแจ้งเตือนไว้
+        ลองสลับไปใช้เน็ตมือถือแล้วเปิดสวิตช์อีกครั้ง</li>
+    </ul>
+  </section>
+
+  <section id="camera">
+    <h2>9. กล้องสแกน QR ไม่เปิด</h2>
+    <ul>
+      <li>ตอนเบราว์เซอร์ถามขอใช้กล้อง ให้กด <b>อนุญาต</b> ถ้าเคยกดไม่อนุญาตไว้ ให้เปิดสิทธิ์กล้องของเว็บในตั้งค่าเบราว์เซอร์</li>
+      <li>ใช้ปุ่ม <b>ถ่ายรูป / เลือกรูป QR</b> ในหน้าสแกนแทนได้ทุกเครื่อง โดยแอปกล้องของเครื่องจะถ่ายรูปให้</li>
+      <li>ปิดแอปอื่นที่ใช้กล้องอยู่ เช่น แอปประชุมออนไลน์</li>
+    </ul>
+  </section>
+
+  <section id="cert">
+    <h2>10. ขึ้นเตือนว่า "การเชื่อมต่อไม่เป็นส่วนตัว"</h2>
+    <p>ส่วนใหญ่เกิดจากเข้าเว็บด้วยเลข IP (ขึ้นต้นด้วย <span class="addr">https://172.16…</span>)
+      ซึ่งมักมาจากบุ๊กมาร์กหรือประวัติในเบราว์เซอร์ ให้พิมพ์ <span class="addr">bears.cdti.ac.th</span> แทน
+      แล้วบันทึกบุ๊กมาร์กใหม่</p>
+    <p>ถ้าจำเป็นต้องใช้เลข IP จริง ๆ ให้ติดตั้งใบรับรองของคณะครั้งเดียวต่อเครื่อง ดาวน์โหลดได้ที่
+      <a href="http://172.16.142.104/ca.crt">172.16.142.104/ca.crt</a></p>
+    <ul>
+      <li>iPhone/iPad: เปิดลิงก์ด้วย Safari ติดตั้งโปรไฟล์ใน <span class="path">ตั้งค่า</span>
+        แล้วเปิดสวิตช์ที่ <span class="path">ทั่วไป → เกี่ยวกับ → การตั้งค่าความเชื่อถือใบรับรอง</span></li>
+      <li>Android: ดาวน์โหลดไฟล์ แล้วติดตั้งเป็น <b>ใบรับรอง CA</b> ในแอปตั้งค่า</li>
+    </ul>
+  </section>
+
+  <section id="old-link">
+    <h2>11. ลิงก์หรือ QR เก่าที่ขึ้นต้นด้วย 172.16.46.130 เปิดไม่ได้</h2>
+    <p>เป็นที่อยู่ของเครื่องเดิมที่ย้ายไปแล้ว ให้ใช้ <span class="addr">bears.cdti.ac.th</span> แทน</p>
+    <p>ป้าย QR บนอุปกรณ์ที่ยังเป็นที่อยู่เดิม สแกนด้วยแอปกล้องของมือถือจะเปิดไม่ได้ แต่ยังใช้ปุ่ม <b>สแกน QR</b>
+      ในหน้าอุปกรณ์ของเว็บได้ตามปกติ แจ้งเจ้าหน้าที่ถ้าอยากให้พิมพ์ป้ายใหม่</p>
+  </section>
+
+  <footer>
+    <p>ไม่เจอปัญหาของคุณในหน้านี้ เข้าเว็บแล้วกดไอคอนกล่องข้อความที่มุมขวาบนเพื่อแจ้งปัญหา
+      หรือติดต่อเจ้าหน้าที่ที่ห้องพัสดุ คณะเทคโนโลยีดิจิทัล</p>
+  </footer>
+</main>
+<a class="top" href="#top">↑ บนสุด</a>
+</body>
+</html>

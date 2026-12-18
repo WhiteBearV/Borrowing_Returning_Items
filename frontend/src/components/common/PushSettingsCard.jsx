@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { pushApi } from '../../api/pushApi.js'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import { disablePush, enablePush, isPushOn, pushSupport } from '../../utils/push.js'
@@ -54,12 +53,12 @@ export default function PushSettingsCard() {
           <li>เปิดหน้านี้ด้วย Safari แล้วกดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)</li>
           <li>เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วกด "เพิ่ม"</li>
           <li>เปิดแอป BEARS จากหน้าจอโฮม เข้าหน้าโปรไฟล์ แล้วเปิดสวิตช์นี้</li>
-          <li className="text-gray-500">ต้องใช้ iOS 16.4 ขึ้นไป และติดตั้งใบรับรองของเว็บก่อน (<Link to="/install-cert" className="text-primary-600 underline">วิธีติดตั้ง</Link>)</li>
+          <li className="text-gray-500">ต้องใช้ iOS 16.4 ขึ้นไป (<a href="/faq.html#push" target="_blank" rel="noopener" className="text-primary-600 underline">ดูวิธีแก้ถ้าไม่เด้ง</a>)</li>
         </ol>
       )}
       {support === 'insecure' && (
         <p className="text-sm text-amber-700">
-          เครื่องนี้ยังไม่เชื่อถือใบรับรองของเว็บ จึงเปิดแจ้งเตือนไม่ได้ <Link to="/install-cert" className="underline">ติดตั้งใบรับรอง</Link>
+          เครื่องนี้ยังเปิดแจ้งเตือนจากเว็บนี้ไม่ได้ <a href="/faq.html#cert" target="_blank" rel="noopener" className="underline">ดูวิธีแก้</a>
         </p>
       )}
       {support === 'denied' && (

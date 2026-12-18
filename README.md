@@ -71,14 +71,15 @@
 │   └── Dockerfile
 ├── frontend/
 │   ├── src/               # pages/ (student, admin) · components/ · api/ · utils/
-│   ├── nginx.conf         # ใช้ใน production (HTTPS + proxy /api)
+│   ├── nginx/             # production: app.conf (ส่วนกลาง) + โหมดปกติ/โหมดโดเมน เลือกตอนเริ่มด้วย 40-bears-mode.sh
 │   ├── .env.example
 │   └── Dockerfile
 ├── docker-compose.yml       # dev (ใช้แค่ service db — ดูหัวข้อ 3)
 ├── docker-compose.prod.yml  # production
 ├── .env.prod.example        # ตัวอย่าง .env สำหรับ production
 ├── gen-lan-ca.sh           # CA ของคณะ + cert HTTPS ให้ IP ของเครื่อง (มือถือติดตั้ง CA แล้วเปิดกล้องสแกน QR ได้)
-└── gen-signing-cert.sh      # ออกใบรับรองประทับตราดิจิทัลบนใบยืม/ใบคืน PDF (ครั้งเดียว)
+├── gen-signing-cert.sh      # ออกใบรับรองประทับตราดิจิทัลบนใบยืม/ใบคืน PDF (ครั้งเดียว)
+└── install-public-cert.sh   # ติดตั้ง/ต่ออายุใบรับรองจริงของโดเมนจากไฟล์ .pfx ของ IT
 ```
 
 ---
@@ -225,6 +226,27 @@ curl -sk https://localhost/api/health                         # {"status":"ok"}
 CA สาธารณะรับรอง) กด "ขั้นสูง" → "ไปต่อ" ใช้งานทั่วไปได้ **แต่มือถือ/แท็บเล็ตจะไม่ให้หน้าเว็บเปิดกล้องสแกน QR** จนกว่าจะติดตั้ง
 ใบรับรองครั้งเดียว: เปิด `https://<IP-เครื่อง>/install-cert` บนเครื่องนั้นแล้วทำตามขั้นตอน (iPhone/iPad ต้องเปิด "เชื่อถือเต็มรูปแบบ" ด้วย)
 · ปุ่ม "ถ่ายรูป / เลือกรูป QR" ในหน้าสแกนใช้ได้เสมอแม้ยังไม่ติดตั้ง · วันมีโดเมนจริง + certbot ไม่ต้องติดตั้งอะไรบนมือถืออีก
+
+### 5.1.1 โดเมน + ใบรับรองจริง (bears.cdti.ac.th ตั้งแต่ 17 ธ.ค. 69)
+
+nginx มี 2 โหมด เลือกเองตอนเริ่ม container จากค่า `SERVER_NAME` ใน `.env`:
+
+| `SERVER_NAME` | ผล |
+|---|---|
+| ว่าง / ไม่ตั้ง | **โหมดปกติ** รับทุกชื่อ ใช้ใบ CA คณะ (เหมือนก่อนมีโดเมนทุกอย่าง) |
+| `bears.cdti.ac.th` | **โหมดโดเมน** ชื่อนี้ใช้ใบจริงใน `certs/public/` · พิมพ์ IP/ชื่ออื่น = หน้าตรวจทาง ลองแตะโดเมน 10 วินาที แตะได้พาไปหน้าเดิมบนโดเมน แตะไม่ได้ (DNS ส่วนตัว/เน็ตมือถือ) เปิดหน้า `/faq` บน IP · `/api` บน IP = 307 ไปโดเมน · `/faq` `/ca.crt` บน IP ไม่ redirect |
+
+```bash
+echo 'SERVER_NAME=bears.cdti.ac.th' >> .env        # + แก้ FRONTEND_URL/APP_BASE_URL เป็น https://bears.cdti.ac.th
+./install-public-cert.sh <ไฟล์.pfx> <ไฟล์รหัสผ่าน.txt>   # แตกใบ ตรวจ (กุญแจตรง/ครอบชื่อ/ไม่หมดอายุ) วางที่ certs/public/ แล้วสร้าง nginx ใหม่
+docker compose -f docker-compose.prod.yml up -d backend   # backend อ่าน SERVER_NAME ไปตรวจวันหมดอายุใบ
+```
+
+- ติดตั้งพลาด (ไม่มีใบ/ใบเสีย/กุญแจไม่ตรง/ชื่อผิดรูปแบบ) = nginx **ถอยกลับโหมดปกติเอง** เว็บไม่ล่ม ดูสาเหตุที่ `docker compose -f docker-compose.prod.yml logs frontend | grep bears`
+- **ใบ \*.cdti.ac.th หมดอายุทุกปี** (ใบแรก 21 ม.ค. 2027) — การ์ด "ใบรับรองของ …" ในหน้าตรวจสอบระบบเหลือง < 30 วัน แดง < 7 วัน และแจ้ง superadmin ทุกวันเมื่อเหลือ < 14 วัน · ได้ใบใหม่จาก IT รัน `install-public-cert.sh` ซ้ำ (ใบเดิมสำรองไว้ใน `certs/public/backup-*`)
+- **ไฟล์ .pfx มีกุญแจของทั้ง cdti.ac.th** ห้ามวางในโฟลเดอร์ git / ห้าม commit (`*.pfx` อยู่ใน .gitignore) · `certs/public/privkey.pem` สิทธิ์ 600
+- HSTS คงไว้ 1 วันจนกว่าจะต่อใบสำเร็จสักรอบ (ใบหมดอายุ + HSTS ยาว = ไม่มีปุ่มข้าม ทั้งคณะเข้าเว็บไม่ได้)
+- ย้ายโดเมนแล้ว การสมัครแจ้งเตือนมือถือของเดิม (ผูกกับ IP) ใช้ต่อไม่ได้ · token ล็อกอินเก็บแยกตามชื่อเว็บ ทุกคนต้องล็อกอินใหม่ 1 ครั้ง
 
 ### 5.2 หลังติดตั้ง — ต้องทำก่อนเปิดให้ผู้ใช้
 

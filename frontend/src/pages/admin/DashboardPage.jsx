@@ -12,6 +12,8 @@ const money = (v) => v.toLocaleString('th-TH', { minimumFractionDigits: 2, maxim
 // "DD/MM/YYYY" / "HH:MM" ตามเวลาไทยของ ISO datetime — ผ่าน formatDateTime จุดเดียว (ห้ามใช้ getHours ตรง ๆ)
 const dayOf = (iso) => formatDateTime(iso).slice(0, 10)
 const timeOf = (iso) => formatDateTime(iso).slice(11)
+// วันนี้ = เวลา · วันอื่น = วว/ดด (คำขอค้างหลายวันโชว์แค่เวลาแล้วดูเหมือนเพิ่งเข้ามาวันนี้)
+const whenShort = (iso) => (dayOf(iso) === formatDate(todayTH()) ? timeOf(iso) : dayOf(iso).slice(0, 5))
 const itemsText = (req, pick = () => true) => req.items.filter(pick)
   .map((i) => `${i.equipment_name ?? ''}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`).join(' · ')
 
@@ -80,7 +82,7 @@ export default function DashboardPage() {
 
   const queues = [
     { n: summary.pending_requests, label: 'คำขอรออนุมัติ', act: true, to: '/admin/borrow-requests', more: `ดูทั้ง ${summary.pending_requests} คำขอ`,
-      lines: pending.slice(0, 3).map((r) => [`${r.student_name ?? '—'} · ${itemsText(r)}`, timeOf(r.requested_at)]) },
+      lines: pending.slice(0, 3).map((r) => [`${r.student_name ?? '—'} · ${itemsText(r)}`, whenShort(r.requested_at)]) },
     { n: returning.length, label: 'แจ้งขอคืน', act: true, to: '/admin/borrow-requests', more: 'ดูนัดคืนทั้งหมด',
       lines: returning.slice(0, 3).map((r) => {
         const at = r.items.filter((i) => i.return_requested && !i.returned && i.return_appoint_at).map((i) => i.return_appoint_at).sort()[0]

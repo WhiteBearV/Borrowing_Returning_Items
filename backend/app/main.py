@@ -84,9 +84,9 @@ async def _nul_byte_handler(request: Request, exc: DBAPIError) -> JSONResponse:
     # ข้อความยาวเกินขนาดคอลัมน์ (ชื่อ/รหัส/สถานที่ ฯลฯ 22 จุด — R2-03) ดักจุดเดียวเหตุผลเดียวกับ NUL ข้างบน
     # ชน unique ตอนสองคำขอเขียนพร้อมกัน (ดับเบิลคลิกสมัครสมาชิก ฯลฯ) — การเช็คซ้ำก่อน insert กันได้เฉพาะทีละคำขอ (R3-03)
     if "duplicate key value violates unique constraint" in str(exc.orig):
-        return JSONResponse(status_code=409, content={"detail": "ข้อมูลนี้ถูกบันทึกไปแล้ว หรือซ้ำกับที่มีอยู่ กรุณาตรวจสอบแล้วลองใหม่"})
+        return JSONResponse(status_code=409, content={"detail": "ข้อมูลนี้ถูกบันทึกไปแล้ว หรือซ้ำกับที่มีอยู่ ตรวจสอบแล้วลองใหม่"})
     if "value too long for type" in str(exc.orig):
-        return JSONResponse(status_code=400, content={"detail": "ข้อความยาวเกินกว่าที่ช่องนี้รับได้ กรุณาย่อให้สั้นลง"})
+        return JSONResponse(status_code=400, content={"detail": "ข้อความยาวเกินกว่าที่ช่องนี้รับได้ ย่อให้สั้นลงแล้วลองใหม่"})
     raise exc
 
 

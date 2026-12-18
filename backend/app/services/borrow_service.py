@@ -8,7 +8,7 @@ from datetime import date, datetime, timezone, timedelta
 from html import escape
 
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import case, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -208,7 +208,7 @@ async def create_request(
     eq_ids = [i.equipment_id for i in body.items]
     if len(set(eq_ids)) != len(eq_ids):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="มีอุปกรณ์รายการเดียวกันซ้ำหลายบรรทัด กรุณารวมเป็นบรรทัดเดียวแล้วระบุจำนวน")
+                            detail="มีอุปกรณ์รายการเดียวกันซ้ำหลายบรรทัด รวมเป็นบรรทัดเดียวแล้วระบุจำนวนแทน")
 
     if not is_admin:
         # ล็อกแถวผู้ยืมก่อนนับ — ยื่นพร้อมกันหลายคำขอเคยผ่านโควตาทุกใบเพราะต่างคนต่างนับได้ค่าเดิม (QA-22)
@@ -230,7 +230,7 @@ async def create_request(
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"บัญชีถูกระงับการยืมชั่วคราว เพราะมีค่าปรับค้างชำระ {current_user.unpaid_fine_total:,.2f} บาท "
-                       f"(เกณฑ์ {current_user.fine_block_threshold:,.2f} บาท) กรุณาติดต่อเจ้าหน้าที่เพื่อชำระหรือขอยกเว้นค่าปรับ",
+                       f"(เกณฑ์ {current_user.fine_block_threshold:,.2f} บาท) ติดต่อเจ้าหน้าที่เพื่อชำระหรือขอยกเว้นค่าปรับ",
             )
 
     _validate_requested_due_date(body.requested_due_date)
@@ -403,6 +403,7 @@ async def list_requests(
     own_only: bool = False,
     item_type: str | None = None,
     category_id: uuid.UUID | None = None,
+    active_first: bool = False,
 ) -> PaginatedBorrowRequests:
     """นักศึกษาเห็นแค่ของตัวเอง / admin เห็นทั้งหมด เว้นแต่ own_only=True (บังคับกรองเฉพาะของตัวเอง
     แม้ role เป็น admin — ใช้กับหน้า "คำขอยืมของฉัน" ของ admin เอง แยกจากหน้า "ประวัติการยืมทั้งหมด")
@@ -494,7 +495,12 @@ async def list_requests(
                 User.username.ilike(pattern), BorrowRequest.request_code.ilike(pattern), has_matching_item)
         )
 
-    query = query.order_by(BorrowRequest.requested_at.desc(), BorrowRequest.id)  # id = ตัวตัดสินท้าย (R4-01)
+    # active_first: หน้า "คำขอของฉัน" เอาใบที่ยังต้องทำอะไรอยู่ (รออนุมัติ/ยังไม่คืน รวมเกินกำหนด) ขึ้นก่อนประวัติ
+    # — เดิมเรียงใหม่สุดก่อนอย่างเดียว ใบเกินกำหนดตกไปอยู่ใต้ใบที่คืนครบแล้วหลายใบ
+    order = [BorrowRequest.requested_at.desc(), BorrowRequest.id]  # id = ตัวตัดสินท้าย (R4-01)
+    if active_first:
+        order.insert(0, case((BorrowRequest.status.in_(("approved", "pending")), 0), else_=1))
+    query = query.order_by(*order)
 
     total_result = await db.execute(select(func.count()).select_from(query.subquery()))
     total = total_result.scalar() or 0
@@ -556,7 +562,7 @@ async def cancel_request(
         )
     reason = (reason or "").strip()
     if not reason:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณาระบุเหตุผลที่ยกเลิกคำขอ")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ระบุเหตุผลที่ยกเลิกคำขอก่อน")
     req.status = "cancelled"
     req.cancel_reason = reason
     await audit_service.log_action(db, current_user, "cancel_request", "borrow_requests", req.id,

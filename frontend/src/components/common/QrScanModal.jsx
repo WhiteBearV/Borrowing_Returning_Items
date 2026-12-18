@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { parseScan } from '../../utils/scan.js'
 
 // QR ที่ระบบพิมพ์ + บาร์โค้ดสติกเกอร์ทะเบียนที่พบบ่อย — จำกัดชนิดให้ตัวถอดรหัสบน iPhone ทำงานเร็ว
@@ -144,9 +143,8 @@ export default function QrScanModal({ title = 'สแกน QR อุปกร�
         )}
         {error === 'insecure' && (
           <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
-            เครื่องนี้ยังเปิดกล้องสดไม่ได้ เพราะยังไม่เชื่อถือเว็บนี้{' '}
-            <Link to="/install-cert" className="font-medium underline">ติดตั้งใบรับรองครั้งเดียว</Link>{' '}
-            หรือใช้ปุ่มถ่ายรูป QR ด้านล่างแทน
+            เครื่องนี้ยังเปิดกล้องสดไม่ได้ ใช้ปุ่มถ่ายรูป QR ด้านล่างแทน หรือ{' '}
+            <a href="/faq.html#camera" target="_blank" rel="noopener" className="font-medium underline">ดูวิธีแก้</a>
           </p>
         )}
         {error && error !== 'insecure' && <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2">{error}</p>}

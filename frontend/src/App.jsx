@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import GoNotificationPage from './pages/GoNotificationPage.jsx'
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx'
+import PageTitle from './components/layout/PageTitle.jsx'
 
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
@@ -51,6 +52,7 @@ const EligibleStudentsPage = lazyPage(() => import('./pages/admin/EligibleStuden
 export default function App() {
   return (
     <BrowserRouter>
+      <PageTitle />
       <AuthProvider>
         <CartProvider>
         <Suspense fallback={null}>

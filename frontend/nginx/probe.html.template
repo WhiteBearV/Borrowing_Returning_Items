@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>กำลังพาไปที่ __SERVER_NAME__ · BEARS</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f7fb; color: #1e293b;
+         font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif; }
+  main { max-width: 26rem; margin: 1.5rem; padding: 2rem 1.5rem; background: #fff; border: 1px solid #e2e8f0;
+         border-radius: 1rem; text-align: center; }
+  .logo { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .6rem;
+          background: #facc15; color: #0b2545; font-weight: 700; font-size: 1.25rem; }
+  h1 { font-size: 1.2rem; margin: 1rem 0 .5rem; }
+  p { margin: .4rem 0; color: #475569; line-height: 1.6; }
+  .addr { font-weight: 600; color: #0b4a8b; white-space: nowrap; }
+  a.btn { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: .6rem; background: #0b63c5;
+          color: #fff; text-decoration: none; font-weight: 600; }
+  a.sub { display: inline-block; margin-top: .8rem; padding: .4rem; color: #0b63c5; }
+  .spin { width: 1.4rem; height: 1.4rem; margin: 1rem auto 0; border: 3px solid #cbd5e1; border-top-color: #0b63c5;
+          border-radius: 50%; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <span class="logo" aria-hidden="true">B</span>
+  <h1>เว็บย้ายไปที่ <span class="addr">__SERVER_NAME__</span></h1>
+  <p id="msg">กำลังพาไปหน้าเดียวกันบนที่อยู่ใหม่</p>
+  <div class="spin" id="spin" aria-hidden="true"></div>
+  <a class="btn" id="go" href="https://__SERVER_NAME__/">ไปที่ __SERVER_NAME__</a><br>
+  <a class="sub" href="/faq#cant-open">เปิดไม่ได้? ดูวิธีแก้</a>
+</main>
+<script>
+// ลองแตะโดเมนก่อนพาไป — หาโดเมนไม่เจอ (DNS ส่วนตัว/เน็ตมือถือ) จะได้ไม่ไปจบที่หน้า error ของเบราว์เซอร์
+// รอนานสุด 10 วินาที (ตกลงกับผู้ใช้ 17 ธ.ค. 69) ปกติผ่านในไม่ถึง 1 วินาที
+(function () {
+  var domain = '__SERVER_NAME__';
+  var target = 'https://' + domain + location.pathname + location.search + location.hash;
+  if (location.pathname === '/_bears_probe.html') target = 'https://' + domain + '/';
+  document.getElementById('go').href = target;
+  var done = false;
+  function fail() {
+    if (done) return; done = true;
+    location.replace('/faq#cant-open');
+  }
+  var timer = setTimeout(fail, 10000);
+  try {
+    fetch('https://' + domain + '/api/health?probe=' + Date.now(), { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { if (done) return; done = true; clearTimeout(timer); location.replace(target); })
+      .catch(function () { clearTimeout(timer); fail(); });
+  } catch (e) { clearTimeout(timer); fail(); }
+})();
+</script>
+</body>
+</html>

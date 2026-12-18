@@ -58,6 +58,9 @@ export default function UsersPage() {
       .then((d) => setPending(d.items)).catch(() => setPending([]))
   }
 
+  // ผลผิดพลาดของปุ่มจัดการ — แสดงในหน้า แทน alert() ของเบราว์เซอร์
+  const [actionError, setActionError] = useState('')
+
   const decideApproval = (user, approve) => setConfirm({
     title: approve ? 'อนุมัติผู้สมัคร' : 'ปฏิเสธผู้สมัคร',
     message: approve
@@ -70,7 +73,7 @@ export default function UsersPage() {
     onConfirm: async () => {
       setConfirm(null)
       try { await usersApi.updateApproval(user.id, approve); load() }
-      catch (e) { alert(e.response?.data?.detail ?? 'บันทึกไม่สำเร็จ') }
+      catch (e) { setActionError(e.response?.data?.detail ?? 'บันทึกไม่สำเร็จ') }
     },
   })
 
@@ -90,7 +93,11 @@ export default function UsersPage() {
       message: `${label} "${user.full_name}" ?`,
       confirmLabel: label,
       danger: user.is_active,
-      onConfirm: async () => { setConfirm(null); await usersApi.updateStatus(user.id, !user.is_active); load() },
+      onConfirm: async () => {
+        setConfirm(null)
+        try { await usersApi.updateStatus(user.id, !user.is_active); load() }
+        catch (e) { setActionError(e.response?.data?.detail ?? `${label}ไม่สำเร็จ`) }
+      },
     })
   }
 
@@ -104,7 +111,7 @@ export default function UsersPage() {
       onConfirm: async () => {
         setConfirm(null)
         try { await usersApi.updateRole(user.id, role); load() }
-        catch (e) { alert(e.response?.data?.detail ?? 'เปลี่ยนสิทธิ์ไม่สำเร็จ') }
+        catch (e) { setActionError(e.response?.data?.detail ?? 'เปลี่ยนสิทธิ์ไม่สำเร็จ') }
       },
     })
   }
@@ -117,7 +124,7 @@ export default function UsersPage() {
     onConfirm: async () => {
       setConfirm(null)
       try { await usersApi.deleteUser(user.id); load() }
-      catch (e) { alert(e.response?.data?.detail ?? 'ลบไม่สำเร็จ') }
+      catch (e) { setActionError(e.response?.data?.detail ?? 'ลบไม่สำเร็จ') }
     },
   })
 
@@ -173,13 +180,22 @@ export default function UsersPage() {
                 <span className="font-mono text-xs text-gray-500">{u.student_id ?? u.username ?? '—'}</span>
                 <span className="text-xs text-gray-500">{u.email}</span>
                 <span className="text-xs text-amber-700 flex-1 min-w-[12rem]">{u.approval_note}</span>
-                <button onClick={() => decideApproval(u, true)}
-                  className="text-xs font-medium text-emerald-700 hover:underline">อนุมัติ</button>
+                <span className="flex gap-2">
+                  <button onClick={() => decideApproval(u, true)}
+                  className="rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50">อนุมัติ</button>
                 <button onClick={() => decideApproval(u, false)}
-                  className="text-xs text-red-600 hover:underline">ปฏิเสธ</button>
+                  className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs text-red-600 hover:bg-red-50">ปฏิเสธ</button>
+                </span>
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {actionError && (
+        <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="shrink-0 text-red-500 hover:underline">ปิด</button>
         </div>
       )}
 
@@ -187,18 +203,19 @@ export default function UsersPage() {
         <EmptyState>กำลังโหลด…</EmptyState>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          {/* มือถือ: แถวตารางกลายเป็นการ์ดต่อคน (CSS อย่างเดียว ไม่ต้องเขียน JSX สองชุด) — เดิมตารางล้นจอ ปุ่มจัดการอยู่นอกจอ */}
+          <table className="w-full text-sm max-sm:block">
+            <thead className="bg-gray-50 border-b border-gray-200 max-sm:hidden">
               <tr>
                 {['ชื่อ', 'อีเมล', 'รหัสประจำตัว', 'สาขา', 'ชั้นปี', 'สถานะ', ''].map((h) => (
                   <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold text-gray-500">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-100 max-sm:block">
               {data.items.map((u) => (
-                <tr key={u.id} className={`hover:bg-gray-50 ${!u.is_active ? 'opacity-50' : ''}`}>
-                  <td className="px-4 py-2.5 font-medium text-gray-800">
+                <tr key={u.id} className={`hover:bg-gray-50 max-sm:block max-sm:px-4 max-sm:py-3 ${!u.is_active ? 'opacity-50' : ''}`}>
+                  <td className="px-4 py-2.5 font-medium text-gray-800 max-sm:block max-sm:p-0 max-sm:text-base">
                     {u.full_name}
                     {/* ป้ายสิทธิ์ใช้ชุดเดียวกับแถบบน/เมนู (utils/role.js) — เดิมเขียนคำว่า "admin" ดิบไว้ตรงนี้ */}
                     {u.role !== 'student' && (
@@ -212,26 +229,26 @@ export default function UsersPage() {
                       </Link>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-500">{u.email}</td>
-                  <td className="px-4 py-2.5 text-gray-500 font-mono text-xs">
+                  <td className="px-4 py-2.5 text-gray-500 max-sm:block max-sm:p-0 max-sm:pt-1 max-sm:break-all">{u.email}</td>
+                  <td className="px-4 py-2.5 text-gray-500 font-mono text-xs max-sm:inline-block max-sm:p-0 max-sm:pt-1 max-sm:pr-3">
                     {u.student_id ?? u.username ?? '—'}
                     {/* บอกชนิดของรหัสให้ชัด (feedback อาจารย์) — เลข 10 หลักคือ นศ. ที่เหลือคือบุคลากร */}
                     {(u.student_id || u.username) && (
-                      <span className="block font-sans text-[10px] text-gray-400">
+                      <span className="block font-sans text-xs text-gray-400 max-sm:inline max-sm:ml-1">
                         {u.student_id ? 'รหัสนักศึกษา' : 'รหัสบุคลากร'}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2.5 text-gray-500 text-xs">{MAJOR_LABEL[u.major] ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-xs">
+                  <td className="px-4 py-2.5 text-gray-500 text-xs max-sm:inline-block max-sm:p-0 max-sm:pr-3">{MAJOR_LABEL[u.major] ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-xs max-sm:inline-block max-sm:p-0 max-sm:pr-3">
                     <span className={u.is_retained ? 'text-amber-600 font-medium' : 'text-gray-500'}>
                       {u.study_year_label}
                     </span>
                     {u.student_id && canManageUser(me, u) && (
-                      <button onClick={() => setStudyTarget(u)} className="ml-1.5 text-primary-600 hover:underline">แก้</button>
+                      <button onClick={() => setStudyTarget(u)} className="ml-1.5 text-primary-600 hover:underline max-sm:px-2 max-sm:py-1.5">แก้</button>
                     )}
                   </td>
-                  <td className="px-4 py-2.5">
+                  <td className="px-4 py-2.5 max-sm:inline-block max-sm:p-0">
                     {u.approval_status === 'pending'
                       ? <span className="text-xs text-amber-600">รออนุมัติ</span>
                       : !u.is_active
@@ -242,17 +259,18 @@ export default function UsersPage() {
                           ? <span className="text-xs text-green-600">ยืนยันแล้ว</span>
                           : <span className="text-xs text-yellow-600">รอยืนยัน</span>}
                   </td>
-                  <td className="px-4 py-2.5 flex items-center gap-3">
+                  <td className="px-4 py-2.5 flex items-center gap-3 max-sm:flex-wrap max-sm:p-0 max-sm:pt-2">
                     {/* บัญชียศเท่า/สูงกว่า และบัญชีตัวเอง ไม่มีปุ่มนี้ (backend ปฏิเสธอยู่แล้ว — ดู canManageUser) */}
                     {canManageUser(me, u) && u.id !== me?.id && (
                       <button onClick={() => toggleStatus(u)}
-                        className={`text-xs hover:underline ${u.is_active ? 'text-red-500' : 'text-green-600'}`}>
+                        className={`text-xs hover:underline max-sm:rounded-lg max-sm:border max-sm:border-gray-200 max-sm:px-3 max-sm:py-2 ${u.is_active ? 'text-red-500' : 'text-green-600'}`}>
                         {u.is_active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}
                       </button>
                     )}
                     {canManageRoles && (
                       <select value={u.role} onChange={(e) => changeRole(u, e.target.value)}
-                        className="text-xs rounded border border-gray-300 px-1.5 py-1 bg-white">
+                        aria-label={`ระดับสิทธิ์ของ ${u.full_name}`}
+                        className="text-xs rounded border border-gray-300 px-1.5 py-1 bg-white max-sm:py-2">
                         {[STUDENT, ADMIN, SUPERADMIN].map((r) => (
                           <option key={r} value={r}>{roleLabel(r)}</option>
                         ))}
@@ -260,7 +278,7 @@ export default function UsersPage() {
                     )}
                     {!u.is_active && canManageRoles && (
                       <button onClick={() => deleteUser(u)}
-                        className="text-xs text-red-700 hover:underline font-medium">
+                        className="text-xs text-red-700 hover:underline font-medium max-sm:rounded-lg max-sm:border max-sm:border-red-200 max-sm:px-3 max-sm:py-2">
                         ลบถาวร
                       </button>
                     )}
@@ -441,7 +459,7 @@ function AddUserModal({ onClose, onCreated }) {
           {[STUDENT, 'teacher', ADMIN].map((r) => (
             <button type="button" key={r} onClick={() => setForm({ ...form, role: r })}
               className={`flex-1 rounded-lg py-2 text-sm font-medium border ${form.role === r ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-600 border-gray-300'}`}>
-              {{ student: 'นักศึกษา', teacher: 'อาจารย์ (ยืมอย่างเดียว)' }[r] ?? 'Admin'}
+              {{ student: 'นักศึกษา', teacher: 'อาจารย์ (ยืมอย่างเดียว)' }[r] ?? roleLabel(r)}
             </button>
           ))}
         </div>

@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""
     VAPID_SUBJECT: str = "mailto:fdtasset@cdti.ac.th"
+    # โดเมนหลักของเว็บ (= SERVER_NAME ของ nginx) — ว่าง = ไม่ตรวจวันหมดอายุใบรับรอง (Dev)
+    # CERT_CHECK_ADDR = ที่อยู่ nginx ภายในเครือข่าย docker ที่จะเปิด TLS ไปขอดูใบที่เสิร์ฟจริง
+    PUBLIC_DOMAIN: str = ""
+    CERT_CHECK_ADDR: str = "frontend:443"
 
     # Dev
     DEV_AUTO_VERIFY_EMAIL: bool = False  # ต้องตั้งชัดเจน ห้าม True ใน production

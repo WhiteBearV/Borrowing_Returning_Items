@@ -48,6 +48,7 @@ export default function AllBorrowsPage() {
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
   const [scanMsg, setScanMsg] = useState('')
+  const [actionError, setActionError] = useState('') // แทน alert() ของเบราว์เซอร์
   const [exporting, setExporting] = useState(false)
   const highlightRef = useRef(null)
 
@@ -143,6 +144,12 @@ export default function AllBorrowsPage() {
 
   return (
     <div className="px-6 py-8">
+      {actionError && (
+        <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="shrink-0 text-red-500 hover:underline">ปิด</button>
+        </div>
+      )}
       {/* หัวข้อ+ปุ่มแถวบน · ค้นหา+ตัวกรองแถวล่าง — เดิมอัด 7 ชิ้นแถวเดียว ช่องค้นหาถูกบีบจนอ่านคำค้นไม่ออก */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">ประวัติการยืมทั้งหมด</h1>
@@ -347,7 +354,7 @@ export default function AllBorrowsPage() {
                       <button
                         onClick={async () => {
                           try { await borrowApi.handover(req.id); load() }
-                          catch (err) { alert(err.response?.data?.detail ?? 'บันทึกจ่ายของไม่สำเร็จ') }
+                          catch (err) { setActionError(err.response?.data?.detail ?? 'บันทึกจ่ายของไม่สำเร็จ') }
                         }}
                         className="text-sm rounded-lg bg-primary-50 text-primary-700 px-3 py-1 hover:bg-primary-100 font-medium border border-primary-200"
                       >

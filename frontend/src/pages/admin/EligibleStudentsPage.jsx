@@ -134,8 +134,9 @@ export default function EligibleStudentsPage() {
 
       {loading ? <EmptyState>กำลังโหลด…</EmptyState> : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+          {/* มือถือ: แถวเป็นการ์ดต่อคน (CSS อย่างเดียว) — เดิมตารางล้นจอ ปุ่ม "ถอนออก" อยู่นอกจอ */}
+          <table className="w-full text-sm max-sm:block">
+            <thead className="bg-gray-50 border-b border-gray-200 max-sm:hidden">
               <tr>
                 {['รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'สาขา', 'รุ่น / หมู่เรียน', 'อาจารย์ที่ปรึกษา',
                   'สมัครแล้ว', 'นำเข้าเมื่อ', ''].map((h) => (
@@ -143,24 +144,24 @@ export default function EligibleStudentsPage() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-100 max-sm:block">
               {data.items.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-2.5 font-mono text-xs text-gray-600">{row.student_id}</td>
-                  <td className="px-4 py-2.5 text-gray-800">{row.full_name}</td>
-                  <td className="px-4 py-2.5 text-xs text-gray-500">{MAJOR_LABEL[row.major] ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-xs text-gray-500">{row.generation ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-xs text-gray-500">{row.advisor ?? '—'}</td>
-                  <td className="px-4 py-2.5">
+                <tr key={row.id} className="hover:bg-gray-50 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:px-4 max-sm:py-3">
+                  <td className="px-4 py-2.5 font-mono text-xs text-gray-600 max-sm:order-2 max-sm:p-0">{row.student_id}</td>
+                  <td className="px-4 py-2.5 text-gray-800 max-sm:order-1 max-sm:w-full max-sm:p-0 max-sm:font-medium">{row.full_name}</td>
+                  <td className="px-4 py-2.5 text-xs text-gray-500 max-sm:order-3 max-sm:p-0">{MAJOR_LABEL[row.major] ?? '—'}</td>
+                  <td className={`px-4 py-2.5 text-xs text-gray-500 max-sm:order-4 max-sm:p-0 ${row.generation ? '' : 'max-sm:hidden'}`}>{row.generation ?? '—'}</td>
+                  <td className={`px-4 py-2.5 text-xs text-gray-500 max-sm:order-5 max-sm:w-full max-sm:p-0 ${row.advisor ? '' : 'max-sm:hidden'}`}>{row.advisor ? <span><span className="sm:hidden">อาจารย์ที่ปรึกษา </span>{row.advisor}</span> : '—'}</td>
+                  <td className="px-4 py-2.5 max-sm:order-6 max-sm:p-0">
                     {row.has_account
                       ? <span className="text-xs text-emerald-600">สมัครแล้ว</span>
                       : <span className="text-xs text-gray-400">ยังไม่สมัคร</span>}
                   </td>
-                  <td className="px-4 py-2.5 text-xs text-gray-400 whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-xs text-gray-400 whitespace-nowrap max-sm:order-7 max-sm:p-0">
                     {row.imported_at ? formatDate(row.imported_at) : '—'}
                   </td>
-                  <td className="px-4 py-2.5">
-                    <button onClick={() => remove(row)} className="text-xs text-red-500 hover:underline">ถอนออก</button>
+                  <td className="px-4 py-2.5 max-sm:order-8 max-sm:ml-auto max-sm:p-0">
+                    <button onClick={() => remove(row)} className="text-xs text-red-500 hover:underline max-sm:rounded-lg max-sm:border max-sm:border-red-200 max-sm:px-3 max-sm:py-2">ถอนออก</button>
                   </td>
                 </tr>
               ))}

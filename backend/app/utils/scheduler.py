@@ -14,7 +14,8 @@ from app.models.borrow_request import BorrowRequest
 from app.models.notification import Notification
 from app.models.setting import Setting
 from app.models.user import User
-from app.utils.roles import STAFF_ROLES
+from app.utils import public_cert
+from app.utils.roles import STAFF_ROLES, SUPERADMIN
 from app.utils.duedate import fmt_date
 from app.utils.email import send_email
 
@@ -210,10 +211,51 @@ async def _check_inspection() -> None:
                 print(f"[email] แจ้ง admin {admin.email} ไม่สำเร็จ: {e}")
 
 
+async def _check_cert_expiry() -> None:
+    """เตือน superadmin ทุกวันเมื่อใบรับรองของโดเมนเหลือไม่ถึง CERT_NOTIFY_DAYS วัน หรือ nginx เสิร์ฟใบผิด
+    (17 ธ.ค. 69) — ใบ *.cdti.ac.th ต่อปีละครั้ง ถ้าหมดอายุทั้งคณะเข้าเว็บไม่ได้ · ไม่ได้ตั้งโดเมน (Dev) = ข้าม
+    เกณฑ์ตัดสินชุดเดียวกับการ์ดหน้าตรวจสอบระบบ (utils/public_cert.py)"""
+    try:
+        cert = await public_cert.served_cert()
+    except Exception as e:  # ponytail: nginx ไม่ตอบ — การ์ดหน้าตรวจสอบระบบแดงอยู่แล้ว ไม่ต้องยิงแจ้งเตือนซ้ำ
+        print(f"[scheduler] ตรวจใบรับรองไม่ได้: {e}")
+        return
+    if cert is None:
+        return
+    left = public_cert.days_left(cert, datetime.now(TZ))
+    if cert.covers_domain and left >= public_cert.CERT_NOTIFY_DAYS:
+        return
+    domain = settings.PUBLIC_DOMAIN
+    if not cert.covers_domain:
+        message = f"เว็บ {domain} ไม่ได้ใช้ใบรับรองของโดเมน ผู้ใช้จะเจอหน้าเตือน ดูหน้าตรวจสอบระบบ"
+    elif left < 0:
+        message = f"ใบรับรองของ {domain} หมดอายุแล้ว ผู้ใช้เข้าเว็บไม่ได้ ขอใบใหม่จาก IT แล้วติดตั้งด่วน"
+    else:
+        message = (f"ใบรับรองของ {domain} จะหมดอายุในอีก {left} วัน ({fmt_date(cert.not_after.date())}) "
+                   "ขอใบใหม่จาก IT แล้วติดตั้งด้วย install-public-cert.sh")
+    async with AsyncSessionLocal() as db:
+        # วันละครั้งพอ — job รันชดเชย/รีสตาร์ตแอปในวันเดียวกันไม่ต้องยิงซ้ำ
+        last = (await db.execute(
+            select(func.max(Notification.sent_at)).where(Notification.type == "cert_expiring")
+        )).scalar_one_or_none()
+        if last and last.astimezone(TZ).date() == datetime.now(TZ).date():
+            return
+        supers = (await db.execute(
+            select(User).where(User.role == SUPERADMIN, User.is_active == True))).scalars().all()  # noqa: E712
+        for u in supers:
+            _notif(db, u.id, "cert_expiring", message)
+        await db.commit()
+    for u in supers:
+        try:
+            await send_email(u.email, "ใบรับรองของเว็บใกล้หมดอายุ", f"<p>{escape(message)}</p>")
+        except Exception as e:  # ponytail: อีเมลพังไม่ควรทำให้ job ล้ม
+            print(f"[email] แจ้ง {u.email} ไม่สำเร็จ: {e}")
+
+
 # เวลาส่งแจ้งเตือนรายวัน (setting `notify_time`, superadmin แก้ได้) — เดิมตายตัวเที่ยงคืน
 # นักศึกษาได้อีเมลทวงตอนตี 0 · ค่าเริ่มต้นตรงกับ migration 0041
 DEFAULT_NOTIFY_TIME = "08:00"
-DAILY_JOB_IDS = ("due_soon", "overdue", "inspection")
+DAILY_JOB_IDS = ("due_soon", "overdue", "inspection", "cert_expiry")
 
 
 def _daily_trigger(hhmm: str) -> CronTrigger:
@@ -247,6 +289,7 @@ async def start_scheduler() -> None:
     scheduler.add_job(_check_due_soon, trigger, id="due_soon", misfire_grace_time=3600)
     scheduler.add_job(_check_overdue, trigger, id="overdue", misfire_grace_time=3600)
     scheduler.add_job(_check_inspection, trigger, id="inspection", misfire_grace_time=3600)
+    scheduler.add_job(_check_cert_expiry, trigger, id="cert_expiry", misfire_grace_time=3600)
     # ค้นหาด้วยรูป: เติมเวกเตอร์ที่ขาด/ลบที่ไม่ใช้ทุกคืน + 1 รอบหลังบูต (deploy ครั้งแรก/เปลี่ยนโมเดล)
     # ไม่ได้ตั้ง VISION_URL = ข้าม (dev ส่วนใหญ่/เทส)
     if settings.VISION_URL:

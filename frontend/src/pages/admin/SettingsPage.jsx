@@ -95,14 +95,12 @@ export default function SettingsPage() {
           {/* ไม่โชว์ชื่อ key ดิบแล้ว (8 ก.ย. 69) — คนใช้งานอ่านคำอธิบายพอ ไม่ต้องรู้ชื่อคอลัมน์ */}
           <p className="text-sm font-medium text-gray-800">{s.description || s.key}</p>
           {locked && (
-            <p className="text-xs text-amber-600 mt-0.5">
-              แก้ได้เฉพาะผู้ดูแลระบบสูงสุด ถ้าจะเปลี่ยน ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
-            </p>
+            <p className="text-xs text-amber-600 mt-0.5">เฉพาะผู้ดูแลระบบสูงสุด</p>
           )}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className={`flex items-center gap-2 ${isNumeric || isTime || TOGGLE_KEYS.has(s.key) ? 'shrink-0' : 'w-full sm:w-auto'}`}>
           {TOGGLE_KEYS.has(s.key) ? (
-            <button type="button" role="switch" aria-checked={s.value === 'true'}
+            <button type="button" role="switch" aria-checked={s.value === 'true'} aria-label={s.description || s.key}
               disabled={locked || saving[s.key]}
               onClick={() => save(s.key, s.value === 'true' ? 'false' : 'true')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50 ${
@@ -111,7 +109,7 @@ export default function SettingsPage() {
                 s.value === 'true' ? 'translate-x-5' : 'translate-x-0.5'}`} />
             </button>
           ) : choices ? (
-            <select value={editing[s.key] ?? s.value} disabled={locked}
+            <select value={editing[s.key] ?? s.value} disabled={locked} aria-label={s.description || s.key}
               onChange={(e) => setEditing({ ...editing, [s.key]: e.target.value })}
               className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm bg-white w-64 disabled:bg-gray-50 disabled:text-gray-400">
               {choices.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
@@ -121,11 +119,12 @@ export default function SettingsPage() {
               type={isNumeric ? 'number' : 'text'}
               {...(isNumeric ? { min: 0 } : {})}
               placeholder={isTime ? 'HH:MM' : undefined}
+              aria-label={s.description || s.key}
               disabled={locked}
               value={editing[s.key] ?? s.value}
               onChange={(e) => setEditing({ ...editing, [s.key]: e.target.value })}
               className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:outline-none focus:ring-2
-                focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400 ${isNumeric || isTime ? 'w-24 text-center' : 'w-64'}`}
+                focus:ring-primary-500 disabled:bg-gray-50 disabled:text-gray-400 ${isNumeric || isTime ? 'w-24 text-center' : 'w-full sm:w-96'}`}
             />
           )}
           {isDirty && (
@@ -146,6 +145,11 @@ export default function SettingsPage() {
       <p className="text-xs text-gray-500 mt-1">
         ค่าที่แก้มีผลกับการทำงาน<b>ครั้งถัดไป</b>เท่านั้น ยอดค่าปรับหรือมูลค่าที่บันทึกไปแล้วจะไม่เปลี่ยนตาม
       </p>
+      {!canEditAll && (
+        <p className="mt-2 text-xs text-amber-600">
+          ช่องที่ขึ้นว่า "เฉพาะผู้ดูแลระบบสูงสุด" ถ้าจะเปลี่ยน ให้ยื่น "คำขอแก้ไขข้อมูล" พร้อมเหตุผล
+        </p>
+      )}
       {error && <p className="mt-3 text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
       <div className="mt-6 space-y-6">

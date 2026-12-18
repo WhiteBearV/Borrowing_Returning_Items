@@ -5,6 +5,7 @@ import { settingsApi } from '../../api/settingsApi.js'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import { isSuperadmin } from '../../utils/role.js'
 import ConfirmModal from '../../components/common/ConfirmModal.jsx'
+import ReasonModal from '../../components/common/ReasonModal.jsx'
 import Pagination from '../../components/common/Pagination.jsx'
 import Tooltip from '../../components/common/Tooltip.jsx'
 import QrCodeModal from '../../components/equipment/QrCodeModal.jsx'
@@ -1036,6 +1037,9 @@ export default function EquipmentManagePage() {
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState(null) // null | 'create' | equipment object
   const [confirm, setConfirm] = useState(null) // { title, message, onConfirm }
+  const [retireTarget, setRetireTarget] = useState(null) // { ids, label } — ถามเหตุผลปลดระวาง
+  const [actionError, setActionError] = useState('') // ผลผิดพลาดของปุ่มจัดการ แสดงในหน้าแทน alert()
+  const [notice, setNotice] = useState('') // ผลสำเร็จที่ต้องบอกต่อ (เช่น นำเข้าไฟล์ทะเบียนเสร็จ)
   const [loading, setLoading] = useState(true)
   // เลือกหลายรายการ (checkbox) — เก็บ equipment_id จริง (แถวเดี่ยว หรือหน่วยย่อยที่กางกลุ่มดูแล้ว)
   const [selected, setSelected] = useState(() => new Set())
@@ -1163,36 +1167,16 @@ export default function EquipmentManagePage() {
   // แก้ไขหน่วยเดียวในกลุ่ม — ต้องโหลดข้อมูลเต็มก่อน (การ์ดกลุ่มมีแค่ฟิลด์สรุป)
   const editMember = (id) => { equipmentApi.get(id).then(setModal) }
 
-  // ปลดระวาง: ถามเหตุผลด้วย prompt (ใช้ออกใบปลดระวาง/ร่างออก ภายหลัง) — ยกเลิกได้ถ้ากด Cancel
-  // groupId: ถ้าปลดระวางหน่วยย่อยในกลุ่มที่กางอยู่ ต้อง refresh รายการหน่วยย่อยด้วย
-  const retire = (id, name, groupId) => {
-    const reason = window.prompt(`ปลดระวาง "${name}"\nระบุเหตุผล (เช่น ชำรุด/สูญหาย/หมดสภาพ):`, '')
-    if (reason === null) return // กด Cancel
-    setConfirm({
-      title: 'ปลดระวางอุปกรณ์',
-      message: `ปลดระวาง "${name}" ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nปลดระวางแล้วจะยืมไม่ได้อีก`,
-      confirmLabel: 'ปลดระวาง',
-      danger: true,
-      onConfirm: async () => {
-        setConfirm(null)
-        try {
-          await equipmentApi.retire(id, reason.trim())
-          load()
-          refreshPanel()
-        } catch (e) {
-          alert(e.response?.data?.detail || 'ปลดระวางไม่สำเร็จ')
-        }
-      },
-    })
-  }
+  // ปลดระวาง: ถามเหตุผลในโมดัล (ใช้ออกใบปลดระวาง/ร่างออก ภายหลัง) — เดิมใช้ window.prompt ของเบราว์เซอร์
+  const retire = (id, name) => setRetireTarget({ ids: [id], label: `"${name}"` })
 
   // ดาวน์โหลด PDF ใบรับเข้าคลัง (receipt) / ใบปลดระวาง (disposal) ตามช่วงวันที่
   const downloadDoc = async (kind) => {
-    if (!docRange.from || !docRange.to) { alert('เลือกช่วงวันที่ก่อน'); return }
+    if (!docRange.from || !docRange.to) { setActionError('เลือกช่วงวันที่ก่อน'); return }
     try {
       await openPdf(equipmentApi.stockDocument(kind, docRange.from, docRange.to))
     } catch (e) {
-      alert(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
+      setActionError(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
     }
   }
 
@@ -1200,7 +1184,7 @@ export default function EquipmentManagePage() {
     try {
       await openPdf(equipmentApi.repairDocument())
     } catch (e) {
-      alert(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
+      setActionError(e.response?.data?.detail || 'สร้างเอกสารไม่สำเร็จ')
     }
   }
 
@@ -1215,7 +1199,7 @@ export default function EquipmentManagePage() {
         await equipmentApi.split(id)
         load()
       } catch (e) {
-        alert(e.response?.data?.detail || 'แยกไม่สำเร็จ')
+        setActionError(e.response?.data?.detail || 'แยกไม่สำเร็จ')
       }
     },
   })
@@ -1232,7 +1216,7 @@ export default function EquipmentManagePage() {
         load()
         refreshPanel()
       } catch (e) {
-        alert(e.response?.data?.detail || 'ลบไม่สำเร็จ')
+        setActionError(e.response?.data?.detail || 'ลบไม่สำเร็จ')
       }
     },
   })
@@ -1254,34 +1238,28 @@ export default function EquipmentManagePage() {
         load()
         refreshPanel()
       } catch (e) {
-        alert(e.response?.data?.detail || 'ลบไม่สำเร็จ')
+        setActionError(e.response?.data?.detail || 'ลบไม่สำเร็จ')
       }
     },
   })
 
-  // ปลดระวางหลายรายการที่เลือกไว้พร้อมกัน — เหตุผลเดียวกันใช้กับทุกชิ้น (เหมือน retire() เดี่ยว ถามด้วย prompt)
+  // ปลดระวางหลายรายการที่เลือกไว้พร้อมกัน — เหตุผลเดียวกันใช้กับทุกชิ้น
   // best-effort: ชิ้นที่ปลดระวางไม่ได้โชว์เหตุผลแยก ไม่บล็อกชิ้นอื่น
-  const bulkRetireSelected = () => {
-    const reason = window.prompt(`ปลดระวางอุปกรณ์ที่เลือกไว้ ${selected.size} รายการ\nระบุเหตุผล (เช่น ชำรุด/สูญหาย/หมดสภาพ):`, '')
-    if (reason === null) return // กด Cancel
-    setConfirm({
-      title: 'ปลดระวางอุปกรณ์หลายรายการ',
-      message: `ปลดระวางอุปกรณ์ที่เลือกไว้ ${selected.size} รายการ?\nเหตุผล: ${reason.trim() || '(ไม่ระบุ)'}\nปลดระวางแล้วจะยืมไม่ได้อีก`,
-      confirmLabel: 'ปลดระวาง',
-      danger: true,
-      onConfirm: async () => {
-        setConfirm(null)
-        try {
-          const result = await equipmentApi.bulkRetire([...selected], reason.trim())
-          setBulkResult({ title: 'ผลการปลดระวางหลายรายการ', succeeded: result.retired, failed: result.failed })
-          setSelected(new Set())
-          load()
-          refreshPanel()
-        } catch (e) {
-          alert(e.response?.data?.detail || 'ปลดระวางไม่สำเร็จ')
-        }
-      },
-    })
+  const bulkRetireSelected = () => setRetireTarget({ ids: [...selected], label: `อุปกรณ์ที่เลือกไว้ ${selected.size} รายการ`, bulk: true })
+
+  // กดยืนยันในโมดัลเหตุผล — error โยนกลับให้ ReasonModal แสดงในโมดัลเอง
+  const doRetire = async (reason) => {
+    const t = retireTarget
+    if (t.bulk) {
+      const result = await equipmentApi.bulkRetire(t.ids, reason)
+      setBulkResult({ title: 'ผลการปลดระวางหลายรายการ', succeeded: result.retired, failed: result.failed })
+      setSelected(new Set())
+    } else {
+      await equipmentApi.retire(t.ids[0], reason)
+    }
+    setRetireTarget(null)
+    load()
+    refreshPanel()
   }
 
 
@@ -1328,6 +1306,19 @@ export default function EquipmentManagePage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <span className="whitespace-pre-line">{actionError}</span>
+          <button onClick={() => setActionError('')} className="shrink-0 text-red-500 hover:underline">ปิด</button>
+        </div>
+      )}
+      {notice && (
+        <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+          <span className="whitespace-pre-line">{notice}</span>
+          <button onClick={() => setNotice('')} className="shrink-0 text-green-700 hover:underline">ปิด</button>
+        </div>
+      )}
 
       {showDocs && (
         <div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4">
@@ -1592,6 +1583,18 @@ export default function EquipmentManagePage() {
         />
       )}
 
+      {retireTarget && (
+        <ReasonModal
+          title={retireTarget.bulk ? 'ปลดระวางอุปกรณ์หลายรายการ' : 'ปลดระวางอุปกรณ์'}
+          message={`ปลดระวาง ${retireTarget.label} แล้วจะยืมไม่ได้อีก\nเหตุผลจะพิมพ์ลงใบปลดระวาง (ร่างออก)`}
+          presets={['ชำรุด ซ่อมไม่ได้', 'สูญหาย', 'หมดสภาพการใช้งาน', 'ล้าสมัย ไม่มีผู้ใช้']}
+          confirmLabel="ปลดระวาง"
+          danger
+          onCancel={() => setRetireTarget(null)}
+          onConfirm={doRetire}
+        />
+      )}
+
       {confirm && (
         <ConfirmModal
           title={confirm.title}
@@ -1659,7 +1662,7 @@ export default function EquipmentManagePage() {
         <ImportModal
           categories={categories}
           onClose={() => setShowImport(false)}
-          onDone={() => { setShowImport(false); reloadCategories(); load() }}
+          onDone={(msg) => { setShowImport(false); reloadCategories(); load(); if (msg) setNotice(msg) }}
         />
       )}
     </div>
@@ -1742,9 +1745,8 @@ function ImportModal({ categories, onClose, onDone }) {
           serial_number: r.serial_number || null,
         })),
       })
-      alert(`บันทึกเข้าระบบแล้ว: เพิ่ม ${applied.new} · แก้ไข ${applied.update} · ปลดระวาง ${applied.retire}\n`
+      onDone(`บันทึกเข้าระบบแล้ว: เพิ่ม ${applied.new} · แก้ไข ${applied.update} · ปลดระวาง ${applied.retire}\n`
         + 'ออกใบรับเข้าคลังหรือใบปลดระวาง (PDF) ได้ที่ปุ่ม "เอกสารคลัง"')
-      onDone()
     } catch (err) {
       setError(errMsg(err, 'บันทึกไม่สำเร็จ'))
       setBusy(false)

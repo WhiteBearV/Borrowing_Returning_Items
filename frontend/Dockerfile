@@ -12,5 +12,9 @@ RUN npm run build
 
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# config แยกเป็นชิ้น: ส่วนกลางของแอป + 2 โหมด (ปกติ/โดเมน) ตัวเลือกโหมดรันก่อน nginx เริ่ม (ดู nginx/40-bears-mode.sh)
+COPY nginx/limits.conf /etc/nginx/conf.d/00-limits.conf
+COPY nginx/app.conf nginx/mode-plain.conf nginx/mode-domain.conf.template nginx/probe.html.template /etc/nginx/bears/
+COPY --chmod=755 nginx/40-bears-mode.sh /docker-entrypoint.d/40-bears-mode.sh
+RUN cp /etc/nginx/bears/mode-plain.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80

@@ -84,7 +84,7 @@ async def decide(
     if cr.status != OPEN_STATUS:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="คำขอนี้ถูกตัดสินไปแล้ว")
     if new_status == "rejected" and not (note or "").strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณาระบุเหตุผลที่ไม่ดำเนินการ")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ระบุเหตุผลที่ไม่ดำเนินการก่อน")
 
     cr.status = new_status
     cr.decided_by = admin.id

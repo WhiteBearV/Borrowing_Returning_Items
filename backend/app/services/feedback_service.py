@@ -28,10 +28,10 @@ async def send_feedback(
     """
     detail = detail.strip()  # Form(...) ไม่บังคับ StringConstraints ของ NonBlank — ตรวจเองที่นี่
     if not detail:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณากรอกรายละเอียด")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรอกรายละเอียดก่อน")
     if not email_utils.email_configured:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                            detail="ระบบอีเมลยังไม่เปิดใช้งาน ส่งรายงานไม่ได้ในขณะนี้ กรุณาแจ้งเจ้าหน้าที่โดยตรง")
+                            detail="ระบบอีเมลยังไม่เปิดใช้งาน ตอนนี้จึงส่งรายงานไม่ได้ แจ้งเจ้าหน้าที่โดยตรงแทน")
     if len(files) > MAX_FILES:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"แนบรูปได้ไม่เกิน {MAX_FILES} รูป")
     attachments = []

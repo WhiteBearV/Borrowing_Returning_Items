@@ -387,7 +387,7 @@ async def update_study(
     _assert_can_manage(admin, user)
     reason = (reason or "").strip()
     if not reason:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณาระบุเหตุผลที่แก้ไขข้อมูลชั้นปี")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ระบุเหตุผลที่แก้ไขข้อมูลชั้นปีก่อน")
 
     changes: dict[str, list] = {}
     if enrollment_year_set and enrollment_year != user.enrollment_year:

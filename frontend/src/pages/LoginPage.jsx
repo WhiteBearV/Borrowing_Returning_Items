@@ -148,17 +148,20 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-sm text-gray-500">
           ยังไม่มีบัญชี?{' '}
-          <Link to="/register" className="text-primary-600 hover:underline font-medium">
+          <Link to="/register" className="inline-block py-2 text-primary-600 hover:underline font-medium">
             ลงทะเบียน
           </Link>
         </p>
-        <p className="mt-2 text-center">
-          <Link to="/forgot-password" className="text-xs text-gray-400 hover:text-gray-600">
+        {/* ลิงก์ช่วยเหลือ 3 อัน — flex แทนจุดคั่น ขึ้นบรรทัดใหม่แล้วไม่มีจุดค้างท้ายบรรทัด */}
+        <p className="flex flex-wrap justify-center gap-x-4 text-sm">
+          <Link to="/forgot-password" className="inline-block px-1 py-2 text-gray-500 hover:text-gray-700">
             ลืมรหัสผ่าน?
           </Link>
-          <span className="mx-2 text-xs text-gray-300">·</span>
-          <a href="/manual/borrower.html" target="_blank" rel="noopener" className="text-xs text-gray-400 hover:text-gray-600">
+          <a href="/manual/borrower.html" target="_blank" rel="noopener" className="inline-block px-1 py-2 text-gray-500 hover:text-gray-700">
             คู่มือการใช้งาน
+          </a>
+          <a href="/faq.html" target="_blank" rel="noopener" className="inline-block px-1 py-2 text-gray-500 hover:text-gray-700">
+            ปัญหาที่พบบ่อย
           </a>
         </p>
       </div>

@@ -40,6 +40,7 @@ export default function MyBorrowsPage() {
   const [filterType, setFilterType] = useState('')
   const [categories, setCategories] = useState([])
   const [loadError, setLoadError] = useState(false)
+  const [actionError, setActionError] = useState('') // แทน alert() ของเบราว์เซอร์
   const highlightRef = useRef(null)
   // เปิดแถว "approved" ให้อัตโนมัติแค่ตอนโหลดข้อมูลครั้งแรก — poll รอบถัดไปจะไม่ทับแถวที่ผู้ใช้ยุบเอง
   const autoExpandedRef = useRef(false)
@@ -52,6 +53,7 @@ export default function MyBorrowsPage() {
     // ที่ /admin/my-borrows โดย admin กัน admin เห็นคำขอของทุกคน
     borrowApi.list({
       page, page_size: 10, own_only: true,
+      active_first: true, // ใบที่ยังไม่คืน/รออนุมัติขึ้นก่อนประวัติ
       status: filterStatus || undefined,
       category_id: filterCategory || undefined,
       item_type: filterType || undefined,
@@ -139,7 +141,7 @@ export default function MyBorrowsPage() {
       await borrowApi.uploadSignedForm(reqId, file)
       load(true)
     } catch (e) {
-      alert(e.response?.data?.detail ?? 'อัปโหลดไม่สำเร็จ')
+      setActionError(e.response?.data?.detail ?? 'อัปโหลดไม่สำเร็จ')
     } finally {
       setUploadingId(null)
     }
@@ -154,6 +156,12 @@ export default function MyBorrowsPage() {
   return (
     <div className="px-4 sm:px-6 py-8">
       <h1 className="text-2xl font-semibold text-gray-900 mb-4">คำขอยืมของฉัน</h1>
+      {actionError && (
+        <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError('')} className="shrink-0 text-red-500 hover:underline">ปิด</button>
+        </div>
+      )}
       {/* ซ่อนแบนเนอร์ถ้าคำขอนั้นถูกยกเลิกไปแล้วในหน้านี้ — เดิมยังขึ้น "รอเจ้าหน้าที่อนุมัติ" ค้าง (R5-07) */}
       {submitted && submitted.submitted !== cancelledCode && (
         <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -217,7 +225,7 @@ export default function MyBorrowsPage() {
                   <BorrowStatusBadge status={req.status} />
                   {/* บอกจำนวนวันที่เกิน ไม่ใช่แค่ "เกินกำหนด" — 1 วันกับ 30 วันคนละเรื่องกันสำหรับคนที่ต้องรีบคืน */}
                   {lateDays > 0 && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">
+                    <span className="whitespace-nowrap text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">
                       เกินกำหนด {lateDays} วัน
                     </span>
                   )}
@@ -319,7 +327,7 @@ export default function MyBorrowsPage() {
                             )}
                             {/* เกินกำหนดรายชิ้น (8 ก.ย. 69) — ต้องรู้ว่า "ชิ้นไหน" ที่เกิน ไม่ใช่แค่ทั้งใบเกิน */}
                             {overdueDays(item, req) > 0 && (
-                              <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-700">
+                              <span className="ml-2 inline-block whitespace-nowrap text-xs font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-700">
                                 เกินกำหนด {overdueDays(item, req)} วัน
                               </span>
                             )}

@@ -143,7 +143,7 @@ class BorrowRequestResponse(BaseModel):
 def _strip_required(v: str) -> str:
     """เหตุผลต้องมีตัวอักษรจริง — min_length อย่างเดียวปล่อยช่องว่างล้วนผ่าน (QA-09/QA-13)"""
     if not v.strip():
-        raise ValueError("กรุณาระบุเหตุผล")
+        raise ValueError("ระบุเหตุผลก่อน")
     return v.strip()
 
 
@@ -228,7 +228,7 @@ class SwapItemRequest(BaseModel):
     @classmethod
     def _reason_not_blank(cls, v: str) -> str:
         if not v.strip():
-            raise ValueError("กรุณาระบุเหตุผลที่เปลี่ยนตัว")
+            raise ValueError("ระบุเหตุผลที่เปลี่ยนตัวก่อน")
         return v.strip()
 
 
@@ -278,7 +278,7 @@ class HideRequestBody(BaseModel):
     @classmethod
     def _not_blank(cls, v: str) -> str:
         if not v.strip():
-            raise ValueError("กรุณาระบุเหตุผล")
+            raise ValueError("ระบุเหตุผลก่อน")
         return v.strip()
 
 

@@ -56,7 +56,7 @@ class StocktakeConditionRequest(BaseModel):
     def _note_required(self) -> "StocktakeConditionRequest":
         self.note = (self.note or "").strip() or None
         if self.condition != "normal" and not self.note:
-            raise ValueError("กรุณาใส่หมายเหตุเมื่อสภาพไม่ใช่ปกติ")
+            raise ValueError("สภาพที่ไม่ใช่ปกติต้องใส่หมายเหตุด้วย")
         return self
 
 

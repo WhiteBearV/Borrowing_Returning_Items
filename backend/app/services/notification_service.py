@@ -64,5 +64,3 @@ async def send_notification(
         message=message,
     )
     db.add(n)
-    # TODO: ถ้า channel == "email" ให้เรียก utils.email
-    # TODO: ถ้า channel == "line" ให้เรียก LINE API

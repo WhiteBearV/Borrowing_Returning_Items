@@ -45,7 +45,7 @@ export default function ProfilePage() {
     try {
       const fullName = form.full_name.trim()
       if (!fullName) {
-        setError('กรุณากรอกชื่อ-นามสกุล')
+        setError('กรอกชื่อ-นามสกุลก่อน')
         return
       }
       await api.patch('/users/me', { full_name: fullName })

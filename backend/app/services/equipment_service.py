@@ -656,7 +656,7 @@ async def _read_validated(file: UploadFile, allowed_ext: set[str], max_bytes: in
                 im.verify()
         except Exception:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                                detail="ไฟล์รูปเสียหายหรือเปิดไม่ได้ กรุณาเลือกไฟล์ใหม่") from None
+                                detail="ไฟล์รูปเสียหายหรือเปิดไม่ได้ เลือกไฟล์ใหม่") from None
     return contents, ext
 
 
@@ -1538,7 +1538,7 @@ async def update_equipment(db: AsyncSession, admin: User, equipment_id: uuid.UUI
     status_reason = (body.status_reason or "").strip()
     if "status" in changed and changed["status"] != eq.status and not status_reason:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="กรุณาระบุเหตุผลที่เปลี่ยนสถานะอุปกรณ์")
+                            detail="ระบุเหตุผลที่เปลี่ยนสถานะอุปกรณ์")
     # ของทุกชิ้นต้องมีราคา (feedback อาจารย์) — แก้เป็นค่าอื่นได้ แต่ล้างทิ้งไม่ได้ ต่างจาก SN/หมวดหมู่
     # ที่ null = ตั้งใจล้างค่า (ดูคอมเมนต์ exclude_unset ด้านบน) book_value_override ยังล้างได้ตามปกติ
     if "unit_value" in changed and changed["unit_value"] is None:
@@ -2115,7 +2115,7 @@ async def bulk_update_equipment(
     if not changed and body.category_ids is None and quality_baseline is None and not bulk_fine_rate_id and not keywords_sent:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ไม่มีอะไรจะแก้ไข")
     if quality_baseline is not None and not (quality_reason or "").strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="กรุณาระบุเหตุผลที่ประเมินคุณภาพ")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ระบุเหตุผลที่ประเมินคุณภาพก่อน")
     # กฎเดียวกับแก้ทีละชิ้น (เฟส 8) — ไม่งั้นแก้หลายรายการพร้อมกันกลายเป็นทางลัดข้ามด่านสิทธิ์/เหตุผล
     if not is_superadmin(admin) and any(f in changed for f in FINANCE_FIELDS):
         raise HTTPException(
@@ -2124,7 +2124,7 @@ async def bulk_update_equipment(
     status_reason = (status_reason or "").strip()
     if "status" in changed and not status_reason:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="กรุณาระบุเหตุผลที่เปลี่ยนสถานะอุปกรณ์")
+                            detail="ระบุเหตุผลที่เปลี่ยนสถานะอุปกรณ์")
     if "name" in changed:
         changed["name"] = _normalize_name(changed["name"])
 

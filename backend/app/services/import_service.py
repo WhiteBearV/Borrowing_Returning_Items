@@ -541,7 +541,7 @@ async def commit_import(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="import_id ไม่ถูกต้อง")
     path = _import_path(import_id)
     if not path:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ไม่พบไฟล์นำเข้า กรุณาอัปโหลดใหม่")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="ไม่พบไฟล์นำเข้า อัปโหลดไฟล์ใหม่อีกครั้ง")
 
     rows, _, sn_updates = _parse_file(path)
     existing = await _load_existing(db)
@@ -558,7 +558,7 @@ async def commit_import(
         if ref is None or ref["action"] != row.action or row.action == "unchanged":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"รายการ {row.code} ไม่ตรงกับไฟล์ที่อัปโหลด กรุณาอ่านไฟล์ใหม่",
+                detail=f"รายการ {row.code} ไม่ตรงกับไฟล์ที่อัปโหลด อ่านไฟล์ใหม่อีกครั้ง",
             )
 
         cat_names = row.categories or [ref.get("category") or FALLBACK_CAT]

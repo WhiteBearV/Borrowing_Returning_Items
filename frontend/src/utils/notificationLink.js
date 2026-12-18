@@ -8,6 +8,8 @@ const STAFF_ROLES = [ADMIN, SUPERADMIN]
 // overdue ส่งทั้งนักศึกษา (เรื่องคำขอตัวเอง) และแอดมิน (เรื่องคำขอของคนอื่น) ด้วย type เดียวกัน
 // จึงต้องแยกตาม role ของคนที่กำลังดูอยู่ ไม่ใช่แยกตาม type อย่างเดียว
 export const notificationTarget = (n, role) => {
+  // ใบรับรองของโดเมนใกล้หมดอายุ (ส่งถึง superadmin เท่านั้น) — ไม่ผูกคำขอ พาไปการ์ดในหน้าตรวจสอบระบบ
+  if (n.type === 'cert_expiring') return '/admin/system-check'
   if (!n.borrow_request_id) return null
   if (n.type === 'new_request_admin') return `/admin/borrow-requests?request=${n.borrow_request_id}`
   // BorrowRequestsPage (หน้า "อนุมัติคำขอ") ตอนนี้โชว์ทั้ง pending + แจ้งขอคืน + คำขอต่อเวลาในหน้าเดียว

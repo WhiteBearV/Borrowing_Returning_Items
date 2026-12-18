@@ -24,7 +24,7 @@ from app.models.equipment import Equipment
 from app.models.user import User
 from app.services import image_search_service
 from app.services.borrow_service import STOCK_RETURN_CONDITIONS
-from app.utils import perf
+from app.utils import perf, public_cert
 
 # ตารางที่นับจำนวนแถวให้ดู — ชื่อไทยคู่กันเพื่อให้คนที่ไม่ได้เขียนโค้ดอ่านออก
 _COUNTED_TABLES = [
@@ -324,6 +324,14 @@ async def _health_checks(db: AsyncSession) -> list[dict]:
         raw = None
     checks.append(_offsite_backup_check(raw, now))
     checks.append(_image_search_check(await image_search_service.health(db)))
+    # 11) ใบรับรองของโดเมนหลัก — ใบ *.cdti.ac.th ต่อปีละครั้ง ลืมต่อ = ทั้งคณะเข้าเว็บไม่ได้
+    try:
+        cert, cert_err = await public_cert.served_cert(), None
+    except Exception as e:
+        cert, cert_err = None, type(e).__name__
+    card = public_cert.cert_check(cert, cert_err, now)
+    if card:
+        checks.append(card)
     checks.extend(await _performance_checks(db))
     return checks
 

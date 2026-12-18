@@ -56,7 +56,11 @@ export default function FineRatesPanel({ canEdit }) {
             ) : (
               <div className="text-sm text-gray-800">
                 <span className="font-medium">{r.name}</span>
-                <span className="ml-2 text-gray-500">{fineMoney(r.amount_per_day)} บาท/วัน · ใช้กับ {r.model_count} รุ่น</span>
+                {/* ชื่อป้ายส่วนใหญ่คือราคาอยู่แล้ว ("5 บาท/วัน") ไม่ต้องพิมพ์ราคาซ้ำ */}
+                <span className="ml-2 text-gray-500">
+                  {r.name.replace(/\s/g, '') !== `${Number(r.amount_per_day)}บาท/วัน` && `${fineMoney(r.amount_per_day)} บาท/วัน · `}
+                  ใช้กับ {r.model_count} รุ่น
+                </span>
                 {r.is_default && <span className="ml-2 rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-700">ค่าเริ่มต้น</span>}
               </div>
             )}

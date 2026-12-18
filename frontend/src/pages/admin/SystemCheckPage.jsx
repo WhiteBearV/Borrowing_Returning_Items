@@ -70,8 +70,8 @@ const SERVER_SECTIONS = [
     desc: 'CPU หน่วยความจำ ดิสก์ และสำรองข้อมูลนอกเครื่อง ถ้าหมวดนี้เต็ม ทุกอย่างบนเครื่องจะช้าพร้อมกัน',
     keys: ['cpu_load', 'memory', 'disk', 'uploads', 'uptime', 'offsite_backup', 'image_search'] },
   { id: 'service', short: 'บริการ', title: 'บริการและงานที่รอคน',
-    desc: 'งานแจ้งเตือนอัตโนมัติ อีเมล ผู้ใช้ที่ออนไลน์ และงานที่ค้างรอเจ้าหน้าที่',
-    keys: ['scheduler', 'email', 'online_users', 'queue'] },
+    desc: 'งานแจ้งเตือนอัตโนมัติ อีเมล ใบรับรองของเว็บ ผู้ใช้ที่ออนไลน์ และงานที่ค้างรอเจ้าหน้าที่',
+    keys: ['scheduler', 'email', 'public_cert', 'online_users', 'queue'] },
 ]
 
 const STATUS_STYLE = {

@@ -122,7 +122,7 @@ class UserStudyUpdateRequest(BaseModel):
     def _reason_not_blank(cls, v: str) -> str:
         v = v.strip()
         if not v:
-            raise ValueError("กรุณาระบุเหตุผลที่แก้ไขข้อมูลชั้นปี")
+            raise ValueError("ระบุเหตุผลที่แก้ไขข้อมูลชั้นปีก่อน")
         return v
 
 

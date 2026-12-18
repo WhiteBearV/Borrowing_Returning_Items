@@ -10,6 +10,10 @@ import { isStaff, isSuperadmin, roleLabel } from '../../utils/role.js'
 // คู่มือในระบบ (public/manual — สร้างจาก Plans/manual-src/build.py) เปิดในแท็บใหม่ อ่านได้ไม่ต้องดาวน์โหลด
 const manualFor = (user) => (isSuperadmin(user) ? '/manual/superadmin.html' : isStaff(user) ? '/manual/staff.html' : '/manual/borrower.html')
 
+// ตัวอักษรบนรูปโปรไฟล์ — ตัดคำนำหน้าก่อน ไม่งั้นทุกคนได้ "น" (นาย/นาง/นางสาว) อาจารย์ได้ "ด" (ดร.)
+const TITLE_PREFIX = /^(นางสาว|นาง|นาย|น\.ส\.|ดร\.|ผศ\.|รศ\.|ศ\.|อ\.|Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?)\s*/i
+const initialOf = (name) => ((name || '').trim().replace(TITLE_PREFIX, '').trim() || name || '?').charAt(0).toUpperCase()
+
 const avatarSrc = (url) =>
   (url?.startsWith('/') ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${url}` : url)
 
@@ -61,6 +65,14 @@ export default function ProtectedRoute({ role }) {
               <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
             </svg>
           </a>
+          {/* ปัญหาที่พบบ่อย (HTML นิ่ง เปิดได้แม้ระบบล่ม) — ข้างปุ่มคู่มือ · มือถือซ่อนไว้ในเมนูลิ้นชักแทน แถบบนแคบ */}
+          <a href="/faq.html" target="_blank" rel="noopener" title="ปัญหาที่พบบ่อย" aria-label="ปัญหาที่พบบ่อย"
+            className="hidden sm:block p-2 rounded-lg text-primary-100 hover:bg-white/10 hover:text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+              strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+              <circle cx="12" cy="12" r="9.5" /><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4" /><path d="M12 17.3h.01" />
+            </svg>
+          </a>
           <PatchNoteModal />
           <FeedbackButton />
           <NotificationBell />
@@ -71,7 +83,7 @@ export default function ProtectedRoute({ role }) {
             ) : (
               <span className="w-7 h-7 rounded-full bg-primary-200 text-primary-900 text-xs font-semibold
                 flex items-center justify-center">
-                {(user.full_name || '?').trim().charAt(0)}
+                {initialOf(user.full_name)}
               </span>
             )}
             {/* มือถือแสดงแค่รูปโปรไฟล์ — ชื่อ+ป้ายสิทธิ์ดันแถบหัวล้นจอจนทั้งหน้าเลื่อนซ้ายขวา (iPhone 13, 24 พ.ย. 69) */}

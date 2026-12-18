@@ -87,7 +87,7 @@ export default function RegisterPage() {
           {!success.email_verified && (
             <p className="text-sm text-gray-500 mb-3">
               เราส่งลิงก์ยืนยันไปที่ <span className="font-medium text-gray-700">{form.email}</span> แล้ว
-              กรุณากดลิงก์ในอีเมลก่อนเข้าสู่ระบบ
+              กดลิงก์ในอีเมลก่อนเข้าสู่ระบบ
             </p>
           )}
           {!success.email_verified && (
@@ -98,7 +98,7 @@ export default function RegisterPage() {
           {success.approval_status === 'pending' ? (
             <p className="text-sm text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mb-6">
               ไม่พบชื่อหรือรหัสของคุณในรายชื่อที่สาขาส่งมา บัญชีจึงต้องรอเจ้าหน้าที่อนุมัติก่อนเข้าใช้งาน
-              หากรอนาน กรุณาติดต่อห้องพัสดุ
+              ถ้ารอนาน ติดต่อเจ้าหน้าที่ที่ห้องพัสดุ
             </p>
           ) : (
             <p className="text-sm text-gray-500 mb-6">

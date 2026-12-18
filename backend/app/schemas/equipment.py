@@ -290,7 +290,7 @@ class EquipmentQualityAssessRequest(BaseModel):
     def _reason_not_blank(cls, v: str) -> str:
         v = v.strip()
         if not v:
-            raise ValueError("กรุณาระบุเหตุผลที่ประเมินคุณภาพ")
+            raise ValueError("ระบุเหตุผลที่ประเมินคุณภาพก่อน")
         return v
 
 

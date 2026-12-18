@@ -53,8 +53,9 @@ export async function enablePush(userId) {
   try {
     reg = await navigator.serviceWorker.register('/sw.js')
   } catch {
-    // ส่วนใหญ่ = กดข้ามคำเตือนใบรับรองแต่ยังไม่ได้ติดตั้ง CA (Chrome ไม่โหลด sw.js จาก cert ที่ไม่เชื่อถือ) — ข้อความดิบเป็นอังกฤษ
-    throw new Error('เครื่องนี้ยังไม่เชื่อถือใบรับรองของเว็บ ติดตั้งใบรับรองที่หน้า "ติดตั้งใบรับรอง" (/install-cert) ก่อน แล้วลองใหม่')
+    // ส่วนใหญ่ = เข้าผ่านเลข IP แล้วกดข้ามคำเตือนใบรับรอง (Chrome ไม่โหลด sw.js จาก cert ที่ไม่เชื่อถือ) — ข้อความดิบเป็นอังกฤษ
+    // ตั้งแต่มีโดเมน + ใบจริง (17 ธ.ค. 69) ทางแก้คือเข้าผ่านโดเมน ไม่ใช่ติดตั้ง CA
+    throw new Error('เครื่องนี้ยังเปิดแจ้งเตือนจากเว็บนี้ไม่ได้ ถ้าเข้าเว็บด้วยเลข IP ให้เปิดผ่าน bears.cdti.ac.th แทน แล้วลองใหม่')
   }
   await navigator.serviceWorker.ready
   let sub = await reg.pushManager.getSubscription()
@@ -63,8 +64,9 @@ export async function enablePush(userId) {
     try {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
     } catch {
-      // Chrome โหมดไม่ระบุตัวตน / เบราว์เซอร์ที่ไม่มีบริการ push — ข้อความดิบเป็นอังกฤษ ("Registration failed - permission denied")
-      throw new Error('เบราว์เซอร์นี้เปิดรับแจ้งเตือนไม่ได้ (เช่น หน้าต่างไม่ระบุตัวตน) ลองเปิดเว็บในหน้าต่างปกติ')
+      // ต่อบริการ push ของผู้ผลิตเบราว์เซอร์ไม่ได้ — ที่เจอจริง (17 ธ.ค. 69) = Wi-Fi บล็อกพอร์ต 5228 ของ FCM
+      // รองลงมา = Chrome โหมดไม่ระบุตัวตน · ข้อความดิบเป็นอังกฤษ ("Registration failed - push service error")
+      throw new Error('ต่อบริการแจ้งเตือนของเบราว์เซอร์ไม่ได้ ลองสลับไปใช้เน็ตมือถือหรือ Wi-Fi อื่นแล้วกดเปิดอีกครั้ง (หน้าต่างไม่ระบุตัวตนก็เปิดไม่ได้)')
     }
   }
   await pushApi.subscribe(sub.toJSON())

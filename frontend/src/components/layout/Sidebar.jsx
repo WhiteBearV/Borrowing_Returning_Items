@@ -105,9 +105,9 @@ export default function Sidebar({ open, onClose }) {
       )}
 
       <aside
-        className={`flex flex-col w-72 shrink-0 border-r border-gray-200 bg-gray-50 shadow-xl overflow-y-auto
+        className={`flex flex-col w-72 shrink-0 border-r border-gray-200 bg-gray-50 overflow-y-auto
         fixed inset-y-0 left-0 z-50 transform transition-transform duration-200 ease-in-out
-        ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
       >
         {/* Logo */}
         <div className="px-4 py-4 border-b border-gray-200">
@@ -148,9 +148,14 @@ export default function Sidebar({ open, onClose }) {
         <div className="px-4 py-4 border-t border-gray-200 space-y-1">
           <p className="text-sm font-medium text-gray-800 truncate">{user?.full_name}</p>
           <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+          {/* ปัญหาที่พบบ่อย — บนมือถือแถบบนไม่มีที่วางไอคอนนี้ จึงอยู่ในเมนูแทน */}
+          <a href="/faq.html" target="_blank" rel="noopener"
+            className="block py-2 text-sm text-primary-700 hover:underline">
+            ปัญหาที่พบบ่อย
+          </a>
           <button
             onClick={() => setShowLogoutConfirm(true)}
-            className="w-full text-left text-sm text-red-600 hover:text-red-700 mt-2"
+            className="w-full py-2 text-left text-sm text-red-600 hover:text-red-700"
           >
             ออกจากระบบ
           </button>

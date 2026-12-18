@@ -23,6 +23,8 @@ export default function EquipmentListPage() {
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
   const [imageSearch, setImageSearch] = useState(false)
+  // รูปที่โหลดไม่ขึ้น (ไฟล์หาย) — ขึ้นกรอบ "ไม่มีรูป" แทนไอคอนรูปแตกของเบราว์เซอร์
+  const [brokenImgs, setBrokenImgs] = useState(() => new Set())
 
   // เก็บ filter ไว้ใน URL เพื่อให้กดย้อนกลับจากหน้ารายละเอียดแล้วหมวด/หน้าเดิมยังอยู่
   const [params, setParams] = useSearchParams()
@@ -156,14 +158,15 @@ export default function EquipmentListPage() {
           {data.items.map((eq) => {
             const available = isAvailable(eq)
             const inCart = cartIds.has(eq.id)
-            const img = eq.image_url && (eq.image_url.startsWith('/') ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${eq.image_url}` : eq.image_url)
+            const img = !brokenImgs.has(eq.id) && eq.image_url && (eq.image_url.startsWith('/') ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}${eq.image_url}` : eq.image_url)
             return (
               <div key={eq.id} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 px-4 py-3 sm:flex sm:flex-col sm:gap-2 sm:rounded-xl sm:border sm:border-gray-200 sm:bg-white sm:p-4 sm:shadow-sm">
                 {img ? (
                   <img src={img} alt={eq.name} loading="lazy"
+                    onError={() => setBrokenImgs((s) => new Set(s).add(eq.id))}
                     className={`h-[72px] w-[72px] rounded-lg border border-gray-100 bg-gray-50 object-cover sm:mb-1 sm:h-36 sm:w-full sm:border-0 sm:object-contain ${available ? '' : 'opacity-70 grayscale-[.6] sm:opacity-100 sm:grayscale-0'}`} />
                 ) : (
-                  <div aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-gray-100 bg-gray-50 text-gray-300 sm:hidden">
+                  <div aria-hidden="true" className="flex h-[72px] w-[72px] items-center justify-center rounded-lg border border-gray-100 bg-gray-50 text-gray-300 sm:mb-1 sm:h-36 sm:w-full sm:border-0">
                     <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></svg>
                   </div>
                 )}

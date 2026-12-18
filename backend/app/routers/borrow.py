@@ -52,12 +52,13 @@ async def list_borrow_requests(
     own_only: bool = Query(False),
     item_type: str | None = Query(None),
     category_id: uuid.UUID | None = Query(None),
+    active_first: bool = Query(False),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> PaginatedBorrowRequests:
     return await borrow_service.list_requests(
         db, current_user, page, page_size, status, overdue_only, needs_attention, search, own_only,
-        item_type, category_id,
+        item_type, category_id, active_first,
     )
 
 

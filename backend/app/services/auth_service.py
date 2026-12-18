@@ -219,10 +219,10 @@ async def login(db: AsyncSession, body: LoginRequest) -> TokenResponse:
     if user.approval_status == "pending":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="บัญชีนี้รอเจ้าหน้าที่อนุมัติ (ไม่พบชื่อ/รหัสในรายชื่อที่สาขารับรอง) กรุณาติดต่อห้องพัสดุ")
+            detail="บัญชีนี้รอเจ้าหน้าที่อนุมัติ เพราะไม่พบชื่อหรือรหัสในรายชื่อที่สาขารับรอง ติดต่อเจ้าหน้าที่ที่ห้องพัสดุ")
     if user.approval_status == "rejected":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail="คำขอสมัครใช้งานไม่ได้รับอนุมัติ กรุณาติดต่อเจ้าหน้าที่")
+                            detail="คำขอสมัครใช้งานไม่ได้รับอนุมัติ ติดต่อเจ้าหน้าที่ที่ห้องพัสดุ")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is disabled.")
 
